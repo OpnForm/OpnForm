@@ -1,0 +1,101 @@
+---
+title: Camera uploads
+description: Let someone photograph a damaged item or a delivery on the spot. Store the picture with the location and a short description in one response.
+seo:
+  title: Capture photos in a form with a phone camera
+category: Form Fields
+order: 520
+benefit: Attach a photo straight from the camera.
+availability: File uploads on Free · Camera permission required
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Street reports
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Offer camera capture
+  label: Road surface
+  before: Describe damage
+  after: Photo attached
+  detail: The report includes a picture taken on site.
+  fallback: Only the written report is available to the crew.
+---
+
+::feature-setup
+---
+title: Attach a street photo from a phone
+steps:
+  - title: Ask for a useful photo
+    text: Add a file upload field and explain what the crew needs to see. Ask for the damaged area and a nearby landmark, taken from a safe position.
+    panel:
+      kind: input
+      title: Ask for a useful photo
+      icon: i-heroicons-camera
+      label: Field label
+      value: Road surface
+      action: Add upload
+  - title: Offer the camera
+    text: Enable camera uploads and review the allowed size and file types for your plan. Keep an alternative way to describe the problem.
+    panel:
+      kind: table
+      title: Photo settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Camera
+          - Enabled
+        - - File
+          - Image
+  - title: Check a phone upload
+    text: Open the published link on a phone. Allow camera access, capture a sample and check the uploaded image beside the street in the saved response.
+    panel:
+      kind: checks
+      title: Check a phone upload
+      icon: i-heroicons-check
+      value: Sample report
+      rows:
+        - - Photo
+          - Attached
+        - - Street
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Show the repair crew the road surface
+---
+A resident spots a damaged road on the way home. The street name tells the maintenance crew where to go. A photo shows the size of the damaged area.
+
+Street Care enables the camera on a file field. On a supported phone, take a photo, review it and add the street. Open the saved report and check both items.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: file-upload-forms
+    reason: Let residents attach an existing image from their files.
+  - slug: mobile-friendly-forms
+    reason: Check that people can finish the report while out on the street.
+---
+::
+
+::feature-platform
+A stockroom team can record a damaged parcel in one pass. Ask for the parcel reference, a close-up and a short note explaining which part needs replacement.
+::
+
+::feature-questions
+---
+items:
+  - question: Will every phone open the same camera screen?
+    answer: No. The device, browser and permissions determine which capture controls appear. Test the devices your audience uses most.
+  - question: What if someone cannot use the camera?
+    answer: Tell people which upload alternatives you accept. When a photo is helpful but optional, let them finish with a written description.
+  - question: Can I restrict photo formats?
+    answer: On OpnForm Cloud you can choose accepted file types from Pro onwards. Test the formats and file sizes produced by visitors’ phones before limiting uploads.
+  - question: How can I pair a photo with the right job?
+    answer: Ask for the job number in a separate field. Submit two test reports with different photos and check the number and attachment on each saved response.
+---
+::

@@ -1,0 +1,103 @@
+---
+title: Exemplos e textos de ajuda
+description: Mostre um exemplo no campo vazio. Deixe as unidades e instruções abaixo dele para que continuem visíveis durante a digitação.
+seo:
+  title: Adicione exemplos e textos de ajuda aos campos
+category: Campos de formulário
+order: 585
+benefit: Indique o formato esperado junto ao campo.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: bookbind
+  mark: book
+  brand: Bound Editions
+  event: Reparo de livros
+  icon: i-heroicons-question-mark-circle
+  variant: field
+  toggle: Mostrar exemplo
+  label: Medidas do livro
+  before: Sem exemplo
+  after: Ex. 21 × 15 cm
+  detail: Meça a capa, incluindo a lombada.
+  fallback: Falta um exemplo das medidas.
+---
+
+::feature-setup
+---
+title: Combine exemplo e texto de ajuda
+steps:
+  - title: Dê um nome ao campo
+    text: Use um rótulo visível como “Medidas do livro”. Ele deve continuar claro durante a digitação.
+    panel:
+      kind: input
+      title: Dê um nome ao campo
+      icon: i-heroicons-question-mark-circle
+      label: Pergunta
+      value: Medidas do livro
+      action: Editar campo
+  - title: Inclua as duas orientações
+    text: Coloque “21 × 15 cm” como exemplo no campo. Explique a ordem das medidas no texto de ajuda.
+    panel:
+      kind: table
+      title: Medidas do livro
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Exemplo
+          - 21 × 15 cm
+        - - Medir
+          - Capa
+  - title: Teste a digitação
+    text: Comece a digitar. O exemplo deve desaparecer e as instruções devem continuar visíveis.
+    panel:
+      kind: summary
+      title: Teste a digitação
+      icon: i-heroicons-document-text
+      value: Resposta de exemplo
+      rows:
+        - - Tamanho
+          - 21 × 15
+        - - Unidade
+          - cm
+---
+::
+
+::feature-example
+---
+title: Medidas úteis para encadernar um livro
+snippet:
+  label: Ajuda do campo
+  text: Meça a capa do livro fechado, incluindo a lombada. Informe a altura e a largura em centímetros, por exemplo 21 × 15 cm.
+---
+Uma oficina de encadernação pede as medidas da capa danificada. Alguns clientes medem as páginas e outros esquecem de indicar a unidade.
+
+Comece a digitar as medidas. O exemplo dentro do campo desaparece, mas a orientação continua visível para conferir a ordem e a unidade.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: input-masks
+    reason: Use uma máscara para o número do reparo.
+  - slug: answer-piping
+    reason: Repita o título do livro nas instruções seguintes.
+---
+::
+
+::feature-platform
+Para o conserto de um livro, use “21 × 15 cm” como exemplo. Mantenha “Primeiro a altura, depois a largura, em centímetros” abaixo do campo durante a digitação.
+::
+
+::feature-questions
+---
+items:
+  - question: O exemplo no campo conta como resposta inicial?
+    answer: Não. Ele só aparece no campo vazio. Para preencher, use um valor padrão.
+  - question: Posso mencionar uma resposta anterior?
+    answer: Sim, quando o editor oferece o seletor de respostas. Leia a frase também sem o dado.
+  - question: Onde deixar instruções visíveis durante a digitação?
+    answer: Abaixo da pergunta. A dica dentro do campo desaparece ao digitar e serve para exemplos curtos.
+  - question: Como ajudar a corrigir um erro?
+    answer: Mantenha a regra junto ao campo. Teste um valor inválido e confira a unidade, o formato e a mensagem em conjunto.
+---
+::

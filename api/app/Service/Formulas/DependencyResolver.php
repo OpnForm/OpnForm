@@ -20,9 +20,7 @@ class DependencyResolver
 
         // Update reverse dependency map
         foreach ($dependencies as $depId) {
-            if (!isset($this->dependents[$depId])) {
-                $this->dependents[$depId] = [];
-            }
+            $this->dependents[$depId] ??= [];
             $this->dependents[$depId][] = $variable['id'];
         }
     }
@@ -99,7 +97,7 @@ class DependencyResolver
     public function getEvaluationOrder(): array
     {
         $cycles = $this->detectCycles();
-        if (!empty($cycles)) {
+        if ($cycles !== []) {
             $cycleStr = implode(' → ', $cycles[0]);
             throw new FormulaException("Circular dependency detected: {$cycleStr}");
         }
@@ -145,7 +143,7 @@ class DependencyResolver
         $queue = [$id];
         $seen = [];
 
-        while (!empty($queue)) {
+        while ($queue !== []) {
             $current = array_shift($queue);
             $deps = $this->dependents[$current] ?? [];
 
@@ -167,7 +165,7 @@ class DependencyResolver
         $queue = [$variableId];
         $visited = [];
 
-        while (!empty($queue)) {
+        while ($queue !== []) {
             $current = array_shift($queue);
             if (isset($visited[$current])) {
                 continue;

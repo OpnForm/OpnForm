@@ -1,0 +1,98 @@
+---
+title: Preguntas de matriz
+description: Coloca los aspectos que quieres evaluar en filas y las opciones en columnas. Compara sabor, aroma y textura con la misma escala.
+seo:
+  title: Crear una pregunta de matriz para una encuesta
+category: Encuestas y cuestionarios
+order: 620
+benefit: Reúne varias valoraciones en una tabla.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Notas de cata
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Agrupar en una matriz
+  label: Encuesta de cata
+  before: 3 preguntas separadas
+  after: 3 filas · 1 escala
+  detail: Aroma · Cuerpo · Final
+  fallback: La escala se repite en cada pregunta.
+---
+
+::feature-setup
+---
+title: Organiza una valoración en filas y columnas
+steps:
+  - title: Añade la matriz
+    text: Añade una matriz y escribe una pregunta que sirva para todas las filas.
+    panel:
+      kind: input
+      title: Añade la matriz
+      icon: i-heroicons-table-cells
+      label: Pregunta
+      value: Califica la cata
+      action: Añadir matriz
+  - title: Nombra los dos ejes
+    text: Pon aroma, cuerpo y final en las filas. Usa las columnas para una escala común con etiquetas breves.
+    panel:
+      kind: table
+      title: Tabla de cata
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Filas
+          - Aroma, cuerpo, final
+        - - Columnas
+          - De bajo a alto
+  - title: Prueba la pantalla más pequeña
+    text: Rellena la matriz en el móvil. Comprueba en la respuesta que cada valor quede en su fila.
+    panel:
+      kind: summary
+      title: Prueba la pantalla más pequeña
+      icon: i-heroicons-document-text
+      value: Notas de cata
+      rows:
+        - - Aroma
+          - Alto
+        - - Cuerpo
+          - Medio
+---
+::
+
+::feature-example
+---
+title: Tres notas para cada degustación
+---
+En una cata, los visitantes puntúan el aroma, el cuerpo y el final de un vino. Repetir la misma escala tres veces alarga la encuesta.
+
+Pon los tres aspectos en filas y usa una sola escala en las columnas. Marca alto para el aroma y medio para el cuerpo. Revisa que se guarden las notas por separado.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: linear-scale
+    reason: Añade una puntuación general de la cata.
+  - slug: response-summaries
+    reason: Compara las valoraciones de los tres atributos.
+---
+::
+
+::feature-platform
+En una encuesta de hotel, pon la llegada, el desayuno y la limpieza en filas. Añade «No lo utilicé» para que quien no desayunó pueda responder con precisión.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cuándo separo dos escalas?
+    answer: Cuando las columnas significan cosas distintas. «Cada semana» mide la frecuencia, pero no la satisfacción.
+  - question: ¿Sirve para evaluar un servicio?
+    answer: Sí. Pon la reserva, la llegada y la atención en filas con la misma escala de satisfacción.
+  - question: ¿Dónde pido explicaciones?
+    answer: Añade un campo de texto aparte. Usa la matriz para respuestas que compartan las mismas columnas.
+---
+::

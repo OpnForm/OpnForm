@@ -24,7 +24,7 @@ class MakeIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl()) && parent::shouldRun();
+        return $this->getWebhookUrl() !== null && parent::shouldRun();
     }
 
     public function handle(): null

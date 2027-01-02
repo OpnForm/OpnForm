@@ -1,0 +1,100 @@
+---
+title: Confettis après l’envoi
+description: Célébrez la fin d’un quiz ou d’un défi avec des confettis. Ajoutez un message visible après l’animation pour confirmer que la réponse a bien été enregistrée.
+seo:
+  title: Afficher des confettis après l’envoi d’un formulaire
+category: Réponses
+order: 840
+benefit: Ajoutez une touche festive à la confirmation.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: finish
+  mark: circle
+  brand: Last Mile
+  event: Après la course
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Afficher les confettis
+  label: Fin du questionnaire
+  before: Merci pour votre avis
+  after: Merci et bravo !
+  detail: Les confettis accompagnent la confirmation.
+  fallback: Le message s’affiche sans animation.
+---
+
+::feature-setup
+---
+title: Fêter la fin d’un défi
+steps:
+  - title: Écrire la confirmation
+    text: Indiquez que la réponse a bien été reçue. Ajoutez un lien vers les photos de la course ou la prochaine étape.
+    panel:
+      kind: input
+      title: Écrire la confirmation
+      icon: i-heroicons-sparkles
+      label: Message
+      value: Vous avez réussi !
+      action: Enregistrer le message
+  - title: Activer les confettis
+    text: Dans les réglages de fin, activez les confettis. Choisissez une page de confirmation qui laisse le temps de voir le message.
+    panel:
+      kind: table
+      title: Écran de succès
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Confettis
+          - Activés
+        - - Suite
+          - Photos de la course
+  - title: Terminer un essai
+    text: Parcourez le formulaire publié. Vérifiez que le texte reste lisible sur téléphone une fois les confettis disparus.
+    panel:
+      kind: checks
+      title: Terminer un essai
+      icon: i-heroicons-check
+      value: Test d’envoi
+      rows:
+        - - Avis
+          - Reçu
+        - - Message
+          - Affiché
+---
+::
+
+::feature-example
+---
+title: Un dernier encouragement après la course
+---
+Last Mile demande aux coureurs de partager leur expérience à l’arrivée. Beaucoup remplissent le questionnaire depuis leur téléphone.
+
+Les confettis apparaissent au moment de la confirmation. Le message reste à l’écran et indique où trouver les photos de la journée.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: custom-thank-you-pages
+    reason: Rédiger un message final personnalisé.
+  - slug: refillable-forms
+    reason: Proposer une autre participation depuis la confirmation.
+---
+::
+
+::feature-platform
+Pour un défi sur plusieurs semaines, félicitez les participants et indiquez la date de la prochaine rencontre. Relisez le message indépendamment de l’animation pour vérifier qu’il se suffit à lui-même.
+::
+
+::feature-questions
+---
+items:
+  - question: Voit-on les confettis avec une redirection immédiate ?
+    answer: Une redirection peut quitter l’écran avant la fin de l’effet. Choisissez un message sur la page et faites un essai sur téléphone si vous voulez que les visiteurs voient l’animation.
+  - question: Le visiteur doit-il cliquer pour lancer l’effet ?
+    answer: L’effet accompagne un envoi réussi. Placez les consignes dans le message pour que chacun puisse les lire sans interagir avec les confettis.
+  - question: Sur quels formulaires utiliser les confettis ?
+    answer: Ils conviennent à une arrivée de course ou à une étape accomplie. Pour une démarche courante ou délicate, préférez une confirmation sobre.
+  - question: Où placer les informations importantes ?
+    answer: Indiquez dans le texte la confirmation, la référence et la prochaine action. Lisez-le une fois l’animation terminée.
+---
+::

@@ -1,0 +1,104 @@
+---
+title: AI field generation
+description: Need a few more details from volunteers? Ask AI to suggest shifts, rides and equipment, then add the questions you want to keep.
+seo:
+  title: AI question generator for existing forms
+category: Form Creation
+order: 145
+benefit: Add questions to a form you already use.
+availability: AI access required
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Volunteer form
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Suggest questions with AI
+  label: Volunteer form
+  before: Contact details only
+  after: 3 new questions
+  detail: Start times, transport and equipment.
+  fallback: The application still asks only for contact details.
+---
+
+::feature-setup
+---
+title: Add a survey shift to a volunteer form
+steps:
+  - title: Describe the gap
+    text: Open the existing application and ask the field generator for three questions about a dawn river survey. Say which contact details you already collect.
+    panel:
+      kind: input
+      title: Describe the gap
+      icon: i-heroicons-sparkles
+      label: Questions to add
+      value: Times, travel and equipment
+      action: Generate fields
+  - title: Edit the suggestions
+    text: Read each proposed label. Turn the pickup question into a choice and use the exact start times available to volunteers.
+    panel:
+      kind: mapping
+      title: New questions
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Need a ride?
+          - Choice
+        - - Start time
+          - 6 am or 7 am
+  - title: Try the revised form
+    text: Preview the original application with the new questions. Remove duplicates and confirm the optional details do not prevent someone from applying.
+    panel:
+      kind: checks
+      title: Try the revised form
+      icon: i-heroicons-check
+      value: Volunteer form
+      rows:
+        - - Contact
+          - Kept
+        - - New fields
+          - Reviewed
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Add three questions to a volunteer form
+snippet:
+  label: Example prompt
+  text: Add three questions for our river survey. Ask volunteers to choose a 6 am or 7 am start, say whether they need a ride and optionally list equipment they can bring. We already collect their email.
+---
+River Watch keeps its original signup form. The coordinator asks for just the details that change for the new trip.
+
+Keep the two time slots as fixed choices. Leave the equipment field optional so a first-time volunteer can apply without bringing any gear.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: ai-form-builder
+    reason: Start with a whole draft when there is no existing application.
+  - slug: field-validation
+    reason: Check the format of new answers before accepting them.
+---
+::
+
+::feature-platform
+For a customer survey, ask for two follow-up questions about delivery. Keep one fixed choice for reporting and one optional comment to capture the reason.
+::
+
+::feature-questions
+---
+items:
+  - question: Do I have to regenerate the whole form?
+    answer: No. Generate fields to add questions to an existing form. If you’re starting from scratch, ask the AI form builder for a complete draft.
+  - question: Can I change the suggested field types?
+    answer: Review the fields in the editor and adjust or replace anything that does not suit the answers you need. Check the required settings separately.
+  - question: What should I put in the prompt?
+    answer: Name the audience, the information still missing and the number of questions you want. Mention important choices and any fields already present to avoid repetition.
+  - question: How do I avoid asking for the same data twice?
+    answer: List the fields you already collect in the prompt. Before publishing, compare the suggestions with your existing labels and remove any duplicates.
+---
+::

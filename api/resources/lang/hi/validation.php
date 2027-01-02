@@ -47,6 +47,7 @@ return [
     'image' => ':attribute एक छवि होनी चाहिए।',
     'in' => 'चयनित :attribute अमान्य है।',
     'in_array' => ':attribute फील्ड, :other में मौजूद नहीं है।',
+    'indisposable' => 'अस्थायी ईमेल पतों की अनुमति नहीं है।',
     'integer' => ':attribute एक पूर्णांक होना चाहिए।',
     'ip' => ':attribute एक मान्य IP पता होना चाहिए।',
     'ipv4' => ':attribute एक मान्य IPv4 पता होना चाहिए।',

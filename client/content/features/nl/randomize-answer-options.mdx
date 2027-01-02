@@ -1,0 +1,100 @@
+---
+title: Opties in willekeurige volgorde
+description: Wissel de volgorde van smaken, producten of slogans zodat dezelfde optie niet steeds bovenaan staat. Laat beoordelingsschalen op volgorde.
+seo:
+  title: Antwoordopties in willekeurige volgorde tonen
+category: Enquêtes en quizzen
+order: 645
+benefit: Geef elke optie een kans om bovenaan te staan.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Proeverij
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Opties door elkaar zetten
+  label: Eerste smaak in de lijst
+  before: Abrikoos
+  after: Blauwe bes
+  detail: Dezelfde smaken staan in een andere volgorde.
+  fallback: Dezelfde smaak staat altijd bovenaan.
+---
+
+::feature-setup
+---
+title: Wissel de volgorde van de antwoorden
+steps:
+  - title: Voeg smaken toe
+    text: Vraag naar één favoriete smaak. Geef elke optie een duidelijke naam die ook klopt als de volgorde verandert.
+    panel:
+      kind: input
+      title: Voeg smaken toe
+      icon: i-heroicons-arrows-up-down
+      label: Vraag
+      value: Favoriete smaak
+      action: Opties toevoegen
+  - title: Zet willekeurige volgorde aan
+    text: Zet de opties bij deze vraag in willekeurige volgorde. Controleer of alle smaken beschikbaar blijven.
+    panel:
+      kind: table
+      title: Keuzeopties
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opties
+          - 3 smaken
+        - - Willekeurig
+          - Aan
+  - title: Vergelijk voorbeelden
+    text: Open het formulier een paar keer en stem steeds op abrikoos. Controleer of die smaak in de resultaten staat, waar hij ook in de lijst stond.
+    panel:
+      kind: summary
+      title: Vergelijk voorbeelden
+      icon: i-heroicons-document-text
+      value: Proefresultaten
+      rows:
+        - - Eerste bezoek
+          - Abrikoos
+        - - Volgende bezoek
+          - Blauwe bes
+---
+::
+
+::feature-example
+---
+title: Elke smaak kan bovenaan staan
+---
+Een ijssalon laat klanten de smaak van het seizoen kiezen. Wint abrikoos omdat klanten die het lekkerst vinden of omdat hij altijd bovenaan staat?
+
+Gelato Lab wisselt de volgorde van de smaken. Elke stem blijft bij de gekozen smaak staan, zodat de eigenaar de aantallen per smaak kan vergelijken.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: image-choice-questions
+    reason: Koppel elke foto aan de juiste smaak.
+  - slug: response-summaries
+    reason: Vergelijk de stemmen na de proeverij.
+---
+::
+
+::feature-platform
+Gebruik bij een test van productnamen vergelijkbare beschrijvingen. Zet de namen in willekeurige volgorde en vraag daarna naar de reden voor de keuze.
+::
+
+::feature-questions
+---
+items:
+  - question: Verandert de eerste optie altijd?
+    answer: Door toeval kan dezelfde volgorde terugkomen. Open meerdere nieuwe voorbeelden om te vergelijken.
+  - question: Moet ik schalen ook door elkaar zetten?
+    answer: Behoud de volgorde van een schaal. Wissel onafhankelijke opties zoals smaken, namen of ontwerpen af.
+  - question: Kan elke optie een eigen foto hebben?
+    answer: Ja. Gebruik de beeldweergave en controleer bij meerdere volgordes of foto en label bij elkaar blijven.
+  - question: Kan ik stemmen per positie tellen?
+    answer: Gebruik het label of de opgeslagen waarde. Dezelfde optie kan op verschillende plekken staan.
+---
+::

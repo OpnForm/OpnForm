@@ -1,0 +1,106 @@
+---
+title: AI form generation
+description: Ask the AI form builder for a booking request with a date, group size and email. Review its questions, edit the field types and try the form before sharing.
+seo:
+  title: AI form builder for bookings, surveys and applications
+category: Form Creation
+order: 110
+benefit: Turn a short description into an editable form.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: balloons
+  mark: sun
+  brand: Dawn Flight
+  event: Balloon rides
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Generate questions
+  label: Flight request
+  before: A short brief
+  after: 3 draft questions
+  detail: Flight date · Group size · Contact
+  fallback: You write the questions one at a time.
+---
+
+::feature-setup
+---
+title: Write a brief that gets a useful draft
+steps:
+  - title: Describe the audience
+    text: Tell the AI who is filling out the form, why they are there and which details the team needs.
+    panel:
+      kind: input
+      title: Describe the audience
+      icon: i-heroicons-sparkles
+      label: Prompt
+      value: Book a sunrise balloon ride
+      action: Generate form
+  - title: Review the draft
+    text: Read the questions as a passenger. Change a field type or remove a question if the draft asks for the wrong thing.
+    panel:
+      kind: mapping
+      title: Ride booking
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Flight date
+          - Date
+        - - Group size
+          - Number
+  - title: Try the passenger view
+    text: Add your booking conditions, preview the form and submit a sample request before sharing it.
+    panel:
+      kind: checks
+      title: Try the passenger view
+      icon: i-heroicons-check
+      value: Flight request
+      rows:
+        - - Passengers
+          - "4"
+        - - Contact
+          - Provided
+guide: https://help.opnform.com/en/article/how-to-create-a-form-using-ai-in-opnform-11m6b2k/
+---
+::
+
+::feature-example
+---
+title: Try a booking request
+snippet:
+  label: Example prompt
+  text: Create a short request form for a sunrise balloon ride. Ask for a preferred date, the number of passengers and a contact email. Explain that the pilot will confirm the flight after checking the weather.
+---
+Dawn Flight can use the generated draft to collect requests. Check that the date opens a calendar, the group size accepts a number and the email is required.
+
+Submit a test for four passengers. The confirmation should say that the request was received and leave the flight time open until the pilot replies.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: ai-field-generation
+    reason: Add questions about the flight once the main booking form is ready.
+  - slug: mcp
+    reason: Draft the same booking from a conversation in your AI client.
+---
+::
+
+::feature-platform
+For a feedback survey, give the AI the decision you need to make. Ask for a rating and one reason for it. In OpnForm, review the scale labels so everyone knows which end is best.
+
+[Try the AI form builder](/ai-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Can I edit the generated questions?
+    answer: Yes. The draft opens in the form builder, where you can rename fields, add choices and change the layout.
+  - question: What should I include in the prompt?
+    answer: Name the audience, the information you need and the decision you will make. For flight requests, list the preferred dates, group size and a way to reach the passenger.
+  - question: Can I use AI to extend a draft I already like?
+    answer: Yes. Generate additional fields in the current form and review the new questions alongside the ones you want to keep.
+  - question: What should I leave out of a prompt?
+    answer: Describe the fields you need using fictional examples. For a booking form, ask for a contact email and a passenger count. The real passengers will supply their details later.
+---
+::

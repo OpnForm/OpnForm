@@ -1,0 +1,9 @@
+{
+  "preset": "empty",
+  "rules": {
+    "self_accessor": true
+  },
+  "notPath": [
+    "app/Service/Forms/Analytics/BrowserDetection.php"
+  ]
+}

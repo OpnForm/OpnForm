@@ -47,6 +47,7 @@ return [
     'image' => ':attribute kudu gambar.',
     'in' => ':attribute sing dipilih ora valid.',
     'in_array' => ':attribute ora ana ing :other.',
+    'indisposable' => 'Alamat email sauntara ora diidini.',
     'integer' => ':attribute kudu bilangan bulat.',
     'ip' => ':attribute kudu alamat IP sing valid.',
     'ipv4' => ':attribute kudu alamat IPv4 sing valid.',

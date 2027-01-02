@@ -1,0 +1,100 @@
+---
+title: White-label forms
+description: Present an intake form under your brand on a self-hosted Enterprise installation. Check the logo, badge, domain and follow-up emails separately.
+seo:
+  title: White-label forms for self-hosted OpnForm
+category: Open Source & Hosting
+order: 415
+benefit: Give self-hosted forms your own brand.
+availability: Self-hosted · Enterprise license
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Client intake
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Apply workspace branding
+  label: Client intake
+  before: Standard form branding
+  after: Brand House identity
+  detail: The public form uses the studio logo and colors.
+  fallback: Visitors see the standard form identity.
+---
+
+::feature-setup
+---
+title: Brand a public intake form on your server
+steps:
+  - title: Choose a form
+    text: Open a public form on your self-hosted Enterprise installation. Start with the one most clients see first, such as a project inquiry.
+    panel:
+      kind: input
+      title: Choose a form
+      icon: i-heroicons-building-storefront
+      label: Client forms
+      value: Project inquiry
+      action: Edit design
+  - title: Add your branding
+    text: Apply the studio logo and theme in the form design settings. Enable branding removal where available and check the result against the website.
+    panel:
+      kind: table
+      title: Studio form
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Brand House
+        - - Badge
+          - Hidden
+  - title: Preview the result
+    text: Open the standalone link and the website embed. Send a test response and review the success page and emails for anything that requires separate styling.
+    panel:
+      kind: checks
+      title: Preview the result
+      icon: i-heroicons-check
+      value: Public preview
+      rows:
+        - - Standalone
+          - Reviewed
+        - - Embed
+          - Reviewed
+---
+::
+
+::feature-example
+---
+title: A branded intake on the studio’s server
+---
+Brand House hosts its client intake forms on an Enterprise installation. Clients see the studio’s blue palette on the website, in the form and on the thank-you page.
+
+Add the logo, choose the colors and hide the standard badge. Compare the direct link and the embedded form. Send a test so you can also check the email sender and layout.
+::
+
+::feature-related
+---
+title: Choose how to run your forms
+items:
+  - slug: self-hosted-form-builder
+    reason: Run the studio’s inquiry form on your own infrastructure.
+  - slug: branding-removal
+    reason: Remove the default badge on eligible public forms.
+---
+::
+
+::feature-platform
+An agency can start with one client inquiry. Send a test from the public page, then open the confirmation on a phone and compare the sender name and logo with the client’s website.
+
+[Compare self-hosting editions](/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Does this replace every logo in the administration area?
+    answer: Branding controls apply to specific surfaces. Review the options available in your installation and check each public page and message that your clients see.
+  - question: Which option fits a single branded form?
+    answer: For one public form, check the Cloud options for badge removal, logo and custom domain first. Evaluate self-hosted Enterprise when you also need to operate your own installation.
+  - question: Does removing a form badge also change email design?
+    answer: No. Review the sender and template in the email integration and test a delivered message separately from the form page.
+---
+::

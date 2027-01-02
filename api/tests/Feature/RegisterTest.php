@@ -109,7 +109,7 @@ it('cannot register with disposable email', function (): void {
         'kcs79722@zslsz.com',
         'pfizexwxtdifxupdhr@tpwlb.com',
         'qvj86ypqfm@email.edu.pl',
-    ][rand(0, 3)];
+    ][random_int(0, 3)];
 
     $this->postJson('/register', [
         'name' => 'Test disposable',

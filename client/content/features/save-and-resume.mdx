@@ -1,0 +1,98 @@
+---
+title: Save and resume
+description: Missing a booking reference? A visitor can close the form, look it up and continue later on the same device and browser, as long as the saved draft remains.
+seo:
+  title: Save form progress and resume later in the same browser
+category: Submissions
+order: 810
+benefit: Let visitors return to an unfinished form.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: suitcase
+  mark: cube
+  brand: Away Desk
+  event: Travel requests
+  icon: i-heroicons-bookmark
+  variant: change
+  toggle: Save progress locally
+  label: Returning visitor
+  before: Start over
+  after: Draft restored
+  detail: Destination and travel dates are already filled in.
+  fallback: A returning traveler starts from the first question.
+---
+
+::feature-setup
+---
+title: Let a traveler come back to a draft
+steps:
+  - title: Turn on local saving
+    text: Open submission settings and enable automatic saving of responses. Publish the change before sending the travel request link.
+    panel:
+      kind: input
+      title: Turn on local saving
+      icon: i-heroicons-bookmark
+      label: Save progress
+      value: Same browser
+      action: Enable saving
+  - title: Pause the request
+    text: Open the published form, enter a destination and dates, then close the tab before submitting the request.
+    panel:
+      kind: table
+      title: Trip draft
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Destination
+          - Lisbon
+        - - Project code
+          - Missing
+  - title: Return to the form
+    text: Use the same link in the same browser profile. Check the saved answers, add the project code and submit the completed request.
+    panel:
+      kind: checks
+      title: Return to the form
+      icon: i-heroicons-check
+      value: Travel request
+      rows:
+        - - Destination
+          - Restored
+        - - Code
+          - Added
+---
+::
+
+::feature-example
+---
+title: A travel request in two sittings
+---
+A traveler knows the dates for Lisbon but needs a project code from a colleague. The travel desk wants the traveler to finish the same request later.
+
+Enter Lisbon and the dates, then close the tab. Return to the link in the same browser on the same device. Check the restored answers, add the code and submit once.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: partial-submissions
+    reason: Decide separately whether the travel desk should receive unfinished requests.
+  - slug: multi-step-forms
+    reason: Split itinerary, costs and approval details into separate steps.
+---
+::
+
+::feature-platform
+A travel request may need a project code from a manager. Tell staff to return on the same browser and device. Use a test draft to check which answers reappear before promising a saved step.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I start on my phone and finish on a laptop?
+    answer: Local saving uses browser storage. Switching devices, clearing site data or leaving a private browser session can remove access to the draft.
+  - question: How is a saved draft different from a partial submission?
+    answer: Local progress helps the visitor return in that browser. Partial submissions let the form owner review unfinished answers. Turning on one does not automatically turn on the other.
+  - question: What should I tell visitors using a shared device?
+    answer: Explain that progress can remain in the browser. Consider leaving automatic saving off for a shared kiosk where another visitor might reopen an unfinished form.
+---
+::

@@ -1,0 +1,104 @@
+---
+title: Moduli precompilati
+description: Usa lo stesso modulo per prenotare più visite. Crea un link per ciascuna visita così il nome compare già all’apertura.
+seo:
+  title: Precompila i campi di un modulo tramite link
+category: Logica e convalida
+order: 220
+benefit: Compila in anticipo i dati che già conosci.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Visita a Firenze
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Precompila la visita
+  label: Nome del percorso
+  before: Scegli una visita
+  after: Firenze · Centro storico
+  detail: Mancano solo la data e i recapiti.
+  fallback: La visita va scelta di nuovo.
+---
+
+::feature-setup
+---
+title: Crea un link per ogni percorso
+steps:
+  - title: Scegli il campo
+    text: Scegli il campo della visita e decidi se il valore cambia in base al link.
+    panel:
+      kind: input
+      title: Scegli il campo
+      icon: i-heroicons-pencil-square
+      label: Campo di destinazione
+      value: Nome del percorso
+      action: Imposta valore iniziale
+  - title: Genera il link
+    text: Usa un valore predefinito comune o un parametro dell’URL per ogni visita. Codifica spazi e segni di punteggiatura.
+    panel:
+      kind: fields
+      title: Pagina di Firenze
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Tour
+          - Centro storico
+        - - Fonte
+          - Link del modulo
+  - title: Apri una nuova sessione
+    text: Apri il link in una nuova sessione. Controlla il valore nel modulo e nella risposta salvata.
+    panel:
+      kind: summary
+      title: Apri una nuova sessione
+      icon: i-heroicons-document-text
+      value: Richiesta di visita
+      rows:
+        - - Città
+          - Firenze
+        - - Tour
+          - Centro storico
+---
+::
+
+::feature-example
+---
+title: Un solo modulo per più visite
+snippet:
+  label: Parametri di esempio per l’URL
+  text: ?tour_id=Old+Town
+  code: true
+---
+Chi fa clic su “Prenota” nella pagina di Firenze ha già scelto la visita al centro storico. La guida può riportare la scelta nel modulo tramite il link.
+
+Aggiungi i parametri al link del modulo. Sostituisci `tour_id` con l’ID del campo di testo e `Old+Town` con il nome della visita codificato per l’URL. Apri il link in una nuova scheda per verificare il valore.
+::
+
+::feature-related
+---
+title: Adatta il modulo alle risposte
+items:
+  - slug: hidden-fields
+    reason: Invia il riferimento della campagna con il nome della visita.
+  - slug: auto-submit-links
+    reason: Usa opzioni precompilate per un breve sondaggio.
+---
+::
+
+::feature-platform
+In una conferenza metti un link diverso al sondaggio nell’ultima diapositiva di ogni intervento. Lascia il titolo visibile e modificabile per chi ha scansionato il codice sbagliato.
+::
+
+::feature-questions
+---
+items:
+  - question: Si può cambiare un valore precompilato?
+    answer: Sì, se il campo è modificabile. Verifica i dati importanti a parte.
+  - question: Cosa lascio fuori dal link?
+    answer: Dati personali o riservati. L’URL può restare nella cronologia, nei registri e nei messaggi inoltrati.
+  - question: Serve un modulo per ogni visita?
+    answer: No. Prepara un link per visita con il valore corrispondente e provalo prima di stampare.
+  - question: Devo scrivere l’URL?
+    answer: Apri la precompilazione tramite URL nelle opzioni di condivisione. Compila solo i campi iniziali e prova il link generato in un’altra sessione.
+---
+::

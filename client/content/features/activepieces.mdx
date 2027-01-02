@@ -1,0 +1,102 @@
+---
+title: Activepieces integration
+description: Map submitted answers into an Activepieces flow. Create a packing task, notify a teammate or add a new customer to the app your team already uses.
+seo:
+  title: Start an Activepieces flow from a form response
+category: Integrations
+order: 1035
+benefit: Use a form submission to start a flow.
+availability: Activepieces account required
+demo:
+  scene: toys
+  mark: cube
+  brand: Little Rail
+  event: Toy orders
+  icon: i-heroicons-puzzle-piece
+  variant: notification
+  toggle: Connect Activepieces
+  label: Custom train set
+  before: Order submitted
+  after: Packing task created
+  detail: The workshop sees the chosen train colors.
+  fallback: The workshop sees the raw order but no task.
+---
+
+::feature-setup
+---
+title: Build a packing list in Activepieces
+steps:
+  - title: Start a flow
+    text: Open the OpnForm piece in Activepieces. Add the submission trigger, connect your account and select the order form.
+    panel:
+      kind: input
+      title: Start a flow
+      icon: i-heroicons-puzzle-piece
+      label: Form
+      value: Custom trains
+      action: Add trigger
+  - title: Map the parts
+    text: Use a sample order to map the engine color and number of carriages into a new packing task in your chosen app.
+    panel:
+      kind: fields
+      title: Packing task
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Engine
+          - Orange
+        - - Carriages
+          - "3"
+  - title: Publish and check
+    text: Test the action and check the parts listed on the task. Publish the flow and send a fresh order through the live form.
+    panel:
+      kind: checks
+      title: Publish and check
+      icon: i-heroicons-check
+      value: Workshop queue
+      rows:
+        - - Task
+          - Created
+        - - Parts
+          - Matched
+---
+::
+
+::feature-example
+---
+title: Build a packing task from a custom order
+---
+A customer orders a wooden train with an orange engine and three carriages. The packer needs to know which parts to take from the shelf.
+
+Use Activepieces to turn the answers into a packing task. Check for one orange engine and three carriages, then submit an order in a different color. The second task should use the new choice.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: webhooks
+    reason: Connect the order to a custom inventory service.
+  - slug: conditional-integrations
+    reason: Run the specialist packing flow only for custom sets.
+---
+::
+
+::feature-platform
+A toy workshop can turn a train order into a packing list with the engine color and number of carriages. Try two orders with different colors to check the task changes each time.
+
+[Connect Activepieces](/integrations/activepieces).
+::
+
+::feature-questions
+---
+items:
+  - question: Where does the packing list get created?
+    answer: Choose a destination app and an action in Activepieces. The submission trigger supplies data, and the action creates the task.
+  - question: How do I handle an optional color choice?
+    answer: Test the flow with an order that leaves the color blank. In Activepieces, give the action a default value or route that order for review.
+  - question: What should I check if an order does not create a task?
+    answer: Check that the flow is active, inspect the trigger sample and look at the destination action for a missing required field.
+  - question: How can I tell whether the trigger or the action failed?
+    answer: Check the captured response at the first step. If the expected answers are present, open the destination action and compare its required inputs with the values you mapped.
+---
+::

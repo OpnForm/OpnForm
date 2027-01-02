@@ -1,0 +1,102 @@
+---
+title: Integração com o Pabbly Connect
+description: Crie uma linha ou tarefa em outro aplicativo a cada envio. Associe os campos no Pabbly Connect e confira o resultado com um pedido de teste.
+seo:
+  title: Conecte um formulário a um fluxo do Pabbly Connect
+category: Integrações
+order: 1045
+benefit: Automatize o processamento dos pedidos.
+availability: Requer uma conta Pabbly Connect
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Pedidos de tapetes
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Ativar fluxo
+  label: Tapete sob medida
+  before: Nova solicitação
+  after: Planilha de pedidos atualizada
+  detail: As medidas e a trama estão prontas para o orçamento.
+  fallback: O estúdio copia as medidas à mão.
+---
+
+::feature-setup
+---
+title: Inclua uma solicitação no controle de pedidos
+steps:
+  - title: Escolha o gatilho
+    text: Crie um fluxo no Pabbly Connect com o OpnForm como origem. Conecte a conta e escolha o pedido de tapetes.
+    panel:
+      kind: input
+      title: Escolha o gatilho
+      icon: i-heroicons-link
+      label: Fonte
+      value: Pedidos de tapetes
+      action: Adicionar gatilho
+  - title: Capture um exemplo
+    text: Envie medidas e tipo de trama. Associe cada dado a uma coluna e coloque a unidade no cabeçalho.
+    panel:
+      kind: fields
+      title: Detalhes do tapete
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Largura
+          - 180 cm
+        - - Trama
+          - Plana
+  - title: Confira o pedido
+    text: Compare a linha com a solicitação. Teste outra largura antes de ativar o fluxo.
+    panel:
+      kind: summary
+      title: Confira o pedido
+      icon: i-heroicons-document-text
+      value: Linha do pedido
+      rows:
+        - - Largura
+          - 180 cm
+        - - Trama
+          - Plana
+---
+::
+
+::feature-example
+---
+title: Dimensões de um tapete sob medida
+---
+Uma tecelagem recebe um pedido de tapete de trama plana com 180 cm de largura. A pessoa que confere o estoque de lã usa uma planilha compartilhada.
+
+No Pabbly Connect, associe a largura e a trama a colunas distintas. Envie um teste e abra a nova linha. A largura deve conter 180 e o cabeçalho deve indicar centímetros.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: number-fields
+    reason: Colete as medidas na mesma unidade.
+  - slug: albato
+    reason: Use o Albato se o ateliê já gerencia os contatos por lá.
+---
+::
+
+::feature-platform
+Separe a largura e o comprimento do tapete em duas colunas e informe a unidade. Um pedido de 80 × 120 cm deixa claro se os campos foram invertidos.
+
+[Conectar Pabbly Connect](/pt/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Posso enviar o pedido a vários aplicativos?
+    answer: Adicione as ações disponíveis no Pabbly Connect. Confira o formato em cada destino.
+  - question: Onde altero as colunas?
+    answer: Na etapa de destino do Pabbly Connect. Capture outro teste após editar o formulário.
+  - question: Como distinguir centímetros e polegadas?
+    answer: Indique a unidade no formulário e envie com a medida. Teste as conversões com uma largura conhecida.
+  - question: Como testar o fluxo?
+    answer: Envie dois pedidos de medidas diferentes. Confira códigos e unidades em cada linha e deixe uma nota opcional em branco.
+---
+::

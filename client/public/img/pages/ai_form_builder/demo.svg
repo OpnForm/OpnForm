@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#ecf4ff"/>
+      <stop offset=".58" stop-color="#d8e6ff"/>
+      <stop offset="1" stop-color="#e7dfff"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".8" y2="1">
+      <stop stop-color="#65aaff"/>
+      <stop offset=".55" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#6146ee"/>
+    </linearGradient>
+    <filter id="shadow" x="-35%" y="-35%" width="180%" height="210%">
+      <feDropShadow dy="12" stdDeviation="13" flood-color="#27397b" flood-opacity=".15"/>
+      <feDropShadow dy="2" stdDeviation="3" flood-color="#173887" flood-opacity=".10"/>
+    </filter>
+    <path id="spark" d="M0-23Q3-3 20 0Q3 3 0 23Q-3 3-20 0Q-3-3 0-23Z"/>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g transform="rotate(5 360 170)" filter="url(#shadow)">
+    <rect x="262" y="46" width="293" height="348" rx="24" fill="white"/>
+    <rect x="291" y="79" width="154" height="15" rx="7.5" fill="#182a55"/>
+    <rect x="291" y="112" width="227" height="8" rx="4" fill="#d8e1f4"/>
+    <rect x="291" y="145" width="88" height="10" rx="5" fill="#879abe"/>
+    <rect x="291" y="169" width="235" height="34" rx="9" stroke="#bfd3fe" stroke-width="2.5" fill="#f1f6ff"/>
+    <rect x="291" y="228" width="115" height="10" rx="5" fill="#879abe"/>
+    <rect x="291" y="252" width="235" height="34" rx="9" stroke="#d7e1f2" stroke-width="2.5" fill="#f8faff"/>
+    <rect x="291" y="312" width="124" height="36" rx="10" fill="url(#blue)"/>
+  </g>
+  <g transform="rotate(-6 196 208)" filter="url(#shadow)">
+    <rect x="78" y="128" width="277" height="109" rx="24" fill="#fff"/>
+    <rect x="98" y="148" width="69" height="69" rx="19" fill="url(#blue)"/>
+    <use href="#spark" transform="translate(128 186) scale(.93)" fill="white"/>
+    <use href="#spark" transform="translate(147 167) scale(.42)" fill="white"/>
+    <rect x="189" y="169" width="140" height="9" rx="4.5" fill="#8da9dc"/>
+    <rect x="189" y="191" width="94" height="9" rx="4.5" fill="#c6d6ef"/>
+    <path d="M295 185V205" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <use href="#spark" transform="translate(128 94)" fill="#638ef8"/>
+  <use href="#spark" transform="translate(164 75) scale(.55)" fill="#9b7ef6"/>
+  <use href="#spark" transform="translate(555 233) scale(1.45)" fill="#8694fc"/>
+</svg>

@@ -1,0 +1,101 @@
+---
+title: Sluitingsdatum van het formulier
+description: Stel een sluitingsdatum en tijd in voor aanmeldingen. Gebruik daarna dezelfde link om te vertellen wanneer de volgende ronde begint.
+seo:
+  title: Een formulier automatisch sluiten op een bepaalde datum
+category: Delen en insluiten
+order: 750
+benefit: Sluit inschrijvingen op het geplande moment.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Treinreis
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Sluitingsdatum instellen
+  label: Na vrijdag 17.00 uur
+  before: Inschrijving open
+  after: Inschrijving gesloten
+  detail: De definitieve passagierslijst is klaar.
+  fallback: De lijst blijft na de deadline open.
+---
+
+::feature-setup
+---
+title: Sluit de inschrijving op vrijdag
+steps:
+  - title: Kies de eindtijd
+    text: Kies de sluitingsdatum en het tijdstip. Controleer de tijdzone van de reis voordat je de deadline deelt.
+    panel:
+      kind: input
+      title: Kies de eindtijd
+      icon: i-heroicons-clock
+      label: Inschrijving sluit
+      value: Vrijdag · 17:00
+      action: Deadline instellen
+  - title: Schrijf de melding
+    text: Leg uit dat de lijst dicht is en hoe bezoekers naar de volgende rit kunnen vragen. Sla de melding op.
+    panel:
+      kind: fields
+      title: Na de deadline
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Status
+          - Gesloten
+        - - Bericht
+          - Volgende reis
+  - title: Controleer het tijdstip
+    text: Laat een kopie over enkele minuten sluiten. Open de link voor en na die tijd en lees de melding.
+    panel:
+      kind: checks
+      title: Controleer het tijdstip
+      icon: i-heroicons-check
+      value: Test op vrijdag
+      rows:
+        - - 16:59
+          - Open
+        - - 17:01
+          - Gesloten
+          - true
+---
+::
+
+::feature-example
+---
+title: De passagierslijst moet vrijdag klaar zijn
+---
+Een treinclub moet vrijdagavond de passagierslijst doorgeven. Om 17.00 uur sluit de inschrijving en staat de organisator al op het station.
+
+Test de sluiting met een kopie. Om 16.59 uur moet aanmelden nog lukken. Om 17.01 uur horen bezoekers te zien hoe ze met de volgende reis mee kunnen.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: submission-limits
+    reason: Sluit eerder als het maximum is bereikt.
+  - slug: form-sharing
+    reason: Stuur reizigers de link vóór de deadline.
+---
+::
+
+::feature-platform
+Zet bij een beursaanvraag de uiterste datum en de tijdzone ook in de uitnodiging. Vermeld in het sluitingsbericht wanneer de volgende ronde begint.
+::
+
+::feature-questions
+---
+items:
+  - question: Wat gebeurt er met eerdere reacties?
+    answer: Die blijven in het overzicht volgens je bewaartermijn. Na sluiting komen er geen nieuwe bij.
+  - question: Kan ik de inschrijving heropenen?
+    answer: Ja. Verander of verwijder de datum en controleer andere limieten voor je de link opnieuw deelt.
+  - question: Verdwijnt de link?
+    answer: De link toont de sluitingstekst. Vermeld de deadline en de volgende inschrijfmogelijkheid.
+  - question: Einddatum of antwoordlimiet?
+    answer: Een einddatum stopt op een tijdstip. Een limiet stopt na een aantal reacties. Kies een limiet als elke inzending één plaats inneemt.
+---
+::

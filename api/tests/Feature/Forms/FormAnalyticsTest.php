@@ -188,20 +188,30 @@ describe('Form Analytics Validation', function (): void {
             ]);
     });
 
-    it('allows null analytics configuration', function (): void {
+    it('stores an explicit null analytics configuration as empty on creation', function (): void {
         $user = $this->actingAsBusinessUser();
-        $workspace = $this->createUserWorkspace($user);
-        $form = $this->makeForm($user, $workspace, [
-            'analytics' => null,
-        ]);
-        $formData = (new FormResource($form))->toArray(request());
+        $form = $this->makeForm($user, $this->createUserWorkspace($user));
+        $data = (new FormResource($form))->toArray(request());
+        $data['analytics'] = null;
 
-        $this->postJson(route('open.forms.store', $formData))
-            ->assertSuccessful()
-            ->assertJson([
-                'type' => 'success',
-                'message' => 'Form created.',
-            ]);
+        $response = $this->postJson(route('open.forms.store'), $data)->assertSuccessful();
+
+        expect(\App\Models\Forms\Form::findOrFail($response->json('form.id'))->analytics)->toBe([]);
+    });
+
+    it('only clears existing analytics when explicitly requested', function (): void {
+        $user = $this->actingAsBusinessUser();
+        $analytics = ['provider' => 'google_analytics', 'tracking_id' => 'G-ABC123XYZ9'];
+        $form = $this->createForm($user, $this->createUserWorkspace($user), ['analytics' => $analytics]);
+        $data = (new FormResource($form))->toArray(request());
+        unset($data['analytics']);
+
+        $this->putJson(route('open.forms.update', $form->id), $data)->assertSuccessful();
+        expect($form->refresh()->analytics)->toEqual($analytics);
+
+        $data['analytics'] = null;
+        $this->putJson(route('open.forms.update', $form->id), $data)->assertSuccessful();
+        expect($form->refresh()->analytics)->toBe([]);
     });
 
     it('allows tracking id with dots and dashes', function (): void {
@@ -252,6 +262,18 @@ describe('Form Analytics Validation', function (): void {
 });
 
 describe('Form Analytics Pro Feature Gating', function (): void {
+    it('does not warn free users about unconfigured analytics', function (): void {
+        $user = $this->actingAsUser();
+        $form = $this->makeForm($user, $this->createUserWorkspace($user), [
+            'analytics' => ['provider' => null, 'tracking_id' => null],
+        ]);
+        $data = (new FormResource($form))->toArray(request());
+
+        $response = $this->postJson(route('open.forms.store'), $data)->assertSuccessful();
+
+        expect($response->json('message'))->not->toContain('Pro features you used will be disabled');
+    });
+
     it('warns about analytics cleaning for non-pro users on form create', function (): void {
         $user = $this->actingAsUser(); // Free tier user
         $workspace = $this->createUserWorkspace($user);

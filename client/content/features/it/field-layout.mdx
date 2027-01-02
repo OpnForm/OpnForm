@@ -1,0 +1,102 @@
+---
+title: Larghezza e disposizione dei campi
+description: In un preventivo, raggruppa larghezza e altezza sulla stessa riga. Dedica la successiva ai dettagli dell’ordine e verifica la sequenza dei campi sul telefono.
+seo:
+  title: Affianca due campi nella stessa riga del modulo
+category: Design e identità visiva
+order: 325
+benefit: Affianca i campi brevi per risparmiare spazio.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: kite
+  mark: observatory
+  brand: Wind Works
+  event: Ordini di aquiloni
+  icon: i-heroicons-view-columns
+  variant: change
+  toggle: Usa due colonne
+  label: Dimensioni dell’aquilone
+  before: Campi in verticale
+  after: Larghezza / Altezza
+  detail: Lascia una riga intera per le note.
+  fallback: Larghezza e altezza sono su righe diverse.
+---
+
+::feature-setup
+---
+title: Affianca due campi sulla stessa riga
+steps:
+  - title: Scegli i campi
+    text: Scegli due campi consecutivi, come larghezza e altezza.
+    panel:
+      kind: input
+      title: Scegli i campi
+      icon: i-heroicons-view-columns
+      label: Primo campo
+      value: Larghezza dell’aquilone
+      action: Modifica il layout
+  - title: Imposta le larghezze
+    text: Se possibile, assegna a ciascuno metà riga. Lascia la descrizione su una riga a parte.
+    panel:
+      kind: fields
+      title: Disposizione dei campi
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Larghezza
+          - 50%
+        - - Altezza
+          - 50%
+  - title: Prova sul telefono
+    text: Leggi le etichette sul telefono e verifica l’ordine sul computer con il tasto Tab.
+    panel:
+      kind: checks
+      title: Prova sul telefono
+      icon: i-heroicons-check
+      value: Anteprima
+      rows:
+        - - Misurazioni
+          - Affiancate
+        - - Note
+          - Riga completa
+---
+::
+
+::feature-example
+---
+title: Larghezza e altezza di un aquilone
+---
+Un artigiano che costruisce aquiloni chiede larghezza, altezza e disegno. Se le due misure sono distanti è facile scambiare i numeri.
+
+Affianca larghezza e altezza sugli schermi grandi. Riserva tutta la riga sotto al disegno. Sul telefono controlla che ogni valore sia vicino alla sua etichetta.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: rich-content-blocks
+    reason: Introduci il gruppo successivo con un titolo e una nota.
+  - slug: mobile-friendly-forms
+    reason: Prova a inserire le misure su uno schermo piccolo.
+---
+::
+
+::feature-platform
+In un indirizzo lascia una riga per la via. Affianca CAP e città, poi prova un comune dal nome lungo e un messaggio di errore per verificare lo spazio.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso regolare anche i blocchi di contenuto?
+    answer: Apri le opzioni del blocco per vedere larghezza e allineamenti disponibili.
+  - question: Quando uso una riga intera?
+    answer: Per domande lunghe, note dettagliate o video. Prova una risposta lunga.
+  - question: Cosa succede su uno schermo stretto?
+    answer: Verifica sul telefono che le etichette siano chiare anche con i campi uno sotto l’altro.
+  - question: Come separo i gruppi nella stessa pagina?
+    answer: Usa un divisore e un titolo breve. Un salto di pagina crea un nuovo passaggio.
+  - question: Come affianco due domande?
+    answer: Assegna metà larghezza a due campi consecutivi. Controlla la riga su uno schermo ampio e l’ordine sul telefono.
+---
+::

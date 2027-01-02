@@ -1,0 +1,98 @@
+---
+title: Refillable forms
+description: Add a button to start a fresh entry after submission. One person can record several observations, expenses or items without reopening the original link.
+seo:
+  title: Let people submit another response from the same form
+category: Submissions
+order: 865
+benefit: Collect several entries in a row from one person.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: botany
+  mark: garden
+  brand: Alpine Survey
+  event: Plant sightings
+  icon: i-heroicons-arrow-path
+  variant: change
+  toggle: Offer another entry
+  label: Success page
+  before: All done
+  after: Log another plant
+  detail: A fresh form opens for the next observation.
+  fallback: The volunteer has to open the form again.
+---
+
+::feature-setup
+---
+title: Make fieldwork repeatable
+steps:
+  - title: Prepare one record
+    text: Design the form around a single plant. Include a name, location and optional photo so each response represents one sighting.
+    panel:
+      kind: input
+      title: Prepare one record
+      icon: i-heroicons-arrow-path
+      label: Observation
+      value: One plant
+      action: Add fields
+  - title: Add a restart button
+    text: Choose a success page, enable Re-fillable form and set a label that explains what a second entry will do.
+    panel:
+      kind: table
+      title: Success page
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Restart
+          - Enabled
+        - - Label
+          - Log another
+  - title: Record two plants
+    text: Send the first observation. Use the restart button for the next one and check that both entries have separate rows.
+    panel:
+      kind: checks
+      title: Record two plants
+      icon: i-heroicons-check
+      value: Observation log
+      rows:
+        - - Gentian
+          - Saved
+        - - Crocus
+          - Saved
+---
+::
+
+::feature-example
+---
+title: One observation per specimen
+---
+A volunteer spots a gentian and a crocus in different places on one walk. Alpine Survey needs a separate location and photo for each plant.
+
+Submit the gentian, tap “Log another plant” and record the crocus. Open the response table. The two rows should have their own photos and locations.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scan a specimen label into a new observation.
+  - slug: editable-submissions
+    reason: Correct an existing sighting when a species was misidentified.
+---
+::
+
+::feature-platform
+For a field survey, ask for one plant per entry. Use “Log another plant” on the success page and confirm that the next sighting gets its own row and photo.
+::
+
+::feature-questions
+---
+items:
+  - question: How can I tell a new response from an edit?
+    answer: A restart opens the form for another submission. An edit link returns to a particular saved response. Label the buttons according to which action the visitor needs.
+  - question: Can I offer another entry after a redirect?
+    answer: The restart button belongs to the success page. Use that page if people should be able to begin again immediately.
+  - question: What if the form has a submission limit?
+    answer: A new entry still counts toward the limit. Check what happens when a volunteer tries to start again after the form has closed.
+---
+::

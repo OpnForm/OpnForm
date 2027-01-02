@@ -1,0 +1,102 @@
+---
+title: Schieberegler
+description: Lass Dauer, Budget oder Menge per Schieberegler auswählen. Lege den kleinsten und größten Wert sowie die Schrittweite fest.
+seo:
+  title: Werte im Formular per Schieberegler auswählen
+category: Umfragen und Quizze
+order: 640
+benefit: Ein Zahlenbereich zum Auswählen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: volleyball
+  mark: circle
+  brand: Coast Volley
+  event: Training
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: slider
+  percent: 67
+  toggle: Schieberegler verwenden
+  label: Trainingsdauer
+  before: Zahl eingeben
+  after: 45 Minuten
+  detail: Wähle zwischen 15 und 60 Minuten.
+  fallback: Die Dauer wird von Hand eingetippt.
+---
+
+::feature-setup
+---
+title: Die Dauer per Schieberegler abfragen
+steps:
+  - title: Einheit festlegen
+    text: Füge einen Regler für die Trainingsdauer ein. Nenne Minuten als Einheit.
+    panel:
+      kind: input
+      title: Einheit festlegen
+      icon: i-heroicons-adjustments-horizontal
+      label: Beschriftung
+      value: Trainingszeit in Minuten
+      action: Regler hinzufügen
+  - title: Bereich bestimmen
+    text: Setze die Grenzen auf 15 und 60 und die Schrittweite auf 15. Schiebe den Regler auf 45.
+    panel:
+      kind: fields
+      title: Trainingszeit
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 15 Minuten
+        - - Maximum
+          - 60 Minuten
+  - title: Mittelwert testen
+    text: Wähle am Handy 45 Minuten und prüfe den gespeicherten Wert.
+    panel:
+      kind: summary
+      title: Mittelwert testen
+      icon: i-heroicons-document-text
+      value: Trainingsanfrage
+      rows:
+        - - Minuten
+          - "45"
+        - - Bereich
+          - Gültig
+---
+::
+
+::feature-example
+---
+title: Zeit für das Training einplanen
+---
+Ein Beachvolleyballtrainer plant Übungen von 15 bis 60 Minuten. Er braucht von jedem Spieler eine Zeitangabe in Minuten.
+
+Lege Schritte von 15 Minuten fest. Schiebe den Regler auf dem Handy auf 45 und sende das Formular. Prüfe den Wert 45 in der Antwort und nenne die Einheit im Feldnamen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: number-fields
+    reason: Frage eine genaue Zahl ab, wenn feste Schritte zu grob sind.
+  - slug: linear-scale
+    reason: Lass die Schwierigkeit auf einer Skala bewerten.
+---
+::
+
+::feature-platform
+Stelle für Einheiten von 30, 45 und 60 Minuten als Minimum 30, als Maximum 60 und als Schrittweite 15 ein. Prüfe die gespeicherte Dauer in der Antwort.
+::
+
+::feature-questions
+---
+items:
+  - question: Wann ist ein Zahlenfeld besser?
+    answer: Bei exakten Messwerten oder einem sehr großen Bereich. Ein Regler eignet sich für eine begrenzte Präferenz.
+  - question: Kann ich damit rechnen?
+    answer: Ja. Setze den Zahlenwert in eine Formel ein und teste beide Endpunkte.
+  - question: Wie lege ich die Werte fest?
+    answer: Wähle Minimum, Maximum und Schrittweite. Ist der Bereich unvorhersehbar, nutze ein Zahlenfeld.
+  - question: Wie verhindere ich nicht buchbare Zeiten?
+    answer: Passe die Schrittweite an deine Termine an. Bei unregelmäßigen Zeiten wie 20, 45 und 90 Minuten eignet sich eine Einzelauswahl.
+---
+::

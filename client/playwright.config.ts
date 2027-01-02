@@ -66,7 +66,7 @@ export default defineConfig({
     ...(includeWebKit ? [{
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
-      grep: /classic multi-page public form/,
+      grep: /classic multi-page public form|custom code error attribution/,
     }] : []),
   ],
   webServer: shouldManageWebServer

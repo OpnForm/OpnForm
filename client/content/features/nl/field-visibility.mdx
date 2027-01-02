@@ -1,0 +1,100 @@
+---
+title: Zichtbaarheid en status van velden
+description: Toon het lokaal als alleen-lezen, laat gasten hun naam wijzigen en verberg het boekingskanaal. Stel dit per veld in.
+seo:
+  title: Velden tonen of verbergen op basis van antwoorden
+category: Logica en validatie
+order: 240
+benefit: Kies welke velden zichtbaar en bewerkbaar zijn.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Repetitie boeken
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Zaalkeuze vergrendelen
+  label: Gekozen zaal
+  before: Bewerkbare zaal
+  after: Studio B · Alleen lezen
+  detail: De naam is verplicht en de bron blijft verborgen.
+  fallback: Bezoekers kunnen de gereserveerde zaal wijzigen.
+---
+
+::feature-setup
+---
+title: Bepaal welke velden iemand mag wijzigen
+steps:
+  - title: Kies een zaal
+    text: Bepaal wat de boeker mag zien, mag wijzigen of verplicht moet invullen.
+    panel:
+      kind: input
+      title: Kies een zaal
+      icon: i-heroicons-eye
+      label: Veld
+      value: Gekozen zaal
+      action: Opties bewerken
+  - title: Stel elk veld in
+    text: Maak de naam verplicht. Toon de toegewezen zaal in een uitgeschakeld veld en verberg de interne code.
+    panel:
+      kind: table
+      title: Boekingsopties
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Zaal
+          - Uit
+        - - Naam
+          - Verplicht
+  - title: Test als bezoeker
+    text: Laat de naam leeg en probeer de zaal te wijzigen. Vul de naam in, verstuur en bekijk de bewaarde gegevens.
+    panel:
+      kind: checks
+      title: Test als bezoeker
+      icon: i-heroicons-check
+      value: Repetitie
+      rows:
+        - - Zaal
+          - Studio B
+        - - Naam
+          - Verstrekt
+---
+::
+
+::feature-example
+---
+title: De gereserveerde oefenruimte blijft in beeld
+---
+Elke oefenruimte heeft een eigen boekingslink. De band die een tijd voor Studio B kiest, wil de ruimte zien zonder die per ongeluk te wijzigen.
+
+Laat Studio B zien en schakel bewerken uit. Vraag verplicht om een contactnaam en verberg de interne bron. Controleer de ruimte in de aanvraag voordat je de boeking bevestigt.
+::
+
+::feature-related
+---
+title: Pas het formulier aan de antwoorden aan
+items:
+  - slug: hidden-fields
+    reason: Verberg het interne repetitienummer.
+  - slug: conditional-required-fields
+    reason: Vraag alleen bij bepaalde boekingen om toegangsgegevens.
+---
+::
+
+::feature-platform
+Toon de gekozen locatie van een workshop in een uitgeschakeld veld. Verberg de interne evenementcode en laat het e-mailadres bewerkbaar.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan een verborgen waarde de toegang bepalen?
+    answer: Nee. Deze instellingen regelen de weergave. Controleer rechten en belangrijke waarden op de server.
+  - question: Wat als de vraag maar soms verplicht is?
+    answer: Gebruik een eerder antwoord als voorwaarde.
+  - question: Wanneer schakel ik een veld uit?
+    answer: Schakel de oefenruimte uit als muzikanten die wel mogen zien maar niet wijzigen. Verberg het veld als het niets toevoegt.
+  - question: Waarom lukt het invullen van een verplicht veld niet?
+    answer: Kijk of het lege veld verborgen of uitgeschakeld is. Geef het een geldige beginwaarde of maak het alleen verplicht als het bewerkbaar is.
+---
+::

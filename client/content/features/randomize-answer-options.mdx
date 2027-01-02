@@ -1,0 +1,100 @@
+---
+title: Randomize answer options
+description: Shuffle a list of flavors, products or slogans so the same option is not always first. Keep ordered rating scales in their original sequence.
+seo:
+  title: Randomize survey answer options to vary their order
+category: Surveys & Quizzes
+order: 645
+benefit: Give each choice a turn near the top.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: gelato
+  mark: sun
+  brand: Gelato Lab
+  event: Flavor tasting
+  icon: i-heroicons-arrows-up-down
+  variant: field
+  toggle: Shuffle the options
+  label: First flavor shown
+  before: Apricot
+  after: Blueberry
+  detail: The choices stay the same as their order changes.
+  fallback: The same flavor appears at the top of every list.
+---
+
+::feature-setup
+---
+title: Vary the order of the tasting options
+steps:
+  - title: Set up the flavors
+    text: Create a single-choice question for a favorite flavor. Give each option a distinct name that remains meaningful in any position.
+    panel:
+      kind: input
+      title: Set up the flavors
+      icon: i-heroicons-arrows-up-down
+      label: Question
+      value: Favorite flavor
+      action: Add choices
+  - title: Turn on shuffling
+    text: In the option editor, enable Randomize options order. Keep the question wording independent of a particular display position.
+    panel:
+      kind: table
+      title: Choice settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Options
+          - 3 flavors
+        - - Randomize
+          - Enabled
+  - title: Compare new previews
+    text: Open the form a few times. Select the same flavor in different positions and check that its name still appears correctly in each response.
+    panel:
+      kind: summary
+      title: Compare new previews
+      icon: i-heroicons-document-text
+      value: Tasting results
+      rows:
+        - - First visit
+          - Apricot
+        - - Next visit
+          - Blueberry
+---
+::
+
+::feature-example
+---
+title: A tasting without a permanent first choice
+---
+A gelato shop wants customers to pick a seasonal flavor. The owner wonders whether apricot wins because it is delicious or because it always appears first.
+
+Gelato Lab shuffles the flavor choices on the feedback form. Each option retains its name in the results, so the owner can still compare the votes across visitors.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: image-choice-questions
+    reason: Pair each flavor with a photo that stays attached to its name.
+  - slug: response-summaries
+    reason: Compare vote counts after the tasting session.
+---
+::
+
+::feature-platform
+For a product name test, give every name a similar description. Randomize the names, then ask a second question about why the person chose one.
+::
+
+::feature-questions
+---
+items:
+  - question: Will the first choice change on every visit?
+    answer: Random order can produce the same sequence twice. Look across several fresh previews to see how the display varies.
+  - question: Should I shuffle rating scales?
+    answer: Keep a meaningful order for a scale or sequence. Randomization works best for independent choices, such as flavors, names or designs.
+  - question: Can I use a different picture for each shuffled choice?
+    answer: Yes. Attach images to the individual options in image display mode. Preview several orders to check that every picture still matches its label.
+  - question: Can I use the position of an answer in my report?
+    answer: Use the choice label or its stored value. The same choice can appear in different positions for different visitors, so its position does not identify it.
+---
+::

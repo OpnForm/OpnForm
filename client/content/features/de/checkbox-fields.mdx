@@ -1,0 +1,101 @@
+---
+title: Kontrollkästchen
+description: Lass Hinweise bestätigen oder eine Zusatzleistung auswählen. Entscheide, ob das Kästchen zum Fortfahren angekreuzt sein muss.
+seo:
+  title: Kontrollkästchen in ein Formular einfügen
+category: Formularfelder
+order: 570
+benefit: Biete eine Option zum Ankreuzen an.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: bees
+  mark: petal
+  brand: Honey Yard
+  event: Bienenstand
+  icon: i-heroicons-check-circle
+  variant: field
+  control: checkbox
+  toggle: Bestätigung verlangen
+  label: Schutzkleidung
+  before: Keine Antwort
+  after: Ich trage feste Schuhe
+  detail: Die Anfrage kann abgeschickt werden.
+  fallback: Die Bestätigung zur Kleidung ist freiwillig.
+---
+
+::feature-setup
+---
+title: Eine Bestätigung einholen
+steps:
+  - title: Kontrollkästchen einfügen
+    text: Setze ein Kontrollkästchen neben die Hinweise zum Bienenstand.
+    panel:
+      kind: input
+      title: Kontrollkästchen einfügen
+      icon: i-heroicons-check-circle
+      label: Feldtyp
+      value: Kontrollkästchen
+      action: Feld hinzufügen
+  - title: Aussage formulieren
+    text: Schreibe einen Satz wie „Ich trage geschlossene Schuhe“. Lass das Kästchen zunächst leer.
+    panel:
+      kind: table
+      title: Ich trage feste Schuhe
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Standard
+          - Nicht markiert
+        - - Pflichtfeld
+          - Ja
+  - title: Beide Fälle prüfen
+    text: Teste den Versand mit und ohne Häkchen und prüfe den gespeicherten Wert.
+    panel:
+      kind: checks
+      title: Beide Fälle prüfen
+      icon: i-heroicons-check
+      value: Anfrage für die Führung
+      rows:
+        - - Geschlossene Schuhe
+          - Bestätigt
+        - - Formular
+          - Gesendet
+---
+::
+
+::feature-example
+---
+title: Geschlossene Schuhe am Bienenstand
+---
+Honey Yard stellt beim Besuch der Bienenstöcke Schleier bereit. Geschlossene Schuhe müssen die Gäste selbst mitbringen. In der Begrüßungsmail wird das leicht überlesen.
+
+Setze „Ich trage geschlossene Schuhe“ neben den Termin und mache das Häkchen zur Pflicht. Teste die Anmeldung einmal mit und einmal ohne Häkchen.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: toggle-switches
+    reason: Biete Leihausrüstung über einen separaten Schalter an.
+  - slug: consent-forms
+    reason: Erkläre genau, was Besucher bestätigen.
+---
+::
+
+::feature-platform
+Trenne beim Tagesausflug „Ich habe die Packliste gelesen“ von „Ich brauche eine Leihjacke“. Mach das erste Kästchen zur Pflicht. Frage nur nach der Größe, wenn auch das zweite angekreuzt ist.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann das Kästchen freiwillig sein?
+    answer: Ja. Lass die Pflicht für Wünsche wie einen Newsletter ausgeschaltet.
+  - question: Wie biete ich mehrere unabhängige Optionen an?
+    answer: Nutze eine Mehrfachauswahl oder einzelne Kästchen, wenn du jede Entscheidung getrennt erfassen willst.
+  - question: Kann ein Häkchen eine Folgefrage zeigen?
+    answer: Ja. Frage bei einer Tour nur dann nach der Größe, wenn jemand Schutzausrüstung ausleihen möchte.
+  - question: Wie erkenne ich ein bewusstes Nein?
+    answer: Nutze eine verpflichtende Einzelauswahl mit Ja und Nein. Ein leeres Kästchen kann übersehen worden sein.
+---
+::

@@ -50,7 +50,7 @@ it('renders a read-only MCP App preview and creates an editor link only on deman
         ->assertSee("app.callServerTool('open_form_draft_in_editor'")
         ->assertSee('currentPreviewUrl !== nextPreviewUrl')
         ->assertDontSee('window.openai')
-        ->assertDontSee("openai:set_globals")
+        ->assertDontSee('openai:set_globals')
         ->assertSee('<iframe');
 
     OpnFormServer::tool(OpenFormDraftInEditorTool::class, [

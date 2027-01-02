@@ -1,0 +1,101 @@
+---
+title: Questions à choix multiples
+description: Laissez les bénévoles choisir plusieurs missions ou les invités sélectionner deux ateliers. Indiquez le nombre de réponses attendu et fixez les limites.
+seo:
+  title: Autoriser plusieurs réponses à une question
+category: Sondages et quiz
+order: 625
+benefit: Acceptez plusieurs choix pour une même question.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Inscriptions au club
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Autoriser plusieurs choix
+  label: Rôles à bord
+  before: Barreur
+  after: Barreur et équipier
+  detail: 2 rôles sélectionnés sur 3
+  fallback: Le membre doit choisir un seul rôle.
+---
+
+::feature-setup
+---
+title: Recueillir plusieurs préférences
+steps:
+  - title: Proposer les rôles
+    text: Ajoutez une question à choix multiples et listez les rôles proposés sur le bateau. Précisez qu’il est possible d’en sélectionner plusieurs.
+    panel:
+      kind: input
+      title: Proposer les rôles
+      icon: i-heroicons-list-bullet
+      label: Question
+      value: Rôles à bord
+      action: Ajouter des choix
+  - title: Définir les limites
+    text: Choisissez un minimum d’un rôle et un maximum de trois. Affichez ces limites sous la question pour aider les volontaires.
+    panel:
+      kind: fields
+      title: Inscription de l’équipage
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 1 rôle
+        - - Maximum
+          - 3 rôles
+  - title: Vérifier une combinaison
+    text: Sélectionnez deux rôles et envoyez une réponse. Vérifiez que les deux figurent sur la même inscription.
+    panel:
+      kind: summary
+      title: Vérifier une combinaison
+      icon: i-heroicons-document-text
+      value: Préférences
+      rows:
+        - - Barreur
+          - Oui
+        - - Équipier
+          - Oui
+---
+::
+
+::feature-example
+---
+title: Qui peut tenir la barre ?
+---
+Harbor Club compose les équipages pour le week-end. Certains membres peuvent tenir la barre ou rejoindre l’équipage selon les besoins.
+
+En indiquant les deux rôles sur sa fiche, un volontaire laisse au club la possibilité de composer les groupes sans lui demander une seconde inscription.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: single-choice-questions
+    reason: Demander un choix unique pour le créneau de départ.
+  - slug: randomize-answer-options
+    reason: Changer l’ordre des options sans modifier leurs libellés.
+---
+::
+
+::feature-platform
+Parmi les six ateliers d’une conférence, chacun doit en choisir deux. Essayez de valider avec un choix, puis deux, puis trois. Seul le deuxième essai doit passer.
+::
+
+::feature-questions
+---
+items:
+  - question: Et si une personne ne peut retenir qu’un rôle ?
+    answer: Utilisez une question à choix unique. La présentation indique dès le départ qu’un seul rôle peut être sélectionné.
+  - question: Puis-je changer l’ordre des options à chaque ouverture ?
+    answer: Activez l’ordre aléatoire sur les champs compatibles lorsque la première place risque d’influencer les réponses.
+  - question: Que faire avec une longue liste d’options ?
+    answer: Essayez une liste déroulante. Pour quelques rôles à comparer, gardez les options visibles ensemble.
+  - question: Plusieurs sélections donnent-elles un ordre de préférence ?
+    answer: Les réponses indiquent les rôles retenus. Pour connaître la priorité, ajoutez une question distincte sur le rôle préféré.
+---
+::

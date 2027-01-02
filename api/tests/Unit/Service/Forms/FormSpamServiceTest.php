@@ -27,7 +27,6 @@ it('checks spam keywords against real form properties instead of the missing fie
 
     $service = new FormSpamService(new UserActionService(), new FormSpamContentAnalyzer());
     $method = new ReflectionMethod(FormSpamService::class, 'containsKeywords');
-    $method->setAccessible(true);
 
     expect($method->invoke($service, $form))->toBeTrue();
 });

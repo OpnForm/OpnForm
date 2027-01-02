@@ -1,0 +1,101 @@
+---
+title: Interruttori
+description: Un cliente vuole la confezione regalo? Quando attiva l’opzione, mostra un campo per il biglietto. Per gli altri ordini il campo rimane nascosto.
+seo:
+  title: Aggiungi un interruttore sì o no al modulo
+category: Campi del modulo
+order: 580
+benefit: Attiva o disattiva un’opzione con un tocco.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: icecream
+  mark: sun
+  brand: Sorbet Club
+  event: Ordini estivi
+  icon: i-heroicons-adjustments-horizontal
+  variant: field
+  control: switch
+  toggle: Mostra come interruttore
+  label: Aggiungi cucchiai
+  before: Casella di controllo
+  after: Sì, grazie
+  detail: L’ordine include cucchiai per tutti.
+  fallback: L’opzione appare come casella di spunta.
+---
+
+::feature-setup
+---
+title: Offri un’opzione con un interruttore
+steps:
+  - title: Aggiungi una casella
+    text: Aggiungi una casella con un’etichetta affermativa come «Includi cucchiai».
+    panel:
+      kind: input
+      title: Aggiungi una casella
+      icon: i-heroicons-adjustments-horizontal
+      label: Opzione
+      value: Aggiungi cucchiai
+      action: Aggiungi campo
+  - title: Cambia la visualizzazione
+    text: Scegli la visualizzazione a interruttore e verifica lo stato iniziale nell’anteprima.
+    panel:
+      kind: table
+      title: Visualizzazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Stile
+          - Interruttore
+        - - Valore predefinito
+          - Disattivato
+  - title: Prova entrambe le posizioni
+    text: Invia un ordine con i cucchiai e uno senza. Confronta i valori prima di aggiungere regole.
+    panel:
+      kind: checks
+      title: Prova entrambe le posizioni
+      icon: i-heroicons-check
+      value: Ordine di prova
+      rows:
+        - - Cucchiaini
+          - Sì
+        - - Vaschette
+          - "2"
+---
+::
+
+::feature-example
+---
+title: Un extra per ogni ordine
+---
+La gelateria aggiunge i cucchiaini su richiesta. Prima di chiudere il sacchetto con due vaschette, il personale deve sapere se inserirli.
+
+Lascia disattivata l’opzione “Includi cucchiaini”. Prova due ordini e attivala solo in uno. Confronta le risposte accanto al numero di vaschette.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: checkbox-fields
+    reason: Usa una casella per confermare una dichiarazione.
+  - slug: conditional-logic
+    reason: Mostra un’altra domanda solo se viene scelto l’extra.
+---
+::
+
+::feature-platform
+Per un servizio di catering chiedi se servono posate. Mostra la quantità solo quando l’opzione è attiva. Prova anche a disattivarla prima di inviare l’ordine.
+::
+
+::feature-questions
+---
+items:
+  - question: Ammette più di due risposte?
+    answer: No. Per una terza opzione usa una scelta singola o un menu a discesa.
+  - question: Posso mostrare una domanda quando è attivo?
+    answer: Sì. Aggiungi una condizione alla domanda successiva, ad esempio sul numero di cucchiaini.
+  - question: Quando è più chiara una casella?
+    answer: Per dichiarazioni come «Accetto le condizioni di ritiro». Un interruttore va bene per aggiunte facoltative come le guarnizioni.
+  - question: E se mi serve un sì o un no esplicito?
+    answer: Usa una domanda obbligatoria con due opzioni. Riserva l’interruttore alle preferenze con uno stato iniziale chiaro.
+---
+::

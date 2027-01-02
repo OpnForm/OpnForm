@@ -1,0 +1,104 @@
+---
+title: Ajout de questions par IA
+description: Pour une journée de bénévolat, demandez à l’IA de proposer des questions sur les horaires, le trajet et le matériel. Ajoutez les questions utiles.
+seo:
+  title: Ajouter des questions à un formulaire existant avec l’IA
+category: Création de formulaires
+order: 145
+benefit: Complétez un formulaire sans repartir de zéro.
+availability: Accès à l’IA requis
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Journée des bénévoles
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Suggérer des questions avec l’IA
+  label: Inscription des bénévoles
+  before: Coordonnées uniquement
+  after: 3 nouvelles questions
+  detail: Horaires, transport et matériel à prévoir.
+  fallback: Le formulaire demande uniquement les coordonnées.
+---
+
+::feature-setup
+---
+title: Compléter un formulaire de bénévolat
+steps:
+  - title: Décrire ce qui manque
+    text: Dans le formulaire existant, demandez trois questions sur les horaires, le trajet et le matériel. Précisez que vous avez déjà l’adresse e-mail.
+    panel:
+      kind: input
+      title: Décrire ce qui manque
+      icon: i-heroicons-sparkles
+      label: Questions à ajouter
+      value: Disponibilités, trajet et matériel
+      action: Générer des champs
+  - title: Ajuster les choix
+    text: Proposez 6 h ou 7 h pour le départ et un choix simple pour le transport. Laissez le matériel facultatif pour les personnes qui viennent les mains vides.
+    panel:
+      kind: mapping
+      title: Nouvelles questions
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Trajet nécessaire ?
+          - Liste de choix
+        - - Heure de début
+          - 6 h ou 7 h
+  - title: Tester avec un nouveau bénévole
+    text: Remplissez le formulaire sans indiquer de matériel. Vérifiez qu’il est possible de l’envoyer et que chaque information n’est demandée qu’une fois.
+    panel:
+      kind: checks
+      title: Tester avec un nouveau bénévole
+      icon: i-heroicons-check
+      value: Inscription
+      rows:
+        - - Contact
+          - Conservé
+        - - Nouveaux champs
+          - Vérifiés
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Ajouter les questions de la prochaine sortie
+snippet:
+  label: Exemple de consigne
+  text: Ajoute trois questions pour notre étude de la rivière. Demande aux bénévoles de choisir un départ à 6 h ou 7 h, d’indiquer s’il faut les véhiculer et de préciser, s’ils le souhaitent, le matériel qu’ils peuvent apporter. On a déjà leur e-mail.
+---
+River Watch a déjà un formulaire d’inscription. Pour son prochain relevé au bord de la rivière, la coordinatrice a besoin de répartir les bénévoles entre deux départs.
+
+Utilisez cette consigne pour compléter la fiche. En gardant les deux horaires comme choix fixes, la coordinatrice pourra compter les passagers de chaque trajet.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: ai-form-builder
+    reason: Générer le premier formulaire à partir d’une consigne.
+  - slug: field-validation
+    reason: Vérifier le format des nouveaux champs.
+---
+::
+
+::feature-platform
+Pour une enquête client, demandez deux questions sur la livraison. Prévoyez un choix fixe sur le respect du délai et un commentaire libre facultatif pour expliquer le retard.
+::
+
+::feature-questions
+---
+items:
+  - question: Faut-il générer à nouveau tout le formulaire ?
+    answer: Non. La génération de champs complète le formulaire en cours. Pour partir d’une idée sans questions existantes, utilisez la création d’un formulaire complet par IA.
+  - question: Puis-je changer le type des champs proposés ?
+    answer: Oui. Relisez les champs dans l’éditeur. Modifiez ou remplacez ceux qui ne correspondent pas aux réponses attendues, puis vérifiez lesquels sont obligatoires.
+  - question: Que préciser dans ma demande à l’IA ?
+    answer: Précisez le public, les informations manquantes et le nombre de questions souhaité. Indiquez les choix importants, par exemple les horaires de départ proposés.
+  - question: Comment éviter les questions en double ?
+    answer: Citez les champs que vous avez déjà dans votre consigne. Comparez les suggestions avec les questions existantes et supprimez les doublons avant de publier.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Champs de texte
+description: Prévoyez une ligne pour le nom et un espace plus grand pour la description. Fixez une longueur maximale si le texte doit tenir sur une étiquette.
+seo:
+  title: Choisir un champ de texte court ou une réponse longue
+category: Champs de formulaire
+order: 535
+benefit: Recueillez quelques mots ou une note détaillée.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: pets
+  mark: petal
+  brand: New Paws
+  event: Demande d’adoption
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  toggle: Autoriser une réponse longue
+  label: Votre logement
+  before: Une ligne
+  after: Plusieurs lignes
+  detail: Une maison calme avec un jardin clos.
+  fallback: L’espace suffit à peine pour une courte note.
+---
+
+::feature-setup
+---
+title: Choisir la bonne taille de réponse
+steps:
+  - title: Rédiger la question
+    text: Ajoutez un champ texte et dites précisément ce que vous voulez apprendre. Pour une adoption, demandez par exemple de décrire le logement.
+    panel:
+      kind: input
+      title: Rédiger la question
+      icon: i-heroicons-bars-3-bottom-left
+      label: Question
+      value: Décrivez votre logement
+      action: Ajouter le champ
+  - title: Choisir une ou plusieurs lignes
+    text: Prévoyez une ligne pour le prénom et une zone plus grande pour la description. Ajoutez une limite si le texte doit tenir sur une fiche.
+    panel:
+      kind: fields
+      title: Format de réponse
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Nom
+          - Une ligne
+        - - Logement
+          - Plusieurs lignes
+  - title: Relire un exemple
+    text: Écrivez une phrase puis un paragraphe depuis un téléphone. Vérifiez le confort de saisie et la lecture dans le tableau des réponses.
+    panel:
+      kind: summary
+      title: Relire un exemple
+      icon: i-heroicons-document-text
+      value: Demande d’adoption
+      rows:
+        - - Nom
+          - Sam
+        - - Logement
+          - Jardin clos
+---
+::
+
+::feature-example
+---
+title: Un prénom et une description du logement
+---
+New Paws prépare des rencontres entre les animaux et leurs futures familles. Le prénom s’écrit en quelques lettres, tandis que le mode de vie demande plus de place.
+
+Sam indique son prénom puis décrit le jardin et les autres animaux du foyer. L’association dispose des éléments utiles pour préparer le premier échange.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: rich-text-answers
+    reason: Autoriser les listes et le texte en gras.
+  - slug: field-help-text
+    reason: Donner un exemple de réponse sous la question.
+---
+::
+
+::feature-platform
+Gardez un champ court pour le nom de l’animal et une réponse longue pour le quotidien du foyer. Si l’équipe filtre les candidatures par commune, demandez la ville dans son propre champ.
+::
+
+::feature-questions
+---
+items:
+  - question: Quel champ choisir pour demander un e-mail ?
+    answer: Choisissez un champ e-mail pour vérifier le format de l’adresse ou y envoyer une confirmation automatique.
+  - question: Les participants peuvent-ils mettre en forme leur texte ?
+    answer: Un champ simple recueille le texte et les retours à la ligne. Choisissez le texte enrichi pour les titres, les listes et les passages mis en valeur.
+  - question: Quand choisir une réponse courte ou longue ?
+    answer: Une ligne suffit pour un nom ou un intitulé. Prévoyez plusieurs lignes pour laisser une famille décrire son logement avant une adoption.
+  - question: Dois-je enregistrer une référence numérique comme texte ?
+    answer: Oui, si elle identifie un dossier. Un champ texte peut conserver un zéro initial, des lettres ou des séparateurs. Utilisez un nombre pour les quantités à calculer.
+---
+::

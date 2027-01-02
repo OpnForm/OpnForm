@@ -1,0 +1,100 @@
+---
+title: Klassische Formulare
+description: Zeige Datum, Gästezahl und Kontaktdaten auf einer Seite. Wer eine Antwort ändern möchte, kann direkt zum entsprechenden Feld zurückscrollen.
+seo:
+  title: Mehrere Fragen auf einer Formularseite anzeigen
+category: Formularerstellung
+order: 155
+benefit: Ein Formular zum Scrollen und Korrigieren.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Kochkurse
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Klassische Ansicht aktivieren
+  label: Sichtbare Fragen
+  before: Eine Frage pro Seite
+  after: Name · Datum · Gäste
+  detail: Prüfe alle Angaben vor dem Absenden auf einmal.
+  fallback: Jede Frage hat ihren eigenen Schritt.
+---
+
+::feature-setup
+---
+title: Alle Fragen auf einer Seite anordnen
+steps:
+  - title: Klassischen Modus wählen
+    text: Wähle in den Designeinstellungen den klassischen Modus.
+    panel:
+      kind: input
+      title: Klassischen Modus wählen
+      icon: i-heroicons-bars-3
+      label: Darstellung
+      value: Klassisch
+      action: Layout anwenden
+  - title: Felder anordnen
+    text: Gruppiere verwandte Fragen. Markiere einen Themenwechsel mit einer Linie oder einem kurzen Hinweis.
+    panel:
+      kind: mapping
+      title: Kochworkshop
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Erste Reihe
+          - Kontakt
+        - - Zweite Reihe
+          - Datum und Gäste
+  - title: Mobilansicht prüfen
+    text: Scrolle am Handy bis zum Ende. Lass beim Absenden ein Pflichtfeld leer. Zeigt der Fehler auf die richtige Frage?
+    panel:
+      kind: summary
+      title: Mobilansicht prüfen
+      icon: i-heroicons-document-text
+      value: Buchungsübersicht
+      rows:
+        - - Datum
+          - 12. Juni
+        - - Gäste
+          - "6"
+---
+::
+
+::feature-example
+---
+title: Den Kochkurs auf einen Blick prüfen
+---
+Eine Kochschule nimmt Anfragen für Privatkurse an. Bei der Buchung wollen die Kunden Termin und Gruppengröße noch einmal zusammen prüfen.
+
+In der klassischen Ansicht stehen beide Angaben auf derselben Seite. Ein falsches Datum lässt sich vor dem Absenden direkt ändern.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: conversational-forms
+    reason: Teste die Buchung mit einer Frage pro Bildschirm.
+  - slug: field-layout
+    reason: Stelle auf großen Bildschirmen Datum und Gästezahl nebeneinander.
+---
+::
+
+::feature-platform
+Zeige bei einer Rückrufbitte die Telefonnummer und die gewünschte Uhrzeit nebeneinander. Nenne direkt am Zeitfeld die Zeitzone, damit der Anruf zur richtigen Zeit kommt.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich das Formular in Seiten aufteilen?
+    answer: Ja. Setze einen Seitenumbruch zwischen die Fragengruppen.
+  - question: Verliere ich Felder beim Wechsel?
+    answer: Nein. Ändere die Darstellung im Editor und prüfe dieselben Fragen in der Vorschau.
+  - question: Wann hilft ein Seitenumbruch?
+    answer: Sind zwei Angaben am Handy schwer vergleichbar, stelle sie zusammen und verschiebe das nächste Thema auf eine neue Seite.
+  - question: Kann ich sofort tippen?
+    answer: Mit Autofokus steht der Cursor im ersten geeigneten Feld. Am Handy bleibt die Tastatur je nach Browser geschlossen.
+---
+::

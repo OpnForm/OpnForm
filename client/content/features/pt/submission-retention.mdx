@@ -1,0 +1,101 @@
+---
+title: Prazo de retenção de respostas
+description: Escolha quando excluir respostas antigas e anexos. O prazo de retenção começa na última alteração de cada resposta.
+seo:
+  title: Defina por quanto tempo guardar respostas e arquivos
+category: Respostas
+order: 870
+benefit: Programe a exclusão de respostas antigas.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Visitas
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Ativar exclusão automática
+  label: Registro de visitantes
+  before: Sem exclusão automática
+  after: 30 dias após alteração
+  detail: Respostas e arquivos antigos são excluídos no prazo.
+  fallback: Os dados ficam até a exclusão manual.
+---
+
+::feature-setup
+---
+title: Limite a retenção dos registros de visita
+steps:
+  - title: Confira os dados existentes
+    text: Confira a idade das respostas e por quanto tempo a recepção precisa delas. Um prazo menor pode apagar dados anteriores.
+    panel:
+      kind: input
+      title: Confira os dados existentes
+      icon: i-heroicons-calendar-days
+      label: Período de retenção
+      value: 30 dias
+      action: Revisar respostas
+  - title: Defina o prazo
+    text: Ative a exclusão automática. Escolha o valor e a unidade e leia o aviso antes de salvar. O prazo começa na última atualização.
+    panel:
+      kind: table
+      title: Exclusão automática
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Período
+          - 30 dias
+        - - Com base em
+          - Última atualização
+  - title: Verifique a regra
+    text: Teste a limpeza com dados descartáveis. Revise e-mails, exportações e integrações separadamente.
+    panel:
+      kind: checks
+      title: Verifique a regra
+      icon: i-heroicons-check
+      value: Verificação do prazo
+      rows:
+        - - Recente
+          - Mantido
+        - - Vencida
+          - Excluída
+          - true
+---
+::
+
+::feature-example
+---
+title: Uma lista de visitantes com prazo de exclusão
+---
+A recepção usa as solicitações de visita por pouco tempo. Antes de ativar a regra de 30 dias, a equipe confere quais registros já passaram do prazo.
+
+Verifique a última atualização, inclusive alterações da equipe. Veja o que vai acontecer com os anexos. Confira à parte as cópias em e-mails e planilhas, pois elas continuam nesses destinos.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: expiring-file-links
+    reason: Limite a validade de um link sem excluir o arquivo original.
+  - slug: csv-export
+    reason: Identifique as listas exportadas que precisam de controle separado.
+---
+::
+
+::feature-platform
+Para um prazo de 30 dias, teste um registro de visita sem alterações e outro editado depois. Compare as datas da última atualização antes de aplicar a regra aos dados reais.
+::
+
+::feature-questions
+---
+items:
+  - question: E se uma resposta for editada?
+    answer: O prazo conta da última atualização. Uma resposta alterada pode durar mais que outra do mesmo dia.
+  - question: Posso recuperar respostas excluídas automaticamente?
+    answer: Não. A limpeza remove de vez as respostas afetadas e os arquivos enviados. Revise os dados antes de reduzir o prazo.
+  - question: Um prazo menor afeta registros antigos?
+    answer: Sim. A próxima limpeza pode excluir os que já ultrapassaram o novo prazo. Confira antes de salvar.
+  - question: As cópias externas também são apagadas?
+    answer: Revise planilhas, exportações, anexos e serviços conectados separadamente. A limpeza só cobre os dados gerenciados pelo formulário.
+---
+::

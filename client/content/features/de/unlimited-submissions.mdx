@@ -1,0 +1,100 @@
+---
+title: Unbegrenzte Antworten
+description: Dein Ideenformular kann in der OpnForm Cloud das ganze Jahr ohne monatliches Antwortlimit offen bleiben. Für einzelne Kurse setzt du bei Bedarf eine Obergrenze.
+seo:
+  title: Kostenlose Formulare mit unbegrenzten Antworten
+category: Antworten
+order: 825
+benefit: Sammle Antworten ohne monatliches Limit.
+availability: Cloud und eigene Installation · Es gelten die Nutzungsbedingungen
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Bürgerbeteiligung
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Limit leer lassen
+  label: Vorschläge
+  before: Höchstens 100 Antworten
+  after: Weitere Antworten möglich
+  detail: Auch nach dem Treffen sind Ideen willkommen.
+  fallback: Nach 100 Ideen schließt das Formular.
+---
+
+::feature-setup
+---
+title: Einen digitalen Ideenbriefkasten einrichten
+steps:
+  - title: Formular anlegen
+    text: Frage nach einer Idee für den Platz und biete ein freiwilliges Detailfeld an. Prüfe bei Anhängen die eigenen Grenzen.
+    panel:
+      kind: input
+      title: Formular anlegen
+      icon: i-heroicons-inbox-stack
+      label: Frage
+      value: Was würdest du ändern?
+      action: Formular erstellen
+  - title: Grenzen prüfen
+    text: Lass das Antwortlimit leer und entferne unnötige Fristen. Veröffentliche das Formular.
+    panel:
+      kind: table
+      title: Antwortoptionen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Begrenzung
+          - Keine
+        - - Frist
+          - Keine
+  - title: Auswertung planen
+    text: Sende eine Idee und suche sie im Dashboard. Lege fest, wer Vorschläge prüft und wann sie exportiert oder gelöscht werden.
+    panel:
+      kind: checks
+      title: Auswertung planen
+      icon: i-heroicons-check
+      value: Ideenbox
+      rows:
+        - - Idee
+          - Empfangen
+        - - Formular
+          - Noch offen
+---
+::
+
+::feature-example
+---
+title: Vorschläge auch nach dem Treffen sammeln
+---
+Die Stadt sammelt Ideen für den Marktplatz. Ein Verein kann den Link noch Tage nach der Versammlung teilen. Die Zahl der Antworten lässt sich kaum abschätzen.
+
+Lass Antwortlimit und Frist leer. Teile das Team für die Sichtung der Vorschläge ein. Wenn die Befragung an einem festen Tag enden soll, lege das Datum separat fest.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: submission-limits
+    reason: Begrenze die Anmeldungen für eine Veranstaltung.
+  - slug: submission-retention
+    reason: Bestimme die Aufbewahrungszeit für Vorschläge.
+---
+::
+
+::feature-platform
+Lass die Bürgerumfrage über mehrere Aktionen hinweg geöffnet. Mit einem Feld für die Herkunft oder einer Kampagnenkennung vergleichst du Antworten über Flyer und Newsletter.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich trotzdem bei einer bestimmten Anzahl schließen?
+    answer: Ja. Setze bei begrenzten Plätzen ein Antwortlimit. Für laufendes Feedback lass es leer.
+  - question: Entfallen alle Tarifgrenzen?
+    answer: Nein. Dateigrößen, Zugang zu kostenpflichtigen Funktionen und Nutzungsbedingungen gelten weiterhin.
+  - question: Wie prüfe ich viele Vorschläge?
+    answer: Filtere aktuelle Anfragen, suche in Zusammenfassungen nach Wiederholungen und exportiere für eigene Analysen eine CSV-Datei.
+  - question: Was plane ich bei vielen Antworten?
+    answer: Prüfe Anhänge, Benachrichtigungsmenge und Grenzen verbundener Dienste. Lege fest, wer die Antworten liest und wie oft ein Export nötig ist.
+---
+::

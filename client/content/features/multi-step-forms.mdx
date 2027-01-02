@@ -1,0 +1,100 @@
+---
+title: Multi-step forms
+description: Split a registration into contact details, session choices and a final review. Add page breaks and a progress bar while keeping one response per person.
+seo:
+  title: Multi-step forms with page breaks and a progress bar
+category: Form Creation
+order: 120
+benefit: Break long forms into shorter pages.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Camp registration
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Insert a page break
+  label: Camp registration
+  before: One long page
+  after: Page 1 of 3
+  detail: Your group → Equipment → Arrival
+  fallback: All camp questions appear on one screen.
+---
+
+::feature-setup
+---
+title: Break a long form into topics
+steps:
+  - title: Group the questions
+    text: In classic mode, arrange related questions in order and give each group a clear purpose.
+    panel:
+      kind: input
+      title: Group the questions
+      icon: i-heroicons-rectangle-stack
+      label: First section
+      value: Your group
+      action: Arrange fields
+  - title: Insert page breaks
+    text: Add a page break between topics. Set the navigation labels and progress display to fit the form.
+    panel:
+      kind: mapping
+      title: Camp registration
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Page 2
+          - Equipment
+        - - Page 3
+          - Arrival
+  - title: Walk through the pages
+    text: Go forward and back in preview, leave a required field blank and check a completed response at the end.
+    panel:
+      kind: summary
+      title: Walk through the pages
+      icon: i-heroicons-document-text
+      value: Weekend request
+      rows:
+        - - Pages
+          - "3"
+        - - Submission
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Three pages for a whole weekend
+---
+A campsite asks for group size, equipment and arrival plans. Parents often remember a tent or a sleeping bag just as they reach the last question.
+
+Night Pines gives each topic a page. Go back from Arrival to change the equipment, then complete the booking. Look for the revised list in a single submission.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: progress-bar
+    reason: Show families how far they have progressed through registration.
+  - slug: save-and-resume
+    reason: Let a parent come back with missing travel information.
+---
+::
+
+::feature-platform
+For a job application, collect contact details on the first page and put the portfolio upload on the second. Mention the file requirements at the start so candidates can get ready.
+::
+
+::feature-questions
+---
+items:
+  - question: Does moving to the next page save a partial entry?
+    answer: A page break only changes the layout. To see unfinished replies in your workspace, enable partial submissions separately on a plan that includes them.
+  - question: How do I show one question at a time?
+    answer: Use focused presentation for individual questions. Page breaks give you control over how several fields share a page.
+  - question: Can a page contain several questions?
+    answer: Yes. Place a page break after each group of related questions and preview the last question on every page before publishing.
+---
+::

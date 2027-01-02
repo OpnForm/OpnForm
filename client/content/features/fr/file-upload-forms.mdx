@@ -1,0 +1,101 @@
+---
+title: Dépôt de fichiers
+description: Demandez un portfolio, un justificatif ou plusieurs photos avec chaque réponse. Définissez le nombre de fichiers et indiquez la taille maximale avant l’envoi.
+seo:
+  title: Créer un formulaire avec dépôt de fichiers et de photos
+category: Champs de formulaire
+order: 505
+benefit: Retrouvez chaque pièce jointe avec sa réponse.
+availability: OpnForm Cloud · 10 Mo par fichier avec l’offre gratuite
+demo:
+  scene: print
+  mark: book
+  brand: Press Room
+  event: Commandes d’affiches
+  icon: i-heroicons-arrow-up-tray
+  variant: field
+  control: upload
+  toggle: Accepter les fichiers
+  label: Fichier à imprimer
+  before: Aucun fichier joint
+  after: poster.pdf · 2,4 Mo
+  detail: Le fichier reste associé à la commande.
+  fallback: L’imprimeur doit récupérer le fichier séparément.
+---
+
+::feature-setup
+---
+title: Recevoir le bon fichier avec chaque commande
+steps:
+  - title: Nommer la pièce attendue
+    text: Ajoutez un champ de dépôt à côté du format et de la quantité. Nommez-le « Affiche à imprimer » et précisez la version attendue.
+    panel:
+      kind: input
+      title: Demander le fichier
+      icon: i-heroicons-arrow-up-tray
+      label: Libellé
+      value: Fichier à imprimer
+      action: Ajouter le champ
+  - title: Fixer les limites
+    text: Choisissez si plusieurs fichiers sont acceptés. Si votre offre le permet, limitez les formats au PDF. Indiquez la taille maximale avant le dépôt.
+    panel:
+      kind: fields
+      title: Formats et limites
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fichiers
+          - "1"
+        - - Format
+          - PDF
+  - title: Ouvrir la commande
+    text: Joignez un PDF de 2,4 Mo et envoyez une commande d’essai. Ouvrez la réponse avec un compte de l’atelier et contrôlez le fichier reçu.
+    panel:
+      kind: checks
+      title: Ouvrir la commande
+      icon: i-heroicons-check
+      value: Commande d’affiche
+      rows:
+        - - Fichier
+          - PDF
+        - - Taille
+          - 2,4 Mo
+---
+::
+
+::feature-example
+---
+title: Quelle affiche faut-il imprimer ?
+---
+Press Room imprime plusieurs affiches du même client dans la semaine. Une pièce jointe envoyée à part peut facilement se retrouver associée au mauvais tirage.
+
+L’atelier reçoit ensemble la quantité, les dimensions et le PDF. L’opérateur ouvre la ligne de la commande et récupère directement le fichier à imprimer.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: camera-upload-forms
+    reason: Permettre de prendre une photo sur place.
+  - slug: expiring-file-links
+    reason: Choisir la durée des liens de téléchargement.
+---
+::
+
+::feature-platform
+Si vous demandez le fichier définitif et une épreuve de contrôle, utilisez deux champs nommés séparément. L’équipe saura lequel envoyer à l’impression même si les noms des fichiers sont proches.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle est la taille maximale d’un fichier ?
+    answer: Sur OpnForm Cloud, la limite standard par fichier est de 10 Mo avec Free, 50 Mo avec Pro et 1 Go avec Business. Le formulaire peut imposer une limite plus basse. Pour Enterprise ou une installation autonome, vérifiez la limite de votre espace de travail.
+  - question: Puis-je demander plusieurs fichiers à la fois ?
+    answer: Oui. Autorisez plusieurs fichiers dans les options du champ et précisez quels documents envoyer ensemble.
+  - question: Comment limiter les formats acceptés ?
+    answer: Sur OpnForm Cloud, l’offre Pro et les offres supérieures permettent de sélectionner les types de fichiers acceptés. Indiquez les formats attendus près du champ.
+  - question: Pourquoi un fichier est-il refusé ?
+    answer: Comparez sa taille aux limites du champ et de votre offre. Vérifiez aussi l’extension et essayez un petit fichier du même format.
+---
+::

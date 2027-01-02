@@ -47,7 +47,7 @@ class FormViewStatistics
 
         foreach (self::FIELDS as $field) {
             $expression = sprintf($pattern, $field);
-            $query->selectRaw("$expression as $field")->groupByRaw($expression);
+            $query->selectRaw("{$expression} as {$field}")->groupByRaw($expression);
         }
 
         return $query->selectRaw('COUNT(*) as count');
@@ -82,7 +82,7 @@ class FormViewStatistics
             ->selectRaw('NULL as data');
         $history = DB::table('form_statistics')->where('form_id', $form->id);
         foreach (self::FIELDS as $field) {
-            $history->selectRaw("NULL as $field");
+            $history->selectRaw("NULL as {$field}");
         }
         $history->selectRaw('0 as count')->addSelect('data');
 

@@ -1,0 +1,102 @@
+---
+title: Telegram-meldingen
+description: Stuur het afhaalpunt, de hoeveelheid en het ordernummer naar Telegram. Filter de meldingen die medewerkers onderweg tijdens hun dienst nodig hebben.
+seo:
+  title: Formulierreacties ontvangen in Telegram
+category: E-mails en meldingen
+order: 930
+benefit: Ontvang nieuwe aanvragen via Telegram.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: patrol
+  mark: summit
+  brand: Ridge Crew
+  event: Materiaal lenen
+  icon: i-heroicons-paper-airplane
+  variant: notification
+  toggle: Coördinator informeren
+  label: Portofoons aanvragen
+  before: Op het dashboard
+  after: Naar Telegram gestuurd
+  detail: Post Noord vraagt twee portofoons.
+  fallback: De coördinator bekijkt tussen ritten het dashboard.
+---
+
+::feature-setup
+---
+title: Ontvang aanvragen voor materiaal via Telegram
+steps:
+  - title: Koppel Telegram
+    text: Voeg bij Integraties een Telegram-melding toe. Koppel het account van de coördinator of kies een bestaande verbinding.
+    panel:
+      kind: input
+      title: Koppel Telegram
+      icon: i-heroicons-paper-airplane
+      label: Telegram-account
+      value: Materiaalbeheerder
+      action: Account koppelen
+  - title: Stel het bericht op
+    text: Klik in het bericht op de @-knop om de ophaalplek, het materiaal en het aantal in te voegen. Schakel ‘Include submission data’ uit en doe hetzelfde voor ‘Edit Submission Link’ als je die optie ziet.
+    panel:
+      kind: fields
+      title: Materiaalaanvraag
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ophalen
+          - Noord
+        - - Portofoons
+          - "2"
+  - title: Controleer de ontvangst
+    text: Vraag twee portofoons aan voor de noordpost met een fictief telefoonnummer. Controleer of de coördinator de aanvraag in Telegram ontvangt zonder het nummer of een link om de inzending te bewerken.
+    panel:
+      kind: summary
+      title: Controleer de ontvangst
+      icon: i-heroicons-document-text
+      value: Testmelding
+      rows:
+        - - Portofoons
+          - "2"
+        - - Bericht
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: De uitleen onderweg regelen
+---
+De materiaalbeheerder is onderweg als de noordpost twee portofoons aanvraagt. Bij alleen de melding ‘Nieuwe reactie’ moet de beheerder terug naar het magazijn.
+
+Ridge Crew zet het afhaalpunt, artikel en aantal in het Telegram-bericht. Vraag dezelfde spullen voor de zuidpost en controleer of beide opdrachten op de telefoon te onderscheiden zijn.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: conditional-integrations
+    reason: Waarschuw de balie alleen bij spoed.
+  - slug: confirmation-emails
+    reason: Stuur afhaalinstructies naar de aanvrager van de portofoons.
+---
+::
+
+::feature-platform
+Aan ‘Ophaalpunt Noord, twee portofoons’ heeft het team genoeg om het materiaal klaar te leggen. Bewaar contactgegevens en interne notities in de werkruimte.
+
+[Telegram koppelen](/nl/integrations/telegram).
+::
+
+::feature-questions
+---
+items:
+  - question: Moet het dashboard open blijven?
+    answer: Nee. Bij een actieve koppeling komen de berichten ook met een gesloten dashboard in Telegram aan.
+  - question: Hoe krijg ik alleen spoedmeldingen?
+    answer: Stel een voorwaarde in. De overige aanvragen blijven voor de voorraadcontrole in het dashboard staan.
+  - question: Waar wissel ik van account?
+    answer: Kies in de verbindingsinstellingen het Telegram-account van de volgende coördinator. Test vóór de overdracht.
+  - question: Hoe houd ik aanvragen uit elkaar?
+    answer: Vermeld het nummer of de locatie. Test hetzelfde materiaal met twee afhaalpunten.
+---
+::

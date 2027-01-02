@@ -1,0 +1,101 @@
+---
+title: Cases de consentement
+description: Demandez une autorisation par usage. Une personne peut accepter que sa photo figure dans une galerie privée et refuser sa publication sur votre site.
+seo:
+  title: Ajouter une case de consentement à un formulaire
+category: Champs de formulaire
+order: 575
+benefit: Laissez chacun choisir ce qu’il autorise.
+availability: Cases à cocher gratuites · Autres options selon l’offre
+demo:
+  scene: lens
+  mark: circle
+  brand: Daylight Studio
+  event: Séance photo
+  icon: i-heroicons-check-badge
+  variant: field
+  control: checkbox
+  toggle: Séparer les deux décisions
+  label: Publication dans le portfolio
+  before: Aucun choix enregistré
+  after: Publication acceptée
+  detail: La réservation et l’autorisation sont distinctes.
+  fallback: La réservation ne précise pas le choix de publication.
+---
+
+::feature-setup
+---
+title: Proposer une autorisation photo distincte
+steps:
+  - title: Décrire l’utilisation
+    text: Précisez où la photo pourrait apparaître, par exemple dans le portfolio public du studio. Réservez une case à cet usage.
+    panel:
+      kind: input
+      title: Décrire l’utilisation
+      icon: i-heroicons-check-badge
+      label: Option
+      value: Publier dans le portfolio
+      action: Ajouter une case
+  - title: Laisser un vrai choix
+    text: Pour cette autorisation facultative, gardez la case vide au départ. Vérifiez que la réservation peut aboutir sans la cocher.
+    panel:
+      kind: table
+      title: Utilisation du portfolio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valeur par défaut
+          - Décochée
+        - - Obligatoire
+          - Non
+  - title: Comparer deux réponses
+    text: Effectuez une réservation avec la case cochée et une autre sans. Ouvrez les deux fiches et comparez la valeur enregistrée.
+    panel:
+      kind: checks
+      title: Comparer deux réponses
+      icon: i-heroicons-check
+      value: Séance photo
+      rows:
+        - - Case cochée
+          - Accord
+        - - Case vide
+          - Réservation seule
+---
+::
+
+::feature-example
+---
+title: Une séance photo avec ou sans publication
+---
+Daylight Studio remet des portraits à ses clients. Certains souhaitent aussi autoriser le studio à publier un portrait sur son site.
+
+Le formulaire sépare la réservation de cette autorisation. Le studio retrouve le choix enregistré pour chaque client avant de préparer sa galerie.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: checkbox-fields
+    reason: Régler la valeur initiale et le caractère obligatoire d’une case.
+  - slug: signature-forms
+    reason: Recueillir un tracé manuscrit avec une déclaration.
+---
+::
+
+::feature-platform
+Pour une séance collective, proposez un téléchargement privé à tous les participants. Si vous envisagez également une brochure imprimée et un portfolio public, demandez un choix distinct pour chaque usage.
+::
+
+::feature-questions
+---
+items:
+  - question: Peut-on exiger que la case soit cochée ?
+    answer: Oui. Activez l’obligation pour une confirmation indispensable à l’envoi. Testez le formulaire avec la case encore vide.
+  - question: Comment demander l’autorisation pour deux usages différents ?
+    answer: Posez deux questions explicites. Le client peut accepter la publication sur le site tout en refusant la publication sur les réseaux sociaux. Vérifiez chaque réponse séparément.
+  - question: Où afficher une explication plus longue ?
+    answer: Placez un bloc d’information ou un lien vers les détails avant la case. Gardez le libellé du choix précis et facile à lire.
+  - question: Comment vérifier que le choix est réellement facultatif ?
+    answer: Envoyez une réservation avec la case vide puis une autre avec la case cochée. Vérifiez les deux fiches et le choix enregistré pour chacune.
+---
+::

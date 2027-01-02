@@ -1,0 +1,102 @@
+---
+title: Modèles de formulaires
+description: Choisissez un modèle d’inscription, de candidature ou de sondage. Gardez les questions utiles, remplacez les exemples et partagez votre version.
+seo:
+  title: Modèles de formulaires d’inscription et de candidature
+category: Création de formulaires
+order: 115
+benefit: Gagnez du temps avec un formulaire prêt à adapter.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: hike
+  mark: summit
+  brand: Ridge Guides
+  event: Randonnée du week-end
+  icon: i-heroicons-rectangle-stack
+  variant: change
+  toggle: Utiliser le modèle
+  label: Point de départ
+  before: Formulaire vierge
+  after: Inscription à une sortie
+  detail: Date · Taille du groupe · Rendez-vous
+  fallback: Chaque sortie commence par un formulaire vierge.
+---
+
+::feature-setup
+---
+title: Adapter une inscription à une randonnée
+steps:
+  - title: Choisir un modèle
+    text: Ouvrez la galerie et cherchez une inscription à un événement. Parcourez les questions dans l’aperçu avant de choisir.
+    panel:
+      kind: input
+      title: Choisir un modèle
+      icon: i-heroicons-rectangle-stack
+      label: Modèle
+      value: Inscription à une sortie
+      action: Utiliser le modèle
+  - title: Remplacer les exemples
+    text: Précisez la date de départ, le point de rendez-vous et les options proposées. Retirez les questions sans rapport avec la randonnée.
+    panel:
+      kind: fields
+      title: Week-end de randonnée
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Date
+          - Samedi
+        - - Rendez-vous
+          - Porte nord
+  - title: Faire une inscription test
+    text: Inscrivez trois marcheurs. Relisez le message de confirmation et vérifiez l’effectif enregistré dans votre copie.
+    panel:
+      kind: summary
+      title: Faire une inscription test
+      icon: i-heroicons-document-text
+      value: Inscription
+      rows:
+        - - Randonneurs
+          - "3"
+        - - Statut
+          - Reçue
+---
+::
+
+::feature-example
+---
+title: Le même parcours, deux départs différents
+---
+Ridge Guides organise des randonnées le week-end. Les groupes du samedi et du dimanche ne partent pas du même endroit.
+
+Le guide part du modèle d’inscription et ajoute le rendez-vous du samedi à la porte nord. Avant de diffuser le lien, il vérifie qu’un groupe de trois apparaît bien sous la bonne date.
+::
+
+::feature-related
+---
+title: Poursuivre la création du formulaire
+items:
+  - slug: duplicate-forms
+    reason: Créer une copie pour le prochain départ.
+  - slug: form-customization
+    reason: Reprendre les couleurs et la typographie du club.
+---
+::
+
+::feature-platform
+Pour organiser un atelier dans trois villes, gardez les mêmes questions et adaptez les dates, les lieux et les destinataires des notifications dans chaque copie. Les équipes locales recevront les demandes qui les concernent.
+
+[Voir les modèles de formulaires](/templates).
+::
+
+::feature-questions
+---
+items:
+  - question: Mes modifications changent-elles le modèle d’origine ?
+    answer: Le modèle crée une copie que vous pouvez adapter librement. Le modèle d’origine reste disponible pour vos prochaines créations.
+  - question: Comment repartir d’un formulaire que j’ai déjà créé ?
+    answer: Dupliquez le formulaire pour reprendre sa structure ou consultez les modèles disponibles dans votre espace de travail.
+  - question: Et si le modèle utilise une fonctionnalité absente de mon offre ?
+    answer: Vérifiez la disponibilité indiquée dans l’éditeur. Avant la publication, retirez la fonctionnalité, remplacez-la ou consultez les offres qui la proposent.
+  - question: Que personnaliser en premier ?
+    answer: Commencez par les choix, les dates et le message de confirmation. Envoyez une réponse d’essai et vérifiez que les notifications arrivent dans la bonne équipe.
+---
+::

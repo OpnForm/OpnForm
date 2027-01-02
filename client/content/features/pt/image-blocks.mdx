@@ -1,0 +1,98 @@
+---
+title: Blocos de imagem
+description: Coloque uma foto de exemplo, um mapa de assentos ou um diagrama de medidas acima da pergunta. A imagem fica visível durante o preenchimento.
+seo:
+  title: Insira uma imagem entre perguntas do formulário
+category: Design e marca
+order: 350
+benefit: Ofereça uma referência visual para a resposta.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Avistamentos
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Adicionar imagem de referência
+  label: Identificação da ave
+  before: Só texto
+  after: Foto de um martim-pescador
+  detail: Observe o dorso azul e o peito laranja.
+  fallback: Só há uma descrição por escrito.
+---
+
+::feature-setup
+---
+title: Adicione uma foto de referência
+steps:
+  - title: Insira uma imagem
+    text: Adicione um bloco de imagem ao lado da pergunta. Escolha uma foto nítida que você possa publicar.
+    panel:
+      kind: input
+      title: Insira uma imagem
+      icon: i-heroicons-photo
+      label: Imagem
+      value: Martim-pescador
+      action: Adicionar imagem
+  - title: Indique o que observar
+    text: Ajuste o tamanho e descreva o detalhe que identifica a ave. A pergunta deve fazer sentido mesmo sem a foto.
+    panel:
+      kind: table
+      title: Guia de campo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Dorso
+          - Azul
+        - - Peito
+          - Laranja
+  - title: Confira a prévia
+    text: Confira no celular se a ave e as opções estão visíveis.
+    panel:
+      kind: summary
+      title: Confira a prévia
+      icon: i-heroicons-document-text
+      value: Observação de aves
+      rows:
+        - - Imagem
+          - Visível
+        - - Legenda
+          - Incluído
+---
+::
+
+::feature-example
+---
+title: Um guia de aves no formulário
+---
+Voluntários registram as aves de uma reserva à beira do rio. Quem está começando reconhece as cores do martim-pescador antes de saber o nome.
+
+Mostre uma foto acima da pergunta e descreva o dorso azul e o peito alaranjado na legenda. Acrescente “Não tenho certeza” para que ninguém precise adivinhar.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: image-choice-questions
+    reason: Deixe o observador escolher a foto correspondente.
+  - slug: camera-upload-forms
+    reason: Peça uma foto da ave observada.
+---
+::
+
+::feature-platform
+Em uma encomenda de roupa sob medida, inclua um desenho ao lado da medida do tórax. Descreva onde passar a fita e informe a unidade no nome do campo.
+::
+
+::feature-questions
+---
+items:
+  - question: Quem responde pode enviar fotos?
+    answer: Para receber fotos, use o campo de arquivos com opções de imagem ou câmera. O bloco mostra uma imagem escolhida por você.
+  - question: Como permitir a escolha de uma imagem?
+    answer: Use opções com imagens para registrar a escolha. Um bloco de imagem serve de referência.
+  - question: Como explicar o que aparece?
+    answer: Inclua uma frase junto à foto. Em uma contagem de aves, indique a espécie e as marcas que a pessoa deve procurar mesmo no celular.
+---
+::

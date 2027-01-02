@@ -72,6 +72,7 @@ it('blocks password login when OIDC force_login is enabled', function (): void {
     // Create an OIDC connection
     IdentityConnection::factory()->create([
         'enabled' => true,
+        'domain_verified_at' => now(),
         'type' => IdentityConnection::TYPE_OIDC,
     ]);
 
@@ -96,6 +97,7 @@ it('blocks password login when OIDC force_login is enabled', function (): void {
 it('allows an existing account to sign in with a valid OIDC link token when force login is enabled', function (): void {
     $connection = IdentityConnection::factory()->create([
         'enabled' => true,
+        'domain_verified_at' => now(),
         'type' => IdentityConnection::TYPE_OIDC,
     ]);
     config(['oidc.force_login' => true]);
@@ -120,6 +122,7 @@ it('allows an existing account to sign in with a valid OIDC link token when forc
 it('does not allow a link token for a different account to bypass forced OIDC login', function (): void {
     $connection = IdentityConnection::factory()->create([
         'enabled' => true,
+        'domain_verified_at' => now(),
         'type' => IdentityConnection::TYPE_OIDC,
     ]);
     config(['oidc.force_login' => true]);
@@ -143,8 +146,25 @@ it('does not allow a link token for a different account to bypass forced OIDC lo
     config(['oidc.force_login' => false]);
 });
 
-it('allows password login when OIDC force_login is enabled but no connections exist', function (): void {
-    // Enable force_login but no OIDC connections
+it('requires a still verified connection for the forced login linking exception', function (): void {
+    config(['oidc.force_login' => true]);
+    IdentityConnection::factory()->create(['domain_verified_at' => now()]);
+    $connection = IdentityConnection::factory()->create(['domain_verified_at' => now()]);
+    $user = User::factory()->create();
+    $token = app(OidcLinkService::class)->createLinkToken($connection->id, 'existing-subject', $user->email, []);
+    $connection->update(['domain_verified_at' => null]);
+
+    $this->postJson('/login', [
+        'email' => $user->email,
+        'password' => 'Abcd@1234',
+        'oidc_link_token' => $token,
+    ])->assertUnprocessable()->assertJsonValidationErrors(['email' => trans('auth.password_disabled')]);
+});
+
+it('allows password login when forced OIDC has no routable connections', function (bool $pending): void {
+    if ($pending) {
+        IdentityConnection::factory()->create(['domain_verified_at' => null]);
+    }
     config(['oidc.force_login' => true]);
 
     $user = User::factory()->create();
@@ -157,4 +177,4 @@ it('allows password login when OIDC force_login is enabled but no connections ex
 
     // Restore config
     config(['oidc.force_login' => false]);
-});
+})->with([false, true]);

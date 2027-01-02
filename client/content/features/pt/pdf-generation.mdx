@@ -1,0 +1,103 @@
+---
+title: Geração de PDF
+description: Gere um relatório de inspeção, certificado ou resumo de pedido. Associe as respostas aos campos de um modelo de PDF e baixe o documento.
+seo:
+  title: Gere um PDF com as respostas de um formulário
+category: Respostas
+order: 820
+benefit: Transforme uma resposta em um PDF para baixar.
+availability: Modelos de PDF · Opções de envio conforme o plano
+demo:
+  scene: blueprint
+  mark: bridge
+  brand: North Studio
+  event: Visitas à obra
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Aplicar modelo de PDF
+  label: Relatório da visita
+  before: Respostas enviadas
+  after: Relatório de visita.pdf
+  detail: O PDF inclui o projeto e as observações.
+  fallback: Ainda é preciso copiar as notas para um documento.
+---
+
+::feature-setup
+---
+title: Crie um relatório em PDF após a visita
+guide: https://docs.opnform.com/features/pdf-templates
+steps:
+  - title: Crie um modelo
+    text: No editor de PDF, envie um relatório em branco ou crie uma página. Dê um nome ao modelo.
+    panel:
+      kind: input
+      title: Crie um modelo
+      icon: i-heroicons-document-text
+      label: Nome do modelo
+      value: Relatório da vistoria
+      action: Criar modelo
+  - title: Insira as respostas
+    text: Posicione as áreas de projeto, data e notas. Vincule cada uma ao campo certo e reserve várias linhas para observações.
+    panel:
+      kind: mapping
+      title: Layout do documento
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Cabeçalho
+          - Projeto
+        - - Corpo
+          - Anotações da visita
+  - title: Confira o documento
+    text: Gere um PDF com notas longas. Revise as páginas antes de habilitar o download ou o anexo por e-mail.
+    panel:
+      kind: checks
+      title: Confira o documento
+      icon: i-heroicons-check
+      value: Prévia do relatório
+      rows:
+        - - Projeto
+          - Exibido
+        - - Anotações
+          - Cabem na página
+---
+::
+
+::feature-example
+---
+title: Um relatório da obra para o cliente
+---
+Na vistoria, uma arquiteta registra o projeto, a data e as observações pelo celular. O escritório usa o mesmo padrão de relatório para cada cliente.
+
+A North Studio coloca o projeto no cabeçalho do PDF e as notas no corpo. Gere um relatório com uma observação longa e um campo opcional em branco. Confira as quebras de página antes de compartilhar.
+::
+
+::feature-related
+---
+title: Use o documento gerado
+items:
+  - slug: signature-forms
+    reason: Colete a assinatura do cliente durante a visita.
+  - slug: custom-email-design
+    reason: Personalize o e-mail que acompanha o relatório.
+---
+::
+
+::feature-platform
+Em um relatório de vistoria, leve o local, a data, as observações e a assinatura para o PDF. Teste o endereço mais longo que espera receber e confira o espaço da assinatura.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso começar com um PDF?
+    answer: Não. Comece do zero ou envie um PDF para manter o modelo que sua equipe já usa.
+  - question: E se eu mudar uma pergunta?
+    answer: Revise as áreas vinculadas, principalmente ao remover ou trocar campos. Gere uma amostra e confira os valores.
+  - question: Como entregar uma cópia a quem responde?
+    answer: Escolha o modelo no botão de download da página final ou anexe a uma notificação de e-mail compatível. Confira o arquivo como destinatário.
+  - question: Posso baixar uma única resposta?
+    answer: Sim. Abra a resposta, escolha o modelo e baixe o PDF preenchido.
+  - question: Como evitar texto cortado?
+    answer: Teste um nome longo, um comentário de várias linhas e um campo opcional vazio. Ajuste o espaço e gere o documento de novo.
+---
+::

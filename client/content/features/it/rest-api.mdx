@@ -1,0 +1,127 @@
+---
+title: API REST di OpnForm
+description: Aggiorna il CRM o mostra gli allegati nel portale clienti. L’API REST di OpnForm restituisce risposte, ID, date e link ai file in formato JSON.
+seo:
+  title: API per creare moduli e recuperare le risposte
+category: Strumenti per sviluppatori
+order: 1205
+benefit: Crea moduli e sincronizza le risposte.
+availability: OpnForm Cloud · API inclusa nel piano gratuito
+demo:
+  scene: models
+  mark: cube
+  brand: Block Office
+  event: Schede di progetto
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Importa le risposte tramite API
+  label: Casa 18 · Richiesta del cliente
+  before: Budget → —
+  after: Budget → 80.000 €
+  detail: L’app aggiorna il budget del progetto appena legge la risposta del cliente.
+  fallback: Il budget va ancora inserito a mano.
+---
+
+::feature-setup
+---
+title: Dalla richiesta del cliente al budget del progetto
+guide: https://docs.opnform.com/api-reference/submissions/list-submissions
+steps:
+  - title: Crea un modulo
+    text: Invia l’ID dell’area di lavoro, il titolo, la lingua e le domande a POST /open/forms. Imposta visibility su draft per consentire al team di verificare la bozza prima di pubblicarla.
+    panel:
+      kind: code
+      title: Nuovo progetto
+      icon: i-heroicons-code-bracket
+      label: Casa 18 · 4 domande
+      value: POST /open/forms
+      action: Crea bozza
+  - title: Associa i campi al progetto
+    text: Salva l’ID numerico del modulo nel progetto. Trova la domanda sul budget in properties e conserva l’ID del campo. Controlla la bozza, pubblicala e invia il link al cliente.
+    panel:
+      kind: table
+      title: Richiesta del cliente
+      icon: i-heroicons-clipboard-document-list
+      rows:
+        - - Budget
+          - 80.000 €
+        - - Data di inizio
+          - 1° giugno
+  - title: Importa le risposte complete
+    text: Leggi i valori tramite gli ID dei campi e salva l’ID della risposta nel progetto. Al prossimo import aggiorna lo stesso record per evitare duplicati.
+    panel:
+      kind: mapping
+      title: Scheda progetto
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Budget
+          - 80.000 €
+        - - Data di inizio
+          - 1° giugno
+---
+::
+
+::feature-example
+---
+title: Leggi l’ultima risposta completa
+snippet:
+  label: cURL
+  code: true
+  text: |-
+    base="https://api.opnform.com/open/forms"
+    curl -fsS \
+      -H "Authorization: Bearer $OPNFORM_TOKEN" \
+      "$base/$FORM_ID/submissions?status=completed&per_page=1"
+  resultLabel: Estratto JSON · ID di campo di esempio
+  result: |-
+    {
+      "data": [{
+        "id": 841,
+        "completion_time": 47,
+        "data": {
+          "status": "completed",
+          "budget_id": 80000
+        }
+      }],
+      "meta": { "current_page": 1, "last_page": 2 }
+    }
+---
+Sul server, assegna a `OPNFORM_TOKEN` un token con il permesso `forms-read` e a `FORM_ID` l’ID numerico del modulo. Esegui il comando per leggere una risposta completa.
+
+Il cliente ha impiegato 47 secondi per inviare la risposta 841. Block Office legge il budget di 80.000 € da `data[0].data.budget_id`. Sostituisci `budget_id` con l’ID del tuo campo. Se non ci sono ancora risposte complete, `data` è vuoto.
+
+- Invia l’email e il budget al **CRM**. Salva l’ID della risposta per aggiornare la stessa trattativa alla prossima importazione.
+- Mostra le planimetrie nel **portale clienti** con il nome di ogni file e il relativo link temporaneo per il download.
+- Raggruppa le risposte complete per data e campagna in una **dashboard** quando hai i dati sulla provenienza.
+::
+
+::feature-related
+---
+title: Ricevi le risposte appena vengono inviate
+items:
+  - slug: webhooks
+    reason: Avvisa l’app di progetto quando un cliente invia la richiesta.
+  - slug: javascript-sdk
+    reason: Precompila il nome del progetto quando il cliente apre il modulo nel portale.
+---
+::
+
+::feature-platform
+Usa lo stesso modulo per una dashboard in tempo reale e un’esportazione notturna. Un webhook avvisa l’app a ogni nuova risposta. Con l’API REST puoi importare lo storico o recuperare una risposta che non è arrivata.
+::
+
+::feature-questions
+---
+items:
+  - question: Quali dati posso recuperare con l’API?
+    answer: GET /open/forms/{slug} restituisce l’ID del modulo e in properties gli ID, le etichette e i tipi dei campi. Usa l’ID del modulo per elencare le risposte con data, stato e tempo di compilazione, se disponibile. I dati della campagna raccolti compaiono in meta.attribution.
+  - question: Posso scaricare i file allegati?
+    answer: Per ogni file trovi il nome in file_name e un link temporaneo per il download in file_url. Se il link scade, recupera di nuovo la risposta per ottenerne un altro.
+  - question: Come faccio a importare più pagine di risposte?
+    answer: Richiedi fino a 100 risposte per pagina. In questo esempio aggiungi &page=2 allo stesso URL. Mantieni invariati status, per_page e l’eventuale termine di ricerca fino alla pagina indicata da meta.last_page. Usa l’ID numerico di ogni risposta per evitare duplicati.
+  - question: Posso inviare le risposte dalla mia interfaccia?
+    answer: Per un modulo pubblicato, invia gli ID dei campi e i valori a POST /forms/{slug}/answer. Si applicano le regole di convalida del modulo. Conserva il token di gestione sul server.
+  - question: La mia app può correggere una risposta?
+    answer: Sì. Con il permesso forms-write, usa PUT /open/forms/{id}/submissions/{submission_id} con l’ID numerico della risposta. L’operazione sostituisce i dati precedenti. Leggi la risposta e invia la correzione insieme a tutti i valori da conservare. I valori omessi possono andare persi.
+---
+::

@@ -19,7 +19,7 @@ class LicenseController extends Controller
      */
     public function status(Request $request): JsonResponse
     {
-        $this->authorizeLicenseManagement($request);
+        $this->authorizeLicenseManagement();
 
         $result = $this->licenseService->checkLicense();
 
@@ -35,7 +35,7 @@ class LicenseController extends Controller
      */
     public function activate(Request $request): JsonResponse
     {
-        $this->authorizeLicenseManagement($request);
+        $this->authorizeLicenseManagement();
 
         $request->validate([
             'license_key' => 'required|string|min:10',
@@ -65,7 +65,7 @@ class LicenseController extends Controller
      */
     public function deactivate(Request $request): JsonResponse
     {
-        $this->authorizeLicenseManagement($request);
+        $this->authorizeLicenseManagement();
 
         $this->licenseService->removeLicenseKey();
 
@@ -76,7 +76,7 @@ class LicenseController extends Controller
 
     public function portal(Request $request): JsonResponse
     {
-        $this->authorizeLicenseManagement($request);
+        $this->authorizeLicenseManagement();
 
         try {
             return response()->json([
@@ -89,7 +89,7 @@ class LicenseController extends Controller
         }
     }
 
-    private function authorizeLicenseManagement(Request $request): void
+    private function authorizeLicenseManagement(): void
     {
         Gate::authorize('manage-instance-settings');
     }

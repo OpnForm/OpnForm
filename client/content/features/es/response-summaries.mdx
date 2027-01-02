@@ -1,0 +1,101 @@
+---
+title: Resumen de respuestas
+description: ¿Qué horario de ferry prefieren los viajeros? Cuenta los votos por salida, excluye encuestas incompletas y compara las valoraciones antes de fijar el horario.
+seo:
+  title: Analizar los resultados de una encuesta por pregunta
+category: Analítica
+order: 1110
+benefit: Compara los resultados de cada pregunta.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Encuesta del ferry
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Resumir respuestas
+  label: Salida preferida
+  before: 120 respuestas
+  after: 72 prefieren la mañana
+  detail: La opción preferida se ve de un vistazo.
+  fallback: Hay que contar las respuestas fila por fila.
+---
+
+::feature-setup
+---
+title: Compara los votos por horario del ferry
+steps:
+  - title: Elige la encuesta
+    text: Abre el resumen y busca la pregunta de salida. Compara opciones de esa misma pregunta.
+    panel:
+      kind: input
+      title: Elige la encuesta
+      icon: i-heroicons-chart-pie
+      label: Pregunta
+      value: Salida preferida
+      action: Ver resumen
+  - title: Define el alcance
+    text: Elige fechas y estado de las respuestas. Comprueba el número de registros y si hay un límite de muestra.
+    panel:
+      kind: table
+      title: Filtros de respuesta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Período
+          - Junio
+        - - Estado
+          - Completado
+  - title: Lee la distribución
+    text: Revisa los resultados y abre varias respuestas. Antes de sumar, comprueba si se permitía elegir varias salidas.
+    panel:
+      kind: summary
+      title: Lee la distribución
+      icon: i-heroicons-document-text
+      value: 120 votos
+      rows:
+        - - Mañana
+          - "72"
+        - - Tarde
+          - "48"
+---
+::
+
+::feature-example
+---
+title: ¿Qué salida necesita más frecuencia?
+---
+El municipio pide a los vecinos que elijan una salida del ferry. En junio, 72 votan por la mañana y 48 por la tarde.
+
+La mañana suma el 60 % de los 120 votos. Lee los comentarios antes de proponer una prueba. La hora del primer autobús al muelle puede cambiar el horario ideal.
+::
+
+::feature-related
+---
+title: Analiza los resultados del formulario
+items:
+  - slug: form-analytics
+    reason: Compara visitas y encuestas completadas.
+  - slug: csv-export
+    reason: Descarga los votos para hacer otro recuento.
+---
+::
+
+::feature-platform
+Si 72 de 120 respuestas prefieren el ferry de la mañana, el porcentaje es del 60 %. Comprueba que las 120 personas respondieron a esa pregunta antes de usar ese total.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿En qué se distingue el resumen de las estadísticas?
+    answer: El resumen muestra qué respondió la gente. Las estadísticas siguen visitas y envíos a lo largo del tiempo.
+  - question: ¿Todas las preguntas tienen el mismo gráfico?
+    answer: No. Las cifras, las opciones y las estrellas se resumen de forma distinta. Abre una fila para leer el texto original.
+  - question: ¿Puedo excluir respuestas parciales?
+    answer: Si las recoges, filtra por respuestas completas y comprueba el total incluido.
+  - question: ¿Por qué no coinciden los votos y los envíos?
+    answer: Una pregunta opcional puede quedar vacía y una selección múltiple puede aportar varios votos. Revisa el tipo de campo y los filtros.
+---
+::

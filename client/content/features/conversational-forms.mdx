@@ -1,0 +1,101 @@
+---
+title: One question at a time
+description: Use focused mode for a survey, a product finder or a short booking. Show one question per screen and let earlier choices determine what comes next.
+seo:
+  title: Build a conversational form one question at a time
+category: Form Creation
+order: 125
+benefit: Guide people through a conversational form.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Kayak rental
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Use focused mode
+  label: Booking flow
+  before: All fields together
+  after: 1 · Choose a route
+  detail: Next up · How many paddlers?
+  fallback: Paddlers see the full rental form at once.
+---
+
+::feature-setup
+---
+title: Guide visitors through each answer
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Choose focused mode
+    text: Open the presentation settings and select the focused layout.
+    panel:
+      kind: input
+      title: Choose focused mode
+      icon: i-heroicons-rectangle-group
+      label: Presentation
+      value: Focused
+      action: Apply layout
+  - title: Read each question alone
+    text: Make the prompt clear without relying on the previous screen. Add help text where a choice needs context.
+    panel:
+      kind: table
+      title: Question 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Prompt
+          - Choose a route
+        - - Answer
+          - Bay loop
+  - title: Try the sequence
+    text: Test forward and back navigation on a phone, then try changing an earlier answer.
+    panel:
+      kind: summary
+      title: Try the sequence
+      icon: i-heroicons-document-text
+      value: Next question
+      rows:
+        - - Group size
+          - 2 paddlers
+        - - Progress
+          - Step 2
+---
+::
+
+::feature-example
+---
+title: A short conversation at the dock
+---
+Visitors book a kayak from a phone while looking at the route map. A long scroll makes it easy to miss the question about experience.
+
+Paddle Bay starts with the route, then asks about the group. Each answer has its own moment on screen.
+::
+
+::feature-related
+---
+title: Keep the experience consistent
+items:
+  - slug: classic-forms
+    reason: Show the entire booking together when customers want to review all the answers.
+  - slug: progress-bar
+    reason: Give paddlers a sense of how many questions remain.
+---
+::
+
+::feature-platform
+A product finder can start with one choice between indoor and outdoor use. Add a rule in OpnForm so only outdoor buyers see a question about weather resistance.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I show several fields together?
+    answer: Choose classic mode with page breaks if each screen needs a group of questions.
+  - question: Can I still use conditional logic?
+    answer: Yes. Set the rules on the relevant fields and preview the different answer paths in focused mode.
+  - question: Do I have to recreate the questions to try focused mode?
+    answer: No. Change the presentation in the editor and preview the same questions in sequence. Check any conditions that skip a question.
+  - question: When is a classic form easier to use?
+    answer: Keep related answers such as a departure date and a return date on the same page when people need to compare them. Focused mode suits decisions they can make one at a time.
+---
+::

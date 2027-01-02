@@ -1,0 +1,102 @@
+---
+title: Email notifications
+description: Send new requests to a team inbox. Put dates or a reference in the subject and set the visitor’s email as the reply address when your plan allows it.
+seo:
+  title: Get an email notification for each form submission
+category: Emails & Alerts
+order: 910
+benefit: Know when a new request needs a reply.
+availability: Basic alerts on Free · Advanced email on Pro
+demo:
+  scene: postcard
+  mark: book
+  brand: Riviera Rooms
+  event: Stay requests
+  icon: i-heroicons-envelope
+  variant: notification
+  toggle: Notify the front desk
+  label: New stay request
+  before: Dashboard only
+  after: Sent to reception
+  detail: The arrival date is in the subject line.
+  fallback: Reception checks each request in the dashboard.
+---
+
+::feature-setup
+---
+title: Send stay requests to reception
+steps:
+  - title: Add the notification
+    text: Open Integrations and add an email notification. Check the recipient address and use a shared inbox only if your workspace supports additional recipients.
+    panel:
+      kind: input
+      title: Add the notification
+      icon: i-heroicons-envelope
+      label: Recipient
+      value: desk@example.com
+      action: Add email
+  - title: Personalize the subject
+    text: Use the field picker to put the check-in date in the subject. If available, select the guest’s email field for replies so staff can respond directly.
+    panel:
+      kind: fields
+      title: Email settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Subject
+          - Stay dates
+        - - Reply to
+          - Guest email
+  - title: Read a test email
+    text: Request a sample stay and open the message in the front desk inbox. Check the dates and the address that appears when you choose Reply.
+    panel:
+      kind: checks
+      title: Read a test email
+      icon: i-heroicons-check
+      value: Reception inbox
+      rows:
+        - - Dates
+          - Correct
+        - - Reply to
+          - Guest
+---
+::
+
+::feature-example
+---
+title: The front desk works from one inbox
+---
+The front desk at Riviera Rooms handles arrival questions between check-ins. Staff want to see the stay dates in the subject and reply to the guest from the shared inbox.
+
+Send a test inquiry with an address you control. At reception, click Reply and check the destination before sending. The notification should reach reception and the reply should be addressed to the guest.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: confirmation-emails
+    reason: Send guests a separate acknowledgement with their arrival details.
+  - slug: custom-email-design
+    reason: Put the stay dates and requested room near the top of the email.
+---
+::
+
+::feature-platform
+A hotel can send ordinary stay requests to reception and route large group inquiries to an events manager. Try one of each and check the subject and recipient in both inboxes.
+
+[Configure email alerts](/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Can I send notifications to another teammate?
+    answer: On Free, you can notify your own account address. Additional recipients and dynamic addressing require the corresponding paid email options.
+  - question: How do I send a different message to the guest?
+    answer: Add an email confirmation for the respondent. Keep internal notes and staff instructions in your team notification.
+  - question: Can I send a report with the email?
+    answer: Yes. Configure a PDF template for the form and select it as an attachment where supported. Check the generated file with a sample response first.
+  - question: Why are replies going to my own inbox?
+    answer: Check the Reply-To setting. Choose the email field completed by the guest and keep the sending address on your own domain. Reply to a test alert and verify the destination before sending.
+---
+::

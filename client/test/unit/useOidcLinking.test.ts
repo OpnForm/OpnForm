@@ -72,6 +72,22 @@ describe('useOidcLinking', () => {
     })
   })
 
+  it('localizes a domain verification error if the domain changes before linking', async () => {
+    const { oidcApi } = await import('~/api')
+    oidcApi.link.mockRejectedValueOnce({
+      response: { _data: { error: 'oidc_domain_verification_required', message: 'Verify the domain' } },
+    })
+    route.query = { oidc_link_token: 'token-123' }
+    const { completeLinkIfNeeded } = useOidcLinking({
+      publicLocale: { value: 'fr' },
+      publicCopy: (key: string) => key,
+    })
+
+    expect(await completeLinkIfNeeded()).toBe(false)
+    expect(alert.error).toHaveBeenCalledWith('oidcDomainVerificationRequired')
+    expect(router.replace).toHaveBeenCalledWith({ query: {} })
+  })
+
   it('shows error when linking fails', async () => {
     const { oidcApi } = await import('~/api')
     oidcApi.link.mockRejectedValue({

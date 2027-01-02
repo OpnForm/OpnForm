@@ -10,6 +10,9 @@ export const oidcApi = {
   update: (workspaceId, connectionId, data) => apiService.patch(`${BASE_PATH}/${workspaceId}/oidc-connections/${connectionId}`, data),
   delete: (workspaceId, connectionId) => apiService.delete(`${BASE_PATH}/${workspaceId}/oidc-connections/${connectionId}`),
 
+  domainVerification: (workspaceId, connectionId) => apiService.get(`${BASE_PATH}/${workspaceId}/oidc-connections/${connectionId}/domain-verification`),
+  verifyDomain: (workspaceId, connectionId) => apiService.post(`${BASE_PATH}/${workspaceId}/oidc-connections/${connectionId}/verify-domain`),
+
   // Global OIDC connections
   listGlobal: (options) => apiService.get('/oidc-connections', options),
   getGlobal: (connectionId) => apiService.get(`/oidc-connections/${connectionId}`),

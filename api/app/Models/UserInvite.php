@@ -41,7 +41,7 @@ class UserInvite extends Model
         // Generate a token
         do {
             $token = Str::random(100);
-        } while (UserInvite::where('token', $token)->exists());
+        } while (self::where('token', $token)->exists());
 
         $invite = self::create([
             'email' => $email,

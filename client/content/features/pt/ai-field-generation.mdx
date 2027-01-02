@@ -1,0 +1,104 @@
+---
+title: Novas perguntas com IA
+description: Vai organizar um dia de voluntariado? Peça à IA perguntas sobre turnos, transporte e equipamentos. Inclua as que faltam no formulário atual.
+seo:
+  title: Adicione perguntas com IA a um formulário existente
+category: Criação de formulários
+order: 145
+benefit: Adicione perguntas sem começar do zero.
+availability: Requer acesso à IA
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Saída ao rio
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Sugerir perguntas com IA
+  label: Voluntários
+  before: Apenas os dados de contato
+  after: 3 novas perguntas
+  detail: Horários, transporte e material.
+  fallback: O formulário só pede dados de contato.
+---
+
+::feature-setup
+---
+title: Adicione perguntas à inscrição de voluntários
+steps:
+  - title: Indique os dados que faltam
+    text: Abra o formulário atual. Peça três perguntas para uma pesquisa no rio ao amanhecer e indique quais dados de contato você já coleta.
+    panel:
+      kind: input
+      title: Indique os dados que faltam
+      icon: i-heroicons-sparkles
+      label: Perguntas a incluir
+      value: Horários, transporte e equipamentos
+      action: Gerar campos
+  - title: Ajuste as opções
+    text: Ofereça dois horários de início e pergunte quem precisa de carona. Deixe a pergunta sobre equipamentos opcional.
+    panel:
+      kind: mapping
+      title: Novas perguntas
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Precisa de carona?
+          - Opção
+        - - Horário de início
+          - 6h ou 7h
+  - title: Teste a inscrição
+    text: Envie uma inscrição sem equipamento. Confira se o e-mail foi registrado e se apareceu uma única vez no formulário.
+    panel:
+      kind: checks
+      title: Teste a inscrição
+      icon: i-heroicons-check
+      value: Voluntariado
+      rows:
+        - - Contato
+          - Mantido
+        - - Novos campos
+          - Revisados
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Três perguntas para a próxima saída
+snippet:
+  label: Exemplo de instrução
+  text: Adicione três perguntas para o nosso estudo do rio. Peça aos voluntários que escolham a saída às 6h ou às 7h, indiquem se precisam de carona e, se quiserem, listem os equipamentos que podem levar. Já temos o e-mail deles.
+---
+A River Watch mantém o formulário de inscrição. Para a próxima saída ao rio, a coordenadora precisa distribuir os voluntários entre dois horários.
+
+Ofereça 6h e 7h como opções fixas. Deixe a pergunta sobre equipamentos opcional para que uma pessoa sem material próprio também possa se inscrever.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: ai-form-builder
+    reason: Gere o formulário inteiro se estiver começando do zero.
+  - slug: field-validation
+    reason: Valide o formato das novas respostas.
+---
+::
+
+::feature-platform
+Em uma pesquisa de clientes, peça à IA duas perguntas sobre a entrega. Use uma escolha fixa para comparar os resultados e um comentário opcional para entender o motivo.
+::
+
+::feature-questions
+---
+items:
+  - question: Preciso gerar todo o formulário de novo?
+    answer: Não. Você acrescenta perguntas a um formulário existente. Para começar do zero, use o gerador de formulários.
+  - question: Posso mudar os tipos de campo sugeridos?
+    answer: Sim. No editor, ajuste ou substitua os campos e defina quais serão obrigatórios.
+  - question: Como peço as novas perguntas à IA?
+    answer: Diga quem vai responder, quais dados faltam e quantas perguntas você quer. Mencione as opções importantes e os campos já existentes.
+  - question: Como evito pedir o mesmo dado duas vezes?
+    answer: Liste no pedido os dados que você já coleta. Antes de publicar, compare as novas perguntas com as anteriores e elimine as duplicadas.
+---
+::

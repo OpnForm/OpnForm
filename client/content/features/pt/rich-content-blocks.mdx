@@ -1,0 +1,103 @@
+---
+title: Blocos de texto e conteúdo
+description: Inclua uma lista de materiais, um link para o guia ou um prazo perto das perguntas. As instruções ficam fora da tabela de respostas.
+seo:
+  title: Adicione títulos e instruções ao formulário
+category: Design e marca
+order: 345
+benefit: Ajude a responder com instruções e links.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Oficina de papel
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Mostrar instruções
+  label: Antes de vir
+  before: Sem introdução
+  after: Traga uma pasta seca
+  detail: Leve as folhas artesanais sem dobrar.
+  fallback: A primeira pergunta aparece sem instruções.
+---
+
+::feature-setup
+---
+title: Insira instruções entre perguntas
+steps:
+  - title: Escolha a posição
+    text: Insira um bloco de texto antes da pergunta que precisa de contexto.
+    panel:
+      kind: input
+      title: Escolha a posição
+      icon: i-heroicons-document-text
+      label: Tipo de bloco
+      value: Texto
+      action: Inserir bloco
+  - title: Escreva um aviso curto
+    text: Escreva um título e uma ou duas frases. Comece pela ação e, se necessário, inclua um link para instruções completas.
+    panel:
+      kind: table
+      title: Nota da oficina
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Título
+          - Antes de vir
+        - - Lembrete
+          - Traga uma pasta
+  - title: Leia a página inteira
+    text: Leia a nota no celular. Veja se é fácil encontrar a próxima pergunta.
+    panel:
+      kind: checks
+      title: Leia a página inteira
+      icon: i-heroicons-check
+      value: Prévia da página
+      rows:
+        - - Instruções
+          - Visível
+        - - Entrada
+          - Abaixo
+---
+::
+
+::feature-example
+---
+title: Como levar as folhas para casa
+snippet:
+  label: Aviso da oficina
+  text: Traga uma pasta rígida e seca para folhas A3. O papel que você produzir na oficina precisa ficar sem dobras no caminho de volta.
+---
+Uma oficina de papel pede a data da aula e o horário da retirada. As instruções para transportar as folhas são mais úteis na hora de combinar a retirada.
+
+Coloque o aviso acima da pergunta sobre a retirada. Na prévia do celular, confira se está claro o que trazer e onde escolher o horário.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: video-blocks
+    reason: Mostre em vídeo como proteger a folha.
+  - slug: html-blocks
+    reason: Incorpore um recurso externo compatível se precisar de mais detalhes.
+---
+::
+
+::feature-platform
+Antes de pedir arquivos, informe em um bloco de texto os formatos aceitos e o tamanho máximo. Se uma instrução valer para um único campo, use o texto de ajuda desse campo.
+::
+
+::feature-questions
+---
+items:
+  - question: O texto cria uma coluna de respostas?
+    answer: Não. Para registrar uma resposta adicione um campo de entrada.
+  - question: Posso mostrar uma nota conforme a resposta?
+    answer: Sim. Em blocos compatíveis, use uma regra de visibilidade baseada em uma resposta anterior.
+  - question: Onde colocar uma dica curta?
+    answer: Para um único campo, use o texto de ajuda. Para uma seção inteira, use um bloco.
+  - question: Como facilitar a leitura de um formulário longo?
+    answer: Abra cada assunto com um título e uma instrução. Use links descritivos para as informações adicionais.
+---
+::

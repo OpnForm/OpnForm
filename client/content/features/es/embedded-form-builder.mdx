@@ -1,0 +1,118 @@
+---
+title: Editor de formularios integrado
+description: Deja que tus clientes creen formularios en tu producto. Los socios autorizados pueden integrar el editor y detectar cuándo se guarda o borra un formulario.
+seo:
+  title: Integrar un editor de formularios en tu aplicación
+category: Herramientas para desarrolladores
+order: 1220
+benefit: Abre el editor en tu propia aplicación.
+availability: Socios autorizados · Requiere un acuerdo firmado
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Portal de expositores
+  icon: i-heroicons-window
+  variant: code
+  toggle: Integrar el editor
+  label: Editor de solicitudes
+  before: Editor en otra pestaña
+  after: Editor en el portal
+  detail: El organizador edita la solicitud en el portal.
+  fallback: Se abre OpnForm en otra pestaña.
+---
+
+::feature-setup
+---
+title: Integra el editor en el portal de un socio
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Comprueba el acceso
+    text: Confirma que OpnForm haya activado el editor integrado según el acuerdo de colaboración firmado. Verifica el acceso del organizador.
+    panel:
+      kind: input
+      title: Comprueba el acceso
+      icon: i-heroicons-window
+      label: Editor
+      value: Solicitud de stand
+      action: Abrir editor
+  - title: Configura el iframe
+    text: Configura el origen permitido del portal según la guía. Usa un iframe y acepta mensajes solo de la ventana y el origen esperados.
+    panel:
+      kind: table
+      title: Ajustes del portal
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vista
+          - Editor
+        - - Origen
+          - Portal
+  - title: Guarda un cambio
+    text: Cambia una pregunta y guarda. Revisa el evento en el portal y vuelve a abrir el formulario para comprobar el cambio.
+    panel:
+      kind: checks
+      title: Guarda un cambio
+      icon: i-heroicons-check
+      value: Solicitud de stand
+      rows:
+        - - Evento de guardado
+          - Recibido
+        - - Cambio
+          - Visible
+---
+::
+
+::feature-example
+---
+title: Un formulario por expositor
+snippet:
+  label: Guardado · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Una organizadora actualiza las medidas de los puestos mientras consulta el plano. El socio autorizado quiere mostrar el plano y el editor a la vez en su portal.
+
+Modifica la pregunta sobre las medidas y guarda. En el evento `formSaved`, busca el ID en `payload.form.id`. El valor de `isNew` es false porque el formulario ya existía. Ábrelo de nuevo desde el portal para verificar el cambio.
+::
+
+::feature-related
+---
+title: Conecta tus herramientas
+items:
+  - slug: javascript-sdk
+    reason: Integra el formulario público después de guardarlo.
+  - slug: rest-api
+    reason: Crea un formulario por exposición desde el servidor del portal.
+---
+::
+
+::feature-platform
+Guarda el ID del formulario con el de la feria. Abre dos eventos de prueba, edita la solicitud del primero y comprueba que el segundo conserva su propio formulario.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cualquier visitante puede abrir el editor?
+    answer: No. Se reserva a socios autorizados. Cada editor debe iniciar sesión y tener permiso para ese formulario.
+  - question: ¿Cómo muestro un formulario para rellenar?
+    answer: Inserta el formulario público. El editor sirve para crear y cambiar preguntas.
+  - question: ¿Qué eventos puede escuchar el portal?
+    answer: Escucha formSaved, formDeleted y navigateBack. Al guardar, comprueba payload.form.id antes de actualizar el título o el estado en el portal.
+  - question: ¿Cómo pruebo el editor antes del lanzamiento?
+    answer: Con dos eventos y dos usuarios autorizados, guarda un cambio y abre ambos formularios. Revisa el inicio de sesión y el botón de volver en cada navegador.
+---
+::

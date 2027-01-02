@@ -1,0 +1,106 @@
+---
+title: OpnForm MCP server
+description: Describe a form in a compatible AI assistant, open a private preview and ask for changes. Connect your account to work with saved forms or review submissions.
+seo:
+  title: Build and manage forms with the OpnForm MCP server
+category: Developer Tools
+order: 1215
+benefit: Create forms from your AI assistant.
+availability: Compatible MCP client required
+demo:
+  scene: mission
+  mark: observatory
+  brand: Orbit Lab
+  event: Operations assistant
+  icon: i-heroicons-command-line
+  variant: code
+  toggle: Connect OpnForm
+  label: Shift handover
+  before: Written brief
+  after: Private draft ready
+  detail: Review the draft before sharing it.
+  fallback: The handover checklist is still a written brief.
+---
+
+::feature-setup
+---
+title: Turn a checklist into a form with MCP
+guide: https://docs.opnform.com/integrations/mcp
+steps:
+  - title: Connect a client
+    text: Open Settings → MCP & AI agents and copy the connection instructions for your client. Check which tools and account actions the client makes available.
+    panel:
+      kind: code
+      title: Connect a client
+      icon: i-heroicons-command-line
+      label: MCP server
+      value: OpnForm
+      action: Connect
+  - title: Describe the draft
+    text: Request a private handover form. Include the shift, equipment status and an optional note. Keep the request limited to the draft until you have reviewed it.
+    panel:
+      kind: table
+      title: Handover
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Shift
+          - Required
+        - - Notes
+          - Optional
+  - title: Review in OpnForm
+    text: Open the resulting preview and check the wording, field types and required answers. Save it to the intended workspace and decide when to publish.
+    panel:
+      kind: checks
+      title: Review in OpnForm
+      icon: i-heroicons-check
+      value: Form review
+      rows:
+        - - Questions
+          - Checked
+        - - Status
+          - Draft
+---
+::
+
+::feature-example
+---
+title: Turn a shift checklist into a draft
+snippet:
+  label: Example prompt
+  text: Draft a shift handover form. Ask which shift just ended, whether each machine is ready and what the next crew needs to know. Make the final note optional. Show me a preview before publishing.
+---
+Orbit Lab gives its AI assistant a shift checklist and asks for a private draft. One machine is ready for use and another needs maintenance. Can the next crew see which is which?
+
+If the draft gives every machine the same status, ask for a separate choice per machine. Mark one ready, mark the other for maintenance and leave the note blank. Preview the result before publishing.
+::
+
+::feature-related
+---
+title: Build your connection
+items:
+  - slug: ai-form-builder
+    reason: Turn the checklist into a draft directly in OpnForm.
+  - slug: rest-api
+    reason: Create a shift form from your own service when the format is fixed.
+---
+::
+
+::feature-platform
+A shift manager can turn a checklist into a handover form. Ask the assistant to separate a required equipment check from optional notes, then try the result on a phone before saving it.
+
+[Read the MCP connection guide](/mcp).
+::
+
+::feature-questions
+---
+items:
+  - question: Can I use MCP without publishing a form?
+    answer: Yes. Review a draft first. A private preview is separate from the public link you share with respondents.
+  - question: Can a self-hosted team use MCP?
+    answer: Yes, with the appropriate server configuration. Follow the self-hosted setup guide and verify your client connection before making changes.
+  - question: Does connecting a client give it access to every workspace?
+    answer: Account actions depend on the permissions granted to the connection and your access to the target workspace. Review the requested access when authorizing the client.
+  - question: How is MCP different from an AI prompt in the form builder?
+    answer: Use the built-in generator to start a form inside OpnForm. Connect the MCP server to work from a compatible assistant, refine the draft in conversation and use authorized tools for existing forms.
+---
+::

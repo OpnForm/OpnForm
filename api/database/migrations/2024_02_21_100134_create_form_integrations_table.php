@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -22,8 +20,8 @@ return new class () extends Migration {
             $table->string('status');
             $table->string('integration_id');
             if ($driver === 'mysql') {
-                $table->jsonb('logic')->default(new Expression("(JSON_OBJECT())"));
-                $table->jsonb('data')->default(new Expression("(JSON_OBJECT())"));
+                $table->jsonb('logic')->default(new Expression('(JSON_OBJECT())'));
+                $table->jsonb('data')->default(new Expression('(JSON_OBJECT())'));
             } else {
                 $table->jsonb('logic')->default('{}');
                 $table->jsonb('data')->default('{}');
@@ -35,8 +33,6 @@ return new class () extends Migration {
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

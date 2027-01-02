@@ -1,0 +1,107 @@
+---
+title: SEO e anteprime dei link
+description: Scrivi titolo e descrizione e scegli immagine di anteprima e favicon. Decidi se i motori di ricerca possono indicizzare la pagina del modulo.
+seo:
+  title: Personalizza il titolo SEO e l’anteprima del modulo
+category: Condivisione e incorporamento
+order: 730
+benefit: Cura l’anteprima del modulo quando lo condividi.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: match
+  mark: festival
+  brand: City United
+  event: Abbonamenti
+  icon: i-heroicons-magnifying-glass
+  variant: change
+  toggle: Modifica l’anteprima del link
+  label: Anteprima del link
+  before: Modulo senza titolo
+  after: City United · Abbonamenti
+  detail: Foto dello stadio e scadenza.
+  fallback: In chat appare il titolo predefinito.
+---
+
+::feature-setup
+---
+title: Prepara l’anteprima dell’abbonamento
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-seo-settings-to-my-forms-url-preview-1v9y9a/
+steps:
+  - title: Scegli un titolo
+    text: Nelle impostazioni SEO indica nel titolo il club e gli abbonamenti. Deve funzionare anche senza un messaggio.
+    panel:
+      kind: input
+      title: Scegli un titolo
+      icon: i-heroicons-magnifying-glass
+      label: Titolo della pagina
+      value: City United · Abbonamenti
+      action: Salva il titolo
+  - title: Aggiungi un’immagine
+    text: Aggiungi una foto orizzontale dello stadio e una descrizione con la scadenza. Scegli la favicon per la scheda.
+    panel:
+      kind: fields
+      title: Anteprima social
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Miniatura
+          - Stadio
+        - - Riepilogo
+          - Entro il 15 maggio
+  - title: Condividi un link di prova
+    text: Salva e incolla il link in una bozza di messaggio. Controlla l’anteprima e, a parte, l’opzione di indicizzazione.
+    panel:
+      kind: checks
+      title: Condividi un link di prova
+      icon: i-heroicons-check
+      value: Anteprima
+      rows:
+        - - Foto
+          - Visibile
+        - - Titolo
+          - Corretto
+---
+::
+
+::feature-example
+---
+title: Un link riconoscibile nella chat dei tifosi
+snippet:
+  label: Titolo e descrizione
+  text: |-
+    City United · Abbonamenti
+
+    Richiedi l’abbonamento entro il 15 maggio. Scegli la tribuna e indica quanti posti ti servono. Ti confermeremo la disponibilità via email.
+---
+City United condivide il modulo per gli abbonamenti in diverse chat. I tifosi devono riconoscere il club e vedere la scadenza già nell’anteprima.
+
+Inserisci il nome del club e “Abbonamenti” nel titolo. Indica la scadenza di maggio nella descrizione, aggiungi una foto dello stadio e prova il link in un messaggio.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: form-sharing
+    reason: Condividi il link pubblico degli abbonamenti.
+  - slug: custom-form-urls
+    reason: Scegli un indirizzo leggibile sulla tua installazione.
+---
+::
+
+::feature-platform
+Per un laboratorio, indica attività e città nel titolo. Nella descrizione specifica a chi è rivolto e quando inizia. Inviati il link per vedere quanto testo entra nell’anteprima.
+::
+
+::feature-questions
+---
+items:
+  - question: Tutti i servizi mostrano la stessa anteprima?
+    answer: No. Ciascuno sceglie dati, ritaglio e tempi di aggiornamento.
+  - question: Posso escludere il modulo dalle ricerche?
+    answer: Chiedilo nelle opzioni di indicizzazione. Il link pubblico resta accessibile. Limita l’accesso per i contenuti privati.
+  - question: Il titolo della pagina può essere diverso?
+    answer: Sì. Usa un titolo descrittivo nelle opzioni SEO e uno breve sopra le domande.
+  - question: Perché vedo ancora la vecchia immagine?
+    answer: Controlla la pagina pubblicata. Se il servizio mantiene una vecchia anteprima, usa il suo strumento di aggiornamento quando disponibile.
+---
+::

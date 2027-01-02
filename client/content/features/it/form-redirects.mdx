@@ -1,0 +1,98 @@
+---
+title: Reindirizzamento dopo l’invio
+description: Dopo l’invio riuscito apri una mappa, un calendario di prenotazione o una guida sul tuo sito. Scegli la pagina più utile per chi si è iscritto.
+seo:
+  title: Reindirizza a un’altra pagina dopo l’invio del modulo
+category: Risposte
+order: 835
+benefit: Riporta gli iscritti sul tuo sito.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: trail
+  mark: summit
+  brand: Ridge Club
+  event: Escursioni nel weekend
+  icon: i-heroicons-arrow-top-right-on-square
+  variant: change
+  toggle: Reindirizza dopo l’invio
+  label: Dopo l’iscrizione
+  before: Conferma
+  after: Guida al sentiero
+  detail: Gli escursionisti scaricano mappa ed elenco del materiale.
+  fallback: Resta aperta la pagina finale.
+---
+
+::feature-setup
+---
+title: Porta gli escursionisti alla mappa
+steps:
+  - title: Scegli il reindirizzamento
+    text: Scegli il reindirizzamento dopo un invio riuscito.
+    panel:
+      kind: input
+      title: Scegli il reindirizzamento
+      icon: i-heroicons-arrow-top-right-on-square
+      label: Dopo l’invio
+      value: Reindirizza a URL
+      action: Seleziona
+  - title: Inserisci l’indirizzo
+    text: Incolla l’indirizzo completo con https:// e verifica che la mappa si apra senza account del club.
+    panel:
+      kind: fields
+      title: Destinazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sito web
+          - Ridge Club
+        - - Pagina
+          - Guida al percorso
+  - title: Prova il percorso
+    text: Prova il link dei partecipanti. Verifica che l’iscrizione sia salvata e si apra il percorso giusto.
+    panel:
+      kind: checks
+      title: Prova il percorso
+      icon: i-heroicons-check
+      value: Iscrizione
+      rows:
+        - - Risposta
+          - Salvato
+        - - Mappa
+          - Aperto
+---
+::
+
+::feature-example
+---
+title: La mappa alla fine dell’iscrizione
+---
+Ridge Club riunisce mappa, orari degli autobus e meteo nella pagina dell’escursione. I partecipanti ne hanno bisogno appena si iscrivono.
+
+Scegli la guida come destinazione e invia un’iscrizione dal telefono. Verifica che la mappa si apra senza credenziali e che l’iscrizione compaia nella tabella delle risposte.
+::
+
+::feature-related
+---
+title: Utilizza le risposte raccolte
+items:
+  - slug: custom-thank-you-pages
+    reason: Lascia le istruzioni sullo schermo prima di uscire.
+  - slug: traffic-attribution
+    reason: Confronta i canali di provenienza delle iscrizioni.
+---
+::
+
+::feature-platform
+Dopo l’iscrizione al laboratorio apri la guida per prepararsi. Inserisci il link anche nell’email di conferma per chi vorrà tornare dopo aver chiuso la scheda.
+::
+
+::feature-questions
+---
+items:
+  - question: Come verifico che il reindirizzamento segua solo un invio riuscito?
+    answer: Invia con un campo obbligatorio vuoto. Deve apparire un errore. Correggi, invia e verifica la pagina di arrivo e la risposta salvata.
+  - question: Posso mostrare istruzioni prima di uscire?
+    answer: Usa un messaggio finale con un link se occorre leggere qualcosa prima di continuare.
+  - question: La destinazione può dipendere dalle risposte?
+    answer: Usa i riferimenti disponibili nel reindirizzamento. Evita dati personali nell’URL e prova valori vuoti e con spazi.
+---
+::

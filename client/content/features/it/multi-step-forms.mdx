@@ -1,0 +1,100 @@
+---
+title: Moduli in più passaggi
+description: Dividi l’iscrizione in pagine per i contatti, la scelta dei corsi e il riepilogo. La barra di avanzamento guida fino all’invio di una sola risposta.
+seo:
+  title: Moduli in più passaggi con barra di avanzamento
+category: Creazione di moduli
+order: 120
+benefit: Guida l’iscrizione un passo alla volta.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Campeggio
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Inserisci salto di pagina
+  label: Iscrizione
+  before: Un’unica pagina lunga
+  after: Pagina 1 di 3
+  detail: Gruppo → Attrezzatura → Arrivo
+  fallback: Tutte le domande sono sulla stessa pagina.
+---
+
+::feature-setup
+---
+title: Dividi il modulo per argomento
+steps:
+  - title: Raggruppa le domande
+    text: In modalità classica raggruppa le domande per argomento e scegli l’ordine.
+    panel:
+      kind: input
+      title: Raggruppa le domande
+      icon: i-heroicons-rectangle-stack
+      label: Prima sezione
+      value: Il tuo gruppo
+      action: Ordina campi
+  - title: Inserisci le interruzioni
+    text: Inserisci un’interruzione di pagina tra gli argomenti. Regola i pulsanti e la barra di avanzamento.
+    panel:
+      kind: mapping
+      title: Iscrizione
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Pagina 2
+          - Attrezzatura
+        - - Pagina 3
+          - Arrivo
+  - title: Prova le tre pagine
+    text: Vai avanti e indietro nell’anteprima. Lascia vuoto un campo obbligatorio e poi controlla un invio completo.
+    panel:
+      kind: summary
+      title: Prova le tre pagine
+      icon: i-heroicons-document-text
+      value: Richiesta di prenotazione
+      rows:
+        - - Pagine
+          - "3"
+        - - Risposta
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Un fine settimana in tre passaggi
+---
+Un campeggio chiede il numero di ospiti, l’attrezzatura da noleggiare e l’ora di arrivo. Chi prenota dal telefono vuole capire quanto manca.
+
+Night Pines dedica una pagina a ogni argomento e mostra i progressi. La famiglia può correggere il noleggio prima di inviare un’unica richiesta di prenotazione.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: progress-bar
+    reason: Mostra alle famiglie a che punto sono.
+  - slug: save-and-resume
+    reason: Permetti ai genitori di aggiungere in seguito i dati del viaggio.
+---
+::
+
+::feature-platform
+Per una candidatura chiedi i recapiti nella prima pagina e il portfolio nella seconda. Indica subito il formato e le dimensioni ammessi per dare il tempo di preparare il file.
+::
+
+::feature-questions
+---
+items:
+  - question: Cambiare pagina salva una risposta parziale?
+    answer: L’interruzione organizza i campi. Attiva separatamente la raccolta delle risposte parziali se il piano la include.
+  - question: Come mostro una domanda alla volta?
+    answer: Usa la modalità dedicata. Le interruzioni permettono di tenere insieme più domande.
+  - question: Posso raggruppare le domande?
+    answer: Sì. Inserisci un’interruzione dopo ogni gruppo e controlla l’ultima domanda di ogni pagina.
+---
+::

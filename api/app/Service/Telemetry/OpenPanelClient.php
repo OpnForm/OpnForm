@@ -124,8 +124,6 @@ readonly class OpenPanelClient
 
     /**
      * Send a request to the OpenPanel API.
-     *
-     * @return \Illuminate\Http\Client\Response
      */
     private function sendRequest(array $payload): Response
     {

@@ -1,0 +1,100 @@
+---
+title: Formulaires en plusieurs étapes
+description: Séparez les coordonnées, le choix des ateliers et la confirmation. Les inscrits suivent leur progression et vous recevez une seule réponse par inscription.
+seo:
+  title: Créer un formulaire en plusieurs étapes avec suivi de progression
+category: Création de formulaires
+order: 120
+benefit: Répartissez les questions sur plusieurs pages.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: camp
+  mark: summit
+  brand: Night Pines
+  event: Stages d’été
+  icon: i-heroicons-rectangle-stack
+  variant: field
+  control: progress
+  percent: 33
+  toggle: Insérer un saut de page
+  label: Inscription au camp
+  before: Une seule page
+  after: Page 1 sur 3
+  detail: Groupe → Équipement → Arrivée
+  fallback: Toutes les questions apparaissent sur la même page.
+---
+
+::feature-setup
+---
+title: Répartir l’inscription sur trois pages
+steps:
+  - title: Regrouper les questions
+    text: En mode classique, classez les questions en trois groupes. Commencez par les participants, puis le matériel et l’arrivée.
+    panel:
+      kind: input
+      title: Regrouper les questions
+      icon: i-heroicons-rectangle-stack
+      label: Première section
+      value: Votre groupe
+      action: Classer les champs
+  - title: Insérer les sauts de page
+    text: Ajoutez un saut entre chaque groupe. Choisissez le texte des boutons de navigation et activez la barre de progression.
+    panel:
+      kind: mapping
+      title: Inscription au camp
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Page 2
+          - Équipement
+        - - Page 3
+          - Arrivée
+  - title: Parcourir les trois pages
+    text: Dans l’aperçu, avancez, revenez en arrière et laissez un champ obligatoire vide. Terminez ensuite l’inscription et vérifiez que vous avez reçu une seule réponse.
+    panel:
+      kind: summary
+      title: Parcourir les trois pages
+      icon: i-heroicons-document-text
+      value: Séjour du week-end
+      rows:
+        - - Pages
+          - "3"
+        - - Réponse
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Une inscription pour tout le week-end
+---
+Le camping Night Pines demande la taille du groupe, le matériel à louer et l’heure d’arrivée. Sur un téléphone, les campeurs veulent surtout savoir ce qu’il leur reste à remplir.
+
+Trois pages courtes permettent de revenir sur la location de matériel avant de confirmer l’arrivée. Toute la réservation tient sur une ligne du tableau.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: progress-bar
+    reason: Montrer aux familles où elles en sont dans l’inscription.
+  - slug: save-and-resume
+    reason: Permettre de reprendre plus tard avec les horaires de transport.
+---
+::
+
+::feature-platform
+Pour une candidature, placez les coordonnées sur la première page et le dépôt du portfolio sur la deuxième. Précisez le format et la taille du fichier dès le début pour que le candidat puisse le préparer.
+::
+
+::feature-questions
+---
+items:
+  - question: Changer de page enregistre-t-il une réponse partielle ?
+    answer: Un saut de page modifie la présentation. Pour consulter les saisies inachevées, activez séparément les réponses partielles si votre offre le permet.
+  - question: Comment présenter une seule question par écran ?
+    answer: Choisissez le mode conversationnel. Les sauts de page servent à décider quelles questions restent ensemble sur un écran.
+  - question: Puis-je afficher plusieurs champs sur une page ?
+    answer: Oui. Insérez un saut de page après chaque groupe de questions. Dans l’aperçu, vérifiez quelle question termine chaque page.
+---
+::

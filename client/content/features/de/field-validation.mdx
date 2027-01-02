@@ -1,0 +1,103 @@
+---
+title: Feldvalidierung
+description: Akzeptiere Artikelnummern wie MX-1208 und weise auf fehlende Ziffern hin. Lege Regeln für Länge, Format oder den Vergleich von Werten fest.
+seo:
+  title: Formularfelder vor dem Absenden prüfen
+category: Logik und Validierung
+order: 230
+benefit: Zeige vor dem Absenden, was zu korrigieren ist.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Ersatzteile
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Teilenummer prüfen
+  label: Teilenummer
+  before: MX-12
+  after: MX-1208
+  detail: Verwende zwei Buchstaben und vier Ziffern.
+  fallback: In der Teilenummer fehlen zwei Ziffern.
+---
+
+::feature-setup
+---
+title: Fehler bei der Teilenummer abfangen
+steps:
+  - title: Regel auswählen
+    text: Öffne die Validierung der Teilenummer und wähle eine Formatregel.
+    panel:
+      kind: input
+      title: Regel auswählen
+      icon: i-heroicons-check-badge
+      label: Feld
+      value: Teilenummer
+      action: Prüfung hinzufügen
+  - title: Gültiges Beispiel zeigen
+    text: Lege das Muster fest. Zeige MX-1208 als Beispiel und weise auf die vier Ziffern hin.
+    panel:
+      kind: fields
+      title: Erwartetes Format
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Präfix
+          - MX
+        - - Ziffern
+          - "4"
+  - title: Mehrere Nummern testen
+    text: Teste MX-12, einen zusätzlichen Buchstaben und MX-1208. Wann erscheint der Fehler?
+    panel:
+      kind: checks
+      title: Mehrere Nummern testen
+      icon: i-heroicons-check
+      value: Teileanfrage
+      rows:
+        - - MX-12
+          - Abgelehnt
+        - - MX-1208
+          - Akzeptiert
+---
+::
+
+::feature-example
+---
+title: Die richtige Nummer für den Ersatzteilkatalog
+snippet:
+  label: Fehlermeldung
+  text: Gib MX, einen Bindestrich und die vier Ziffern auf dem Etikett ein. Eine gültige Nummer ist zum Beispiel MX-1208.
+---
+Eine Werkstatt erkennt Ersatzteile an der Nummer auf dem Etikett. Bei einer unvollständigen Nummer wie MX-12 muss das Team nachfragen.
+
+Teste zuerst MX-12. Die Meldung neben dem Feld soll erklären, was fehlt. Gib MX-1208 ein und prüfe, ob du fortfahren kannst.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: input-masks
+    reason: Gib das Format beim Tippen mit einer Maske vor.
+  - slug: conditional-required-fields
+    reason: Verlange die Seriennummer nur bei bestimmten Teilen.
+---
+::
+
+::feature-platform
+Erlaube Reservierungen für eine bis acht Personen. Teste 0, 1, 8 und 9 in der Vorschau. Nur 1 und 8 sollten akzeptiert werden.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich ein Pflichtfeld validieren?
+    answer: Ja. Die Pflicht prüft, ob etwas eingegeben wurde. Die Validierung prüft den Wert.
+  - question: Was unterscheidet eine Maske von einer Prüfung?
+    answer: Die Maske führt beim Tippen. Eine Validierung kann auch mit einer anderen Antwort vergleichen.
+  - question: Kann ich die Nummer nur bei bestimmten Teilen verlangen?
+    answer: Ja. Lege eine Bedingung fest und teste beide Wege mit einer gültigen und einer leeren Nummer.
+  - question: Wie formuliere ich einen hilfreichen Fehler?
+    answer: Nenne das Muster direkt am Feld, etwa „Gib MX, einen Bindestrich und vier Ziffern ein, zum Beispiel MX-1208“.
+---
+::

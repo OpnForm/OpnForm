@@ -1,0 +1,100 @@
+---
+title: White-labelformulieren
+description: Gebruik je huisstijl op een eigen Enterprise-installatie. Controleer het logo, de badge, het domein en de bevestigingsmails afzonderlijk.
+seo:
+  title: White-labelformulieren op je eigen server
+category: Open source en hosting
+order: 415
+benefit: Toon je eigen merk op zelfgehoste formulieren.
+availability: Eigen hosting · Enterprise-licentie
+demo:
+  scene: signage
+  mark: lab
+  brand: Brand House
+  event: Nieuwe klanten
+  icon: i-heroicons-building-storefront
+  variant: change
+  toggle: Huisstijl van werkruimte gebruiken
+  label: Kennismaking
+  before: Standaardstijl
+  after: Huisstijl van Brand House
+  detail: Het formulier krijgt het logo en de kleuren van de studio.
+  fallback: Bezoekers zien de standaardvormgeving.
+---
+
+::feature-setup
+---
+title: Geef het aanvraagformulier de huisstijl van je bureau
+steps:
+  - title: Kies een formulier
+    text: Open in je eigen Enterprise-installatie het eerste formulier dat klanten zien, bijvoorbeeld de projectaanvraag.
+    panel:
+      kind: input
+      title: Kies een formulier
+      icon: i-heroicons-building-storefront
+      label: Klantformulieren
+      value: Projectaanvraag
+      action: Ontwerp bewerken
+  - title: Pas de huisstijl toe
+    text: Kies het logo en de huisstijl van de studio. Verberg de OpnForm-vermelding als die optie beschikbaar is.
+    panel:
+      kind: table
+      title: Bedrijfsformulier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo
+          - Brand House
+        - - Logo
+          - Verborgen
+  - title: Controleer het resultaat
+    text: Test de link en de ingesloten versie. Stuur een aanvraag en bekijk de bevestiging en e-mails apart.
+    panel:
+      kind: checks
+      title: Controleer het resultaat
+      icon: i-heroicons-check
+      value: Openbaar voorbeeld
+      rows:
+        - - Standalone
+          - Gecontroleerd
+        - - Ingesloten
+          - Gecontroleerd
+---
+::
+
+::feature-example
+---
+title: Van de website tot de bevestigingsmail
+---
+Brand House host klantformulieren op een eigen Enterprise-installatie. De studio wil dezelfde blauwtinten gebruiken op de website, het formulier en de bedankpagina.
+
+Voeg het logo toe, kies de kleuren en verberg het standaardlogo. Vergelijk de directe link met het ingesloten formulier. Controleer ook de afzender en de opmaak van een testmail.
+::
+
+::feature-related
+---
+title: Hosting voor je formulieren kiezen
+items:
+  - slug: self-hosted-form-builder
+    reason: Draai het formulier op je eigen infrastructuur.
+  - slug: branding-removal
+    reason: Verwijder de vermelding op geschikte formulieren.
+---
+::
+
+::feature-platform
+Test eerst één klantformulier. Stuur via de openbare pagina een aanvraag, open de bevestiging op je telefoon en vergelijk de afzender en het logo met de website van de klant.
+
+[Vergelijk de edities voor eigen hosting](/nl/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Verdwijnen alle logo’s uit het beheer?
+    answer: De opties verschillen per scherm. Controleer alle openbare pagina’s en berichten die klanten zien.
+  - question: Wat heb ik voor één formulier nodig?
+    answer: Kijk eerst naar logo, domein en het verbergen van de vermelding in Cloud. Overweeg Enterprise als je zelf host.
+  - question: Verandert ook de e-mailopmaak?
+    answer: Nee. Controleer afzender en sjabloon in de e-mailkoppeling met een proefbericht.
+---
+::

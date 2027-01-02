@@ -1,0 +1,104 @@
+---
+title: Origine du trafic
+description: Ajoutez des paramètres UTM aux liens d’une newsletter et d’un hôtel. Affichez la source et la campagne dans le tableau des réponses d’OpnForm.
+seo:
+  title: Suivre les sources de trafic et les campagnes UTM d’un formulaire
+category: Statistiques
+order: 1115
+benefit: Retrouvez le lien utilisé pour chaque inscription.
+availability: Colonnes UTM gratuites · Statistiques avec Pro
+demo:
+  scene: crossing
+  mark: bridge
+  brand: Visit Office
+  event: Pass touristique
+  icon: i-heroicons-map
+  variant: report
+  toggle: Afficher la source UTM
+  label: utm_source
+  before: Colonne masquée
+  after: newsletter
+  detail: Cette demande de pass vient du lien de la newsletter.
+  fallback: La colonne de la source est masquée par défaut.
+---
+
+::feature-setup
+---
+title: Comparer les liens d’une même campagne
+steps:
+  - title: Identifier chaque canal
+    text: Créez deux liens pour le pass d’été. Gardez le même nom de campagne et donnez une source distincte à la newsletter et au site de l’hôtel.
+    panel:
+      kind: input
+      title: Identifier chaque canal
+      icon: i-heroicons-map
+      label: Campagne
+      value: summer_pass
+      action: Préparer les liens
+  - title: Envoyer deux demandes test
+    text: Remplissez le formulaire depuis la newsletter, puis depuis le lien de l’hôtel dans une autre session. Vérifiez que les redirections conservent les paramètres.
+    panel:
+      kind: table
+      title: Lien de la newsletter
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - utm_source
+          - newsletter
+        - - utm_campaign
+          - summer_pass
+  - title: Comparer les deux lignes
+    text: Dans le tableau des réponses, ouvrez « Columns », puis « Attribution & tracking ». Cliquez sur « Show detected ». Vérifiez que les sources utm_source diffèrent et que la campagne utm_campaign est la même.
+    panel:
+      kind: summary
+      title: Une même campagne
+      icon: i-heroicons-document-text
+      value: summer_pass
+      rows:
+        - - Demande 1
+          - newsletter
+        - - Demande 2
+          - hotel
+---
+::
+
+::feature-example
+---
+title: Quel lien attire les visiteurs du pass d’été ?
+snippet:
+  label: UTM
+  code: true
+  text: ?utm_source=newsletter&utm_medium=email&utm_campaign=summer_pass
+---
+L’office de tourisme présente son pass d’été dans sa newsletter et sur le site d’un hôtel. L’équipe utilise deux liens vers le même formulaire pour retrouver l’origine de chaque demande.
+
+Ajoutez l’exemple à l’adresse du formulaire. Si l’URL contient déjà des paramètres, commencez par `&` à la place du `?`. Pour l’hôtel, utilisez `utm_source=hotel` et `utm_medium=referral`. Gardez `utm_campaign=summer_pass` sur les deux liens.
+::
+
+::feature-related
+---
+title: Analyser les résultats du formulaire
+items:
+  - slug: form-analytics
+    reason: Comparer les vues et les envois sur la même période.
+  - slug: analytics-pixels
+    reason: Suivre une campagne dans votre outil de mesure habituel.
+---
+::
+
+::feature-platform
+Les statistiques peuvent classer un lecteur de la newsletter dans « Direct ». Le graphique utilise le site référent transmis par le navigateur. La réponse peut tout de même afficher `utm_source=newsletter`, car cette valeur vient du lien.
+::
+
+::feature-questions
+---
+items:
+  - question: Pourquoi certaines visites n’ont-elles pas de site d’origine ?
+    answer: Une messagerie ou un navigateur peut ouvrir le formulaire sans transmettre de site référent. La visite est alors classée dans « Direct ». Pour vérifier un lien balisé, consultez les colonnes UTM de la réponse.
+  - question: Les paramètres de campagne fonctionnent-ils sur un formulaire intégré ?
+    answer: Le SDK OpnForm peut reprendre les paramètres de campagne compatibles depuis la page hôte. Testez le lien final vers cette page et contrôlez une réponse d’essai.
+  - question: Comment comparer deux campagnes menées à des dates différentes ?
+    answer: Choisissez si possible des périodes de même durée et notez les canaux actifs. Les dates, le volume de visites et le public peuvent influencer les résultats.
+  - question: Quel essai simple faire avec des paramètres UTM ?
+    answer: Créez deux liens vers le même formulaire. Gardez la même campagne (utm_campaign) et changez la source (utm_source). Ouvrez chaque lien dans une session distincte, envoyez une réponse et comparez les sources enregistrées.
+---
+::

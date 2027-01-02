@@ -13,7 +13,6 @@ it('can create token with any user', function (): void {
     ])->assertSuccessful();
 });
 
-
 it('can access read-only workspace endpoints with read token', function (): void {
     $user = $this->createUser();
     $workspace = Workspace::factory()->create();

@@ -1,0 +1,102 @@
+---
+title: Discord-meldingen
+description: Meld toernooi-inschrijvingen in een Discord-kanaal. Deel de teamnaam en de klasse en bewaar de contactgegevens in OpnForm.
+seo:
+  title: Formulierreacties in Discord plaatsen
+category: E-mails en meldingen
+order: 935
+benefit: Plaats nieuwe reacties in je Discord-kanaal.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: arcade
+  mark: festival
+  brand: Pixel Hall
+  event: Toernooi
+  icon: i-heroicons-chat-bubble-oval-left
+  variant: notification
+  toggle: Naar Discord sturen
+  label: Teamaanmeldingen
+  before: Nieuwe reactie
+  after: "#league-staff"
+  detail: Team Comet doet zaterdag mee.
+  fallback: Moderators moeten nieuwe teams zelf opzoeken.
+---
+
+::feature-setup
+---
+title: Meld nieuwe teams in een privékanaal
+steps:
+  - title: Maak een webhook
+    text: Maak een webhook in het Discord-kanaal van de organisatie. Bekijk wie kan meelezen.
+    panel:
+      kind: input
+      title: Maak een webhook
+      icon: i-heroicons-chat-bubble-oval-left
+      label: Privékanaal
+      value: "#league-staff"
+      action: Webhook maken
+  - title: Kies de gegevens
+    text: Controleer de webhook-URL van Discord. Voeg met de @-knop de teamnaam en de poule toe. Schakel ‘Include submission data’ uit en doe hetzelfde voor ‘Edit Submission Link’ als je die optie ziet.
+    panel:
+      kind: fields
+      title: Competitie-inschrijving
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Team
+          - Comet
+        - - Poule
+          - Zaterdag
+  - title: Schrijf een testteam in
+    text: Schrijf Comet in voor zaterdag met een fictief e-mailadres. Controleer of het kanaal van de organisatie het team en de poule toont zonder het adres of een link om de inzending te bewerken.
+    panel:
+      kind: checks
+      title: Schrijf een testteam in
+      icon: i-heroicons-check
+      value: Organisatiekanaal
+      rows:
+        - - Team
+          - Comet
+        - - Bericht
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: De teamlijst voor het toernooi in Discord
+---
+De organisatie maakt het toernooischema in een besloten Discord-kanaal. Daar zijn de teamnaam en poule voor nodig. Het e-mailadres van de aanvoerder blijft in de inschrijving.
+
+Meld team Comet aan voor zaterdag. Plaats alleen de teamnaam en poule in het bericht en schakel het meesturen van alle antwoorden uit. Controleer of het adres uit het kanaal is gebleven.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: telegram-notifications
+    reason: Bereik de organisator onderweg via Telegram.
+  - slug: submission-limits
+    reason: Sluit de poule als er genoeg teams zijn.
+---
+::
+
+::feature-platform
+Gebruik een privékanaal voor de inschrijvingen en plaats toernooiberichten apart. Test met een fictieve aanvoerder welke gegevens in Discord verschijnen.
+
+[Discord koppelen](/nl/integrations/discord).
+::
+
+::feature-questions
+---
+items:
+  - question: Heb ik een Discord-bot nodig?
+    answer: Nee. Iemand met de juiste rechten maakt een webhook in het kanaal.
+  - question: Kan ik het e-mailadres van de aanvoerder weglaten?
+    answer: Ja. Deel alleen wat de moderatoren nodig hebben en bekijk een testbericht voor de inschrijving start.
+  - question: Schrijven spelers zich in via Discord?
+    answer: Ze vullen het formulier van OpnForm in. Discord krijgt de melding zodra de inschrijving is geaccepteerd.
+  - question: Kan ik één poule melden?
+    answer: Ja. Stel als voorwaarde dat de aanvoerder het weekendtoernooi kiest.
+---
+::

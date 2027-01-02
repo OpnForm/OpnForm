@@ -1,0 +1,106 @@
+---
+title: Personalização de e-mails
+description: Escolha um assunto fácil de localizar, informe o nome do remetente e inclua as respostas úteis na mensagem. Confira o resultado com um envio de teste.
+seo:
+  title: Personalize os modelos e assuntos dos e-mails
+category: E-mails e alertas
+order: 920
+benefit: Personalize as confirmações com sua marca.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: stationery
+  mark: book
+  brand: Scent Works
+  event: Envio de amostras
+  icon: i-heroicons-swatch
+  variant: notification
+  toggle: Personalizar o e-mail
+  label: Pedido de amostras
+  before: Aviso padrão
+  after: Recibo da Scent Works
+  detail: Um assunto claro e a lista de amostras.
+  fallback: A mensagem usa o modelo padrão.
+---
+
+::feature-setup
+---
+title: Personalize o e-mail do pedido de amostras
+steps:
+  - title: Defina o remetente
+    text: Abra a notificação do formulário de amostras. Escolha um remetente conhecido e um assunto que identifique o pedido.
+    panel:
+      kind: input
+      title: Defina o remetente
+      icon: i-heroicons-swatch
+      label: Nome do remetente
+      value: Scent Works
+      action: Aplicar remetente
+  - title: Escreva a mensagem
+    text: Insira as fragrâncias escolhidas no início do e-mail e indique a data prevista de envio. Desative “Include submission data” e, se aparecer, “Edit Submission Link”.
+    panel:
+      kind: mapping
+      title: Layout da mensagem
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Título
+          - Suas amostras
+        - - Detalhes
+          - Lista de aromas
+  - title: Confira a caixa de entrada
+    text: Envie um teste para você com três fragrâncias e uma observação separada. Confira a lista e a data no celular. A observação e o link de edição devem ficar de fora.
+    panel:
+      kind: checks
+      title: Confira a caixa de entrada
+      icon: i-heroicons-check
+      value: Prévia do e-mail
+      rows:
+        - - Assunto
+          - Claro
+        - - Amostras
+          - Listadas
+---
+::
+
+::feature-example
+---
+title: As fragrâncias escolhidas e a data de envio
+snippet:
+  label: Exemplo de e-mail
+  text: |-
+    Suas amostras da Scent Works · Pedido 184
+
+    Estamos preparando Cedro, Íris e Figo. A previsão de envio é sexta-feira. Vamos enviar o link de rastreamento por e-mail assim que o pacote sair do ateliê.
+---
+Quem pede amostras de perfume quer conferir as fragrâncias e a previsão de envio. No celular, é difícil achar isso no meio de todas as respostas.
+
+A Scent Works coloca o número do pedido no assunto e as três fragrâncias na primeira frase. Faça um teste sem a nota opcional e confira se a previsão de envio continua clara.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: custom-smtp
+    reason: Envie pelo serviço de e-mail do estúdio.
+  - slug: confirmation-emails
+    reason: Mande o resumo a quem pediu as amostras.
+---
+::
+
+::feature-platform
+Coloque a referência do pedido no assunto e as amostras escolhidas no início da mensagem. Inclua a previsão de envio e um endereço de contato para mudanças.
+::
+
+::feature-questions
+---
+items:
+  - question: O nome do remetente altera o endereço?
+    answer: Não. O nome exibido é independente do endereço. Para enviar pela sua conta, confira as opções de SMTP.
+  - question: Posso usar modelos diferentes para cliente e equipe?
+    answer: Sim. Crie dois avisos. Envie instruções de preparo à equipe e um resumo ao cliente.
+  - question: As respostas podem chegar à equipe certa?
+    answer: Se a opção Reply-To estiver disponível, defina o endereço e confira ao responder a um teste.
+  - question: Como evitar lacunas quando faltar uma resposta?
+    answer: Teste com os campos opcionais vazios. Separe os detalhes em linhas ou escreva frases que façam sentido sem o valor.
+---
+::

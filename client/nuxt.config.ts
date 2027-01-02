@@ -11,6 +11,13 @@ const isDevtoolsEnabled =
   process.env.NUXT_DEVTOOLS === '1' && !isE2EMode && process.env.NODE_ENV !== 'production'
 const buildDir = process.env.NUXT_BUILD_DIR
 const viteCacheDir = process.env.NUXT_VITE_CACHE_DIR
+const sentryBundleSizeOptimizations = {
+  excludeDebugStatements: true,
+  excludeTracing: true,
+  excludeReplayShadowDom: true,
+  excludeReplayIframe: true,
+  excludeReplayWorker: true,
+}
 
 export default defineNuxtConfig({
   // Keep the existing app paths while using Nuxt 4 runtime behavior.
@@ -36,6 +43,10 @@ export default defineNuxtConfig({
 
   hooks: {
       'pages:extend': configurePublicSiteRoutes,
+      // Our .mdx files use Markdown with Vue components (MDC).
+      'content:file:beforeParse': ({ file }) => {
+          if (file.extension === '.mdx') file.extension = '.md'
+      },
       'vite:extendConfig': (config, { isClient }) => {
           if (!isClient) return
           // The Nuxt Sentry module only installs its build plugin when source maps are enabled.
@@ -43,6 +54,7 @@ export default defineNuxtConfig({
               config.plugins ??= []
               config.plugins.push(sentryVitePlugin({
                   applicationKey: SENTRY_APPLICATION_KEY,
+                  bundleSizeOptimizations: sentryBundleSizeOptimizations,
                   sourcemaps: { disable: true },
                   release: { inject: false, create: false, finalize: false },
                   telemetry: false,
@@ -61,6 +73,12 @@ export default defineNuxtConfig({
                       name: 'nuxt-app-runtime',
                       // These Nuxt utilities are loaded by the app entry on every page.
                       test: /node_modules\/nuxt\/dist\/app\/(?:composables\/(?:ready|server-prefetch|state|url)|compat\/idle-callback|diagnostics\/state)\.js$/,
+                      includeDependenciesRecursively: false,
+                  }, {
+                      name: 'vueuse-runtime',
+                      // Core reads shared's isClient at module load. Splitting them across
+                      // the entry and runtime can leave storage and visibility observers disabled.
+                      test: /node_modules\/@vueuse\/(?:core|shared)\/dist\/index\.js$/,
                       includeDependenciesRecursively: false,
                   }, {
                       name: 'shared-runtime',
@@ -173,13 +191,7 @@ export default defineNuxtConfig({
           disable: !process.env.SENTRY_AUTH_TOKEN,
           filesToDeleteAfterUpload: ['./.output/public/**/*.map', './.nuxt/dist/client/**/*.map'],
       },
-      bundleSizeOptimizations: {
-          excludeDebugStatements: true,
-          excludeTracing: true,
-          excludeReplayShadowDom: true,
-          excludeReplayIframe: true,
-          excludeReplayWorker: true,
-      },
+      bundleSizeOptimizations: sentryBundleSizeOptimizations,
   },
 
   sourcemap: { client: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false },

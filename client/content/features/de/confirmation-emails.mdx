@@ -1,0 +1,105 @@
+---
+title: Bestätigungs-E-Mails
+description: Wer eine Kinovorstellung bucht, bekommt per E-Mail die Uhrzeit, die Buchungsnummer und auf Wunsch ein PDF zum Vorzeigen am Eingang.
+seo:
+  title: Bestätigungs-E-Mail nach dem Absenden versenden
+category: E-Mails und Benachrichtigungen
+order: 905
+benefit: Sende einen Beleg oder die nächsten Schritte.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: ticket
+  mark: festival
+  brand: Open Air
+  event: Kinobuchungen
+  icon: i-heroicons-envelope-open
+  variant: notification
+  toggle: Bestätigung mailen
+  label: Nach der Buchung
+  before: Nachricht auf dem Bildschirm
+  after: Bestätigung verschickt
+  detail: Der Termin steht im Postfach des Gasts.
+  fallback: Die Hinweise stehen nur im Browser.
+---
+
+::feature-setup
+---
+title: Die Kinokarte per E-Mail bestätigen
+steps:
+  - title: Adresse abfragen
+    text: Füge ein Feld für die Bestätigungsadresse ein. Mache es zur Pflicht, wenn alle eine Nachricht erhalten sollen.
+    panel:
+      kind: input
+      title: Adresse abfragen
+      icon: i-heroicons-envelope-open
+      label: Feld
+      value: E-Mail des Gastes
+      action: E-Mail-Feld hinzufügen
+  - title: Empfänger wählen
+    text: Wähle unter „Send To“ das E-Mail-Feld des Gastes. Ergänze die Uhrzeit und den Weg zum Kino. Schalte „Include submission data“ und, falls sichtbar, „Edit Submission Link“ aus.
+    panel:
+      kind: fields
+      title: Lieferung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Senden an
+          - E-Mail des Gastes
+        - - Betreff
+          - Kinobuchung
+  - title: Reservierung testen
+    text: Reserviere mit deiner Adresse einen Platz für Freitag. Prüfe Uhrzeit und Parkeingang in der E-Mail. Sie sollte weder interne Notizen noch einen Bearbeitungslink enthalten.
+    panel:
+      kind: checks
+      title: Reservierung testen
+      icon: i-heroicons-check
+      value: Testbuchung
+      rows:
+        - - Filmvorführung
+          - Freitag
+        - - E-Mail
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Eine Erinnerung für den Filmabend
+snippet:
+  label: Beispielnachricht
+  text: Deine Plätze sind für Freitag um 20 Uhr reserviert. Nutze den Parkeingang am See. Komm bitte 15 Minuten früher und zeige diese Nachricht am Eingang.
+---
+Die Plätze im Freiluftkino werden Tage vorher reserviert. Am Freitag brauchen die Gäste Uhrzeit und Parkeingang auf dem Handy.
+
+Open Air schickt die Nachricht an die Adresse aus der Buchung. Reserviere mit deiner eigenen Adresse. Prüfe, ob Uhrzeit und Weg leicht zu finden sind und der interne Hinweis im Büro eintrifft.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: email-notifications
+    reason: Benachrichtige die Kasse getrennt.
+  - slug: custom-email-design
+    reason: Nenne Uhrzeit und Parkeingang ganz oben.
+---
+::
+
+::feature-platform
+Nenne bei einem Filmabend Titel und Datum im Betreff und den Ort in der Nachricht. Sende den Gästen die Hinweise für den Einlass und dem Team eine eigene interne Nachricht.
+
+[Bestätigungs-E-Mails einrichten](/de/integrations/email).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann das Team eine eigene Meldung bekommen?
+    answer: Ja. Erstelle eine zweite Benachrichtigung für das Personal. Nimm interne Hinweise nur dort auf.
+  - question: Kann ich ein persönliches PDF anhängen?
+    answer: Wähle bei verfügbarer Option eine PDF-Vorlage in der Integration. Buche zur Probe und öffne den Anhang.
+  - question: Wie fasse ich die Buchung zusammen?
+    answer: Füge mit der Feldauswahl den Vorstellungstermin und die Gästezahl ein.
+  - question: Warum fehlt meine Testmail?
+    answer: Prüfe die gespeicherte Adresse, das Empfängerfeld und die Versandregeln. Ist die Meldung aktiviert, schau auch im Spamordner nach.
+---
+::

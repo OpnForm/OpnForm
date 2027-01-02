@@ -1,0 +1,101 @@
+---
+title: Multiple-choice questions
+description: Let volunteers pick several roles or guests choose two workshops. Set a minimum or maximum and tell people how many answers they can select.
+seo:
+  title: Multiple-choice forms with selection limits
+category: Surveys & Quizzes
+order: 625
+benefit: Collect several choices from the same person.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: sail
+  mark: tide
+  brand: Harbor Club
+  event: Crew sign-up
+  icon: i-heroicons-list-bullet
+  variant: field
+  control: checkbox
+  toggle: Allow multiple answers
+  label: Crew roles
+  before: Helm
+  after: Helm + Crew
+  detail: 2 roles selected · 3 available
+  fallback: Only one crew role can be selected.
+---
+
+::feature-setup
+---
+title: Let people choose more than one role
+steps:
+  - title: Create the question
+    text: Insert a multiple-choice field and list the roles your team needs to fill.
+    panel:
+      kind: input
+      title: Create the question
+      icon: i-heroicons-list-bullet
+      label: Question
+      value: Crew roles
+      action: Add options
+  - title: Set selection limits
+    text: Configure the minimum and maximum number of roles if each person should choose within a range.
+    panel:
+      kind: fields
+      title: Crew sign-up
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Minimum
+          - 1 role
+        - - Maximum
+          - 3 roles
+  - title: Try a combination
+    text: Choose two roles and inspect the submitted answer. Test an empty selection and the upper limit as well.
+    panel:
+      kind: summary
+      title: Try a combination
+      icon: i-heroicons-document-text
+      value: Crew preferences
+      rows:
+        - - Helm
+          - Selected
+        - - Crew
+          - Selected
+---
+::
+
+::feature-example
+---
+title: A crew list with room for flexibility
+---
+Several sailors can take the helm or join the crew at a weekend regatta. Asking for just one role leaves the organizer guessing who can fill a gap.
+
+List the available roles and allow one to three selections. Choose both Helm and Crew. A single registration should now show both options when the club assigns boats.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: single-choice-questions
+    reason: Ask each sailor to choose a single preferred departure.
+  - slug: randomize-answer-options
+    reason: Rotate the role order so the same position is not always first.
+---
+::
+
+::feature-platform
+A conference can offer six workshops and ask for two preferences. In preview, choose one, two and three options to check both selection limits.
+::
+
+::feature-questions
+---
+items:
+  - question: What if someone can choose only one role?
+    answer: A single-choice field makes that restriction clear from the start.
+  - question: Can I change the order for each person?
+    answer: Use option randomization for supported choice fields when presenting the same first option might influence responses.
+  - question: What if the list is very long?
+    answer: Consider a dropdown for a long list. If people need to compare a short set of roles side by side, keep those choices visible.
+  - question: Can I ask people to rank their selections?
+    answer: Multiple selections tell you which options someone picked. If priority matters, ask for a first choice in a separate single-choice question.
+---
+::

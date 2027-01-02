@@ -6,12 +6,14 @@ import Oidc from '~/components/workspaces/settings/sso/Oidc.vue'
 import SelectInput from '~/components/forms/core/SelectInput.vue'
 import Modal from '~/components/workspaces/settings/sso/OidcConnectionModal.vue'
 
-const { patch, get, post, success, failure } = vi.hoisted(() => ({
+const { patch, get, post, success, failure, warning, invalidateFlags } = vi.hoisted(() => ({
     patch: vi.fn(),
     get: vi.fn(),
     post: vi.fn(),
     success: vi.fn(),
     failure: vi.fn(),
+    warning: vi.fn(),
+    invalidateFlags: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('~/lib/utils.js', async (importOriginal) => ({
     ...await importOriginal<typeof import('~/lib/utils.js')>(),
@@ -21,13 +23,13 @@ vi.mock('~/api/base', () => ({ apiService: { get, patch, post } }))
 vi.mock('~/composables/query/useCurrentWorkspace', () => ({
     useCurrentWorkspace: () => ({ current: ref({ id: 42, is_admin: true }) }),
 }))
-vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ success, error: failure }) }))
+vi.mock('~/composables/useAlert', () => ({ useAlert: () => ({ success, error: failure, warning }) }))
 vi.mock('~/composables/useAppModals', () => ({ useAppModals: () => ({}) }))
 vi.mock('~/composables/useLicenseUpgradeModal', () => ({
     useLicenseUpgradeModal: () => ({ handleLicenseError: () => false }),
 }))
 vi.mock('~/composables/usePlanFeatures', () => ({ usePlanFeatures: () => ({ hasFeature: () => true }) }))
-vi.mock('~/composables/useFeatureFlag', () => ({ useFeatureFlag: () => true, useFeatureFlags: () => ({}) }))
+vi.mock('~/composables/useFeatureFlag', () => ({ useFeatureFlag: () => true, useFeatureFlags: () => ({ invalidateFlags }) }))
 vi.mock('~/composables/query/useAuth', () => ({
     useAuth: () => ({ user: () => ({ data: ref({ email: 'user@company.com' }) }) }),
 }))
@@ -65,7 +67,7 @@ const mountPanel = async (connection: Connection = conn) => {
             stubs: {
                 Icon: true,
                 UAlert: true,
-                UBadge: true,
+                UBadge: { template: '<span><slot/></span>' },
                 UIcon: true,
                 UButton: {
                     props: ['icon', 'label'],
@@ -117,6 +119,7 @@ it('edits an existing connection via the real modal and query', async () => {
 
     expect(errors).toStrictEqual([])
     expect(patch).toHaveBeenCalledTimes(1)
+    expect(invalidateFlags).toHaveBeenCalledOnce()
     expect(patch.mock.calls[0][0]).toBe('/open/workspaces/42/oidc-connections/17')
     expect(patch.mock.calls[0][1]).not.toHaveProperty('workspaceId')
     expect(patch.mock.calls[0][1]).not.toHaveProperty('connectionId')
@@ -134,6 +137,7 @@ it('creates a connection', async () => {
     await click('Create')
     expect(errors).toStrictEqual([])
     expect(post).toHaveBeenCalledOnce()
+    expect(invalidateFlags).toHaveBeenCalledOnce()
     expect(patch).not.toHaveBeenCalled()
 })
 
@@ -255,4 +259,50 @@ it('opens and edits a mapping with a sparse key from a previous server', async (
     await click('Choose Admin')
     await click('Update')
     expect(patch.mock.calls[0][1].options.group_role_mappings).toEqual([{ idp_group: 'team', role: 'admin' }])
+})
+
+it('loads the TXT record on demand and updates the card after successful verification', async () => {
+    const { click, wrapper, queryClient, errors } = await mountPanel()
+    const base = '/open/workspaces/42/oidc-connections/17'
+    expect(wrapper.text()).toContain('Domain verification required')
+    expect(get).toHaveBeenCalledOnce()
+    get.mockResolvedValueOnce({
+        domain_verified_at: null,
+        challenge: { host: '_opnform-verification.company.com', value: 'opnform-verification=proof' },
+    })
+    await click('Show TXT record')
+    expect(get).toHaveBeenLastCalledWith(base + '/domain-verification')
+    expect(wrapper.findAll('code').map(node => node.text())).toEqual([
+        '_opnform-verification.company.com', 'opnform-verification=proof',
+    ])
+
+    post.mockRejectedValueOnce({ response: { _data: { message: 'TXT record missing' } } })
+    await click('Verify domain')
+    expect(failure).toHaveBeenCalledWith('TXT record missing')
+    expect(invalidateFlags).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Domain verification required')
+
+    const verified = { ...conn, domain_verified_at: '2027-01-01T10:00:00Z' }
+    post.mockResolvedValueOnce(verified)
+    await click('Verify domain')
+    expect(post).toHaveBeenLastCalledWith(base + '/verify-domain')
+    expect(queryClient.getQueryData(['oidc-connections', 42, 17])).toEqual(verified)
+    expect(invalidateFlags).toHaveBeenCalledOnce()
+    expect(wrapper.text()).toContain('Domain verified')
+    expect(wrapper.text()).not.toContain('Verify domain')
+    expect(wrapper.text()).not.toContain('opnform-verification')
+    expect(success).toHaveBeenCalledOnce()
+    expect(errors).toStrictEqual([])
+})
+
+it('keeps a successful edit visible if refreshing the login flags fails', async () => {
+    const { click, edit, form, wrapper, modal } = await mountPanel()
+    await edit()
+    form.name = 'Saved settings'
+    invalidateFlags.mockRejectedValueOnce(new Error('Refresh failed'))
+    await click('Update')
+    expect(warning).toHaveBeenCalledOnce()
+    expect(failure).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Saved settings')
+    expect(modal.props('modelValue')).toBe(false)
 })

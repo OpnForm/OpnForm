@@ -13,7 +13,7 @@ class CallTool extends \Laravel\Mcp\Server\Methods\CallTool
 {
     public function handle(JsonRpcRequest $request, ServerContext $context): Generator|JsonRpcResponse
     {
-        if (is_null($request->get('name'))) {
+        if ($request->get('name') === null) {
             throw new JsonRpcException('Missing [name] parameter.', -32602, $request->id);
         }
 

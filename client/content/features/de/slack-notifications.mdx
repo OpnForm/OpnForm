@@ -1,0 +1,107 @@
+---
+title: Slack-Benachrichtigungen
+description: Leite Cateringanfragen, dringende Tickets oder neue Kontakte an Slack weiter. Zeige die Antworten, mit denen das Team den nächsten Schritt klären kann.
+seo:
+  title: Formularantworten in einen Slack-Kanal schicken
+category: E-Mails und Benachrichtigungen
+order: 925
+benefit: Informiere dein Team bei jeder Anfrage in Slack.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: kitchen
+  mark: sun
+  brand: Lunch Club
+  event: Catering
+  icon: i-heroicons-chat-bubble-left-right
+  variant: notification
+  toggle: Küche benachrichtigen
+  label: Neue Anfrage
+  before: Noch offen
+  after: "#catering"
+  detail: Donnerstag, Mittagessen für 24.
+  fallback: Die Küche prüft die Gästezahl im Dashboard.
+---
+
+::feature-setup
+---
+title: Gruppenbestellungen an Slack senden
+steps:
+  - title: Kanal wählen
+    text: Erstelle einen eingehenden Webhook im Slack-Kanal der Küche. Bitte bei fehlenden Rechten einen Admin darum.
+    panel:
+      kind: input
+      title: Kanal wählen
+      icon: i-heroicons-chat-bubble-left-right
+      label: Slack-Kanal
+      value: "#catering"
+      action: Webhook erstellen
+  - title: Nachricht schreiben
+    text: Füge die Webhook-URL in der Slack-Integration ein. Übernimm Datum und Gästezahl über die @-Schaltfläche. Schalte „Include submission data“ und, falls sichtbar, „Edit Submission Link“ aus.
+    panel:
+      kind: fields
+      title: Inhalt der Nachricht
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Datum
+          - Donnerstag
+        - - Gäste
+          - "24"
+  - title: Eingang prüfen
+    text: Teste eine Anfrage für Donnerstag mit 24 Gästen und erfundenen Kontaktdaten. Im Küchenkanal sollten Datum und Gästezahl stehen. Kontaktdaten und der Link zum Bearbeiten der Antwort dürfen nicht erscheinen.
+    panel:
+      kind: summary
+      title: Eingang prüfen
+      icon: i-heroicons-document-text
+      value: Küchenmeldung
+      rows:
+        - - Kanal
+          - Catering
+        - - Gäste
+          - "24"
+---
+::
+
+::feature-example
+---
+title: Wie viele Gäste kommen zum Mittagessen?
+snippet:
+  label: "Beispiel für #catering"
+  text: |-
+    Donnerstagmittag · 24 Gäste
+    Können wir die Gruppe um 12 Uhr bewirten? Prüft bitte die Kapazität der Küche und antwortet hier, bevor wir zusagen.
+---
+Eine Gruppe von 24 Personen fragt für Donnerstagmittag an. Vor der Zusage muss der Küchenchef prüfen, ob er so viele Essen gleichzeitig anbieten kann.
+
+Füge Tag und Gästezahl aus dem Formular in die Slack-Nachricht ein. Lass die vollständige Antwort weg. Teste zusätzlich mit 12 Gästen und prüfe die neue Zahl im Catering-Kanal.
+::
+
+::feature-related
+---
+title: Nächste Schritte automatisieren
+items:
+  - slug: conditional-integrations
+    reason: Benachrichtige den Küchenchef nur bei großen Gruppen.
+  - slug: discord-notifications
+    reason: Sende eine ähnliche Meldung an Discord.
+---
+::
+
+::feature-platform
+Schreibe bei Cateringanfragen Datum und Gästezahl in die erste Zeile. Behalte die vollständige Bestellung in OpnForm und benachrichtige die Küche erst ab der vereinbarten Gruppengröße.
+
+[Slack verbinden](/de/integrations/slack).
+::
+
+::feature-questions
+---
+items:
+  - question: Was legt den Kanal fest?
+    answer: Der eingehende Slack-Webhook verweist auf ein Ziel. Nutze beim Verbinden den Webhook der Küche.
+  - question: Kann ich nur große Gruppen melden?
+    answer: Ja. Filtere nach Gästezahl und teste eine Buchung unter und eine über der Grenze.
+  - question: Wer sieht den Beitrag?
+    answer: Alle mit Zugriff auf den Kanal. Prüfe die Mitglieder und sende nur nötige Angaben.
+  - question: Wie teste ich die Meldung?
+    answer: Nutze eine erkennbare Nummer. Prüfe Kanal, Nachricht und Linkzugriff. Teste danach eine Buchung, die keine Meldung auslösen soll.
+---
+::

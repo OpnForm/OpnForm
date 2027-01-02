@@ -1,0 +1,101 @@
+---
+title: Fecha de cierre del formulario
+description: Fija el día y la hora de cierre de las solicitudes. Cuando pase el plazo, muestra en el mismo enlace un aviso con la fecha de la próxima convocatoria.
+seo:
+  title: Cerrar un formulario automáticamente en una fecha
+category: Compartir e insertar
+order: 750
+benefit: Cierra las inscripciones en la fecha prevista.
+availability: OpnForm Cloud · Plan Pro
+demo:
+  scene: deadline
+  mark: circle
+  brand: Platform Club
+  event: Viaje en tren
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Programar el cierre
+  label: Tras el viernes a las 17:00
+  before: Inscripción abierta
+  after: Inscripción cerrada
+  detail: La lista final de pasajeros está lista.
+  fallback: La lista sigue abierta al vencer el plazo.
+---
+
+::feature-setup
+---
+title: Cierra las inscripciones el viernes
+steps:
+  - title: Fija el plazo
+    text: Elige la fecha y la hora de cierre. Verifica la zona horaria del viaje antes de anunciar el plazo.
+    panel:
+      kind: input
+      title: Fija el plazo
+      icon: i-heroicons-clock
+      label: Cierre de inscripciones
+      value: Viernes · 17:00
+      action: Fijar plazo
+  - title: Escribe el aviso
+    text: Explica que la lista está cerrada y cómo preguntar por la próxima excursión. Guarda el mensaje con la fecha.
+    panel:
+      kind: fields
+      title: Después de la fecha límite
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Estado
+          - Cerrado
+        - - Mensaje
+          - Próximo viaje
+  - title: Verifica la hora de cierre
+    text: En una copia, fija el cierre dentro de unos minutos. Abre el enlace antes y después y lee el aviso.
+    panel:
+      kind: checks
+      title: Verifica la hora de cierre
+      icon: i-heroicons-check
+      value: Prueba del viernes
+      rows:
+        - - 16:59
+          - Abierta
+        - - 17:01
+          - Cerrado
+          - true
+---
+::
+
+::feature-example
+---
+title: La lista de pasajeros del viernes
+---
+Un club ferroviario entrega la lista de pasajeros el viernes por la tarde. A las 17:00, cuando se cierra la inscripción, el organizador estará en la estación.
+
+Prueba el cierre en una copia. A las 16:59 todavía debe admitir inscripciones. A las 17:01 debe indicar cómo apuntarse al próximo viaje.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: submission-limits
+    reason: Cierra antes si ya se alcanzó el límite de solicitudes.
+  - slug: form-sharing
+    reason: Envía el enlace a los viajeros antes del cierre.
+---
+::
+
+::feature-platform
+En una convocatoria de becas, repite el plazo y la zona horaria en la invitación. Incluye la fecha de la próxima convocatoria en el aviso de cierre.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué pasa con las respuestas anteriores?
+    answer: Siguen en el panel según tus reglas de conservación. El cierre detiene las nuevas.
+  - question: ¿Puedo reabrir las inscripciones?
+    answer: Sí. Cambia o quita la fecha y revisa otros límites antes de compartir de nuevo.
+  - question: ¿Desaparece el enlace?
+    answer: El enlace muestra el mensaje de cierre. Incluye la fecha y dónde encontrar la próxima inscripción.
+  - question: ¿Fecha o límite de respuestas?
+    answer: La fecha cierra a una hora concreta. El límite cierra al recibir cierto número de respuestas. Úsalo si cada envío ocupa una plaza.
+---
+::

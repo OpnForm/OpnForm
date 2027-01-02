@@ -25,7 +25,7 @@ class FormCleaner
     private array $data;
 
     // For remove keys those have empty value
-    private array $customKeys = ['seo_meta'];
+    private array $customKeys = ['seo_meta', 'analytics'];
 
     private array $cleaningMessages = [
         // For form
@@ -94,7 +94,7 @@ class FormCleaner
     /**
      * Removes form pro features from data if user isn't pro
      */
-    public function processRequest(UserFormRequest $request): FormCleaner
+    public function processRequest(UserFormRequest $request): self
     {
         return $this->processData($request->validated(), $request->form);
     }
@@ -102,7 +102,7 @@ class FormCleaner
     /**
      * Ingest validated form data from HTTP and internal clients.
      */
-    public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): FormCleaner
+    public function processData(array $data, ?Form $form = null, ?Workspace $workspace = null): self
     {
         $domain = array_key_exists('custom_domain', $data) ? $data['custom_domain'] : $form?->custom_domain;
         $this->allowCustomCode = $this->allowsCustomCode($workspace ?? $form?->workspace, $domain);
@@ -140,7 +140,7 @@ class FormCleaner
     /**
      * Create form cleaner instance from existing form
      */
-    public function processForm(Request $request, Form $form): FormCleaner
+    public function processForm(Request $request, Form $form): self
     {
         $data = (new FormResource($form))->toArray($request);
         $data['no_branding'] = (bool) $form->no_branding;
@@ -165,7 +165,7 @@ class FormCleaner
     /**
      * Dry run cleanings
      */
-    public function simulateCleaning(Workspace $workspace): FormCleaner
+    public function simulateCleaning(Workspace $workspace): self
     {
         $this->data = $this->cleanForTier($workspace, $this->data, true);
 
@@ -175,7 +175,7 @@ class FormCleaner
     /**
      * Perform cleanings based on workspace feature access
      */
-    public function performCleaning(Workspace $workspace): FormCleaner
+    public function performCleaning(Workspace $workspace): self
     {
         $this->data = $this->cleanForTier($workspace, $this->data, false);
 
@@ -225,10 +225,8 @@ class FormCleaner
         $formVal = (($formVal === 0 || $formVal === '0') ? false : $formVal);
         $formVal = (($formVal === 1 || $formVal === '1') ? true : $formVal);
 
-        if (!is_null($formVal) && $formVal !== $defaultValue) {
-            if (!isset($this->cleanings['form'])) {
-                $this->cleanings['form'] = [];
-            }
+        if ($formVal !== null && $formVal !== $defaultValue) {
+            $this->cleanings['form'] ??= [];
             $this->cleanings['form'][] = $feature;
 
             if (!$simulation) {
@@ -266,6 +264,11 @@ class FormCleaner
      */
     private function commonCleaning(array $data, ?Form $storedForm = null): array
     {
+        // A null setting disables analytics. An omitted setting must survive a partial update.
+        if (array_key_exists('analytics', $data) && $data['analytics'] === null) {
+            $data['analytics'] = [];
+        }
+
         $storedCodeBlocks = [];
         if (!$this->allowCustomCode) {
             if (isset($data['custom_code'])) {

@@ -30,7 +30,7 @@ class SlackIntegration extends AbstractIntegrationHandler
 
     protected function shouldRun(): bool
     {
-        return !is_null($this->getWebhookUrl())
+        return $this->getWebhookUrl() !== null
             && $this->form->workspace?->hasFeature('integrations.slack')
             && parent::shouldRun();
     }
@@ -94,8 +94,8 @@ class SlackIntegration extends AbstractIntegrationHandler
         }
 
         if (Arr::get($settings, 'views_submissions_count', true)) {
-            $countString = '*👀 Views*: ' . (string) $this->form->views_count . " \n";
-            $countString .= '*🖊️ Submissions*: ' . (string) $this->form->submissions_count;
+            $countString = '*👀 Views*: ' . $this->form->views_count . " \n";
+            $countString .= '*🖊️ Submissions*: ' . $this->form->submissions_count;
             $blocks[] = [
                 'type' => 'section',
                 'text' => [
@@ -124,7 +124,7 @@ class SlackIntegration extends AbstractIntegrationHandler
     {
         return array_map(function (array $field): array {
             $field['value'] = is_array($field['value'] ?? null)
-                ? array_map([$this, 'escapeSlackMrkdwnText'], $field['value'])
+                ? array_map($this->escapeSlackMrkdwnText(...), $field['value'])
                 : $this->escapeSlackMrkdwnText((string) ($field['value'] ?? ''));
 
             return $field;

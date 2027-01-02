@@ -1,0 +1,101 @@
+---
+title: Reacties exporteren als CSV
+description: Download reacties als CSV en importeer ze in een spreadsheet. Controleer datums, referentienummers en bestandslinks voordat je het bestand deelt.
+seo:
+  title: Reacties als CSV exporteren voor Excel of Google Sheets
+category: Reacties
+order: 860
+benefit: Open reacties in Excel of Google Sheets.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: citrus
+  mark: garden
+  brand: Grove Co-op
+  event: Weekoogst
+  icon: i-heroicons-arrow-down-tray
+  variant: report
+  toggle: Als CSV exporteren
+  label: Oogstverslagen
+  before: Reactietabel
+  after: harvest.csv
+  detail: Elke levering krijgt een eigen rij.
+  fallback: De nieuwe oogstgegevens ontbreken nog.
+---
+
+::feature-setup
+---
+title: Maak een weekoverzicht van de oogst
+guide: https://docs.opnform.com/api-reference/submissions/export-submissions-csv
+steps:
+  - title: Controleer de bron
+    text: Open de oogstopgaven. Noteer het aantal kratten van één teler voor de controle.
+    panel:
+      kind: input
+      title: Controleer de bron
+      icon: i-heroicons-arrow-down-tray
+      label: Oogstformulier
+      value: Wekelijkse leveringen
+      action: Antwoorden openen
+  - title: Download het CSV-bestand
+    text: Kies de CSV-export en kijk wat er wordt meegenomen. Volg de status tot het bestand klaar is.
+    panel:
+      kind: table
+      title: CSV-export
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formaat
+          - CSV
+        - - Status
+          - Klaar
+  - title: Bekijk het bestand
+    text: Open de export in je spreadsheet. Vergelijk de kolomkoppen en aantallen met de oorspronkelijke opgaven.
+    panel:
+      kind: summary
+      title: Bekijk het bestand
+      icon: i-heroicons-document-text
+      value: Leveringscontrole
+      rows:
+        - - Teler
+          - Solis
+        - - Kratten
+          - "42"
+---
+::
+
+::feature-example
+---
+title: Een paklijst voordat de vrachtwagens komen
+---
+Een coöperatie vraagt telers hoeveel kratten ze afleveren. Het magazijn berekent in een spreadsheet hoeveel pallets er nodig zijn.
+
+Exporteer de oogstopgaven en importeer de CSV in een kopie van het werkblad. Zoek Solis, controleer of 42 een getal is en vergelijk het totaal met de leverlijst voordat je de vrachtwagen boekt.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: google-sheets
+    reason: Zet volgende leveringen direct in Google Sheets.
+  - slug: expiring-file-links
+    reason: Bepaal de geldigheid van de bestandslinks in de export.
+---
+::
+
+::feature-platform
+Vergelijk in het weekoverzicht het aantal rijen met het verwachte aantal bestellingen. Importeer productcodes als tekst en aantallen als getallen. Zo kun je optellen en blijven de codes intact.
+::
+
+::feature-questions
+---
+items:
+  - question: Komen nieuwe reacties ook in mijn CSV?
+    answer: Nee. Exporteer opnieuw of koppel Google Sheets voor toekomstige reacties.
+  - question: Hoe behoud ik voorloopnullen?
+    answer: Stel de kolom bij het importeren in als tekst. Controleer vóór het opslaan een bekend kenmerk.
+  - question: Blijven de bestandslinks altijd werken?
+    answer: Nee. De werkruimte bepaalt de geldigheidsduur. Download de bestanden op tijd.
+  - question: CSV of Google Sheets?
+    answer: Gebruik CSV voor een archief of een eenmalig rapport. Koppel Google Sheets voor een nieuwe rij per inzending zonder extra downloads.
+---
+::

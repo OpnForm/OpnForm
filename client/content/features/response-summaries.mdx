@@ -1,0 +1,101 @@
+---
+title: Response summaries
+description: Would more passengers take a morning ferry? Count the votes for each departure, compare ratings and filter out unfinished surveys before choosing a timetable.
+seo:
+  title: Summarize survey results by question
+category: Analytics
+order: 1110
+benefit: See how people answered each question.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Ferry survey
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Summarize responses
+  label: Preferred departure
+  before: 120 responses
+  after: 72 chose mornings
+  detail: The most popular option stands out at a glance.
+  fallback: The council has to tally individual rows.
+---
+
+::feature-setup
+---
+title: Compare the votes behind a ferry schedule
+steps:
+  - title: Choose the survey
+    text: Open the form’s Summary view and locate the departure question. Use the same question for each option you want to compare.
+    panel:
+      kind: input
+      title: Choose the survey
+      icon: i-heroicons-chart-pie
+      label: Question
+      value: Preferred departure
+      action: View summary
+  - title: Set the scope
+    text: Choose the survey dates and response status. Check the number of records included and look for any notice about a sample limit.
+    panel:
+      kind: table
+      title: Response filters
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Period
+          - June
+        - - Status
+          - Completed
+  - title: Read the distribution
+    text: Compare the options, then inspect individual answers for context. Check whether people could select more than one departure before adding totals.
+    panel:
+      kind: summary
+      title: Read the distribution
+      icon: i-heroicons-document-text
+      value: 120 votes
+      rows:
+        - - Morning
+          - "72"
+        - - Evening
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Which crossing should run more often?
+---
+The island council asks residents to pick one ferry departure. In June, 72 choose the morning and 48 choose the evening.
+
+That gives the morning service 60% of the 120 votes. Open the comments before proposing a trial. A note about the first bus to the pier could change the best departure time.
+::
+
+::feature-related
+---
+title: Look closer at form performance
+items:
+  - slug: form-analytics
+    reason: Compare the number of people who viewed and completed the survey.
+  - slug: csv-export
+    reason: Download the original votes for a separate count.
+---
+::
+
+::feature-platform
+If 72 out of 120 replies favor a morning ferry, the share is 60%. Check how many people actually answered that question before using all submitted forms as the denominator.
+::
+
+::feature-questions
+---
+items:
+  - question: How is a summary different from form analytics?
+    answer: A summary shows the answers to questions. Analytics describes visits, submissions and how activity changes over time.
+  - question: Does every question get the same chart?
+    answer: No. A rating, a numeric answer and a list of choices call for different summaries. Use the original rows when you need the wording of a particular answer.
+  - question: Can I keep unfinished answers out of the results?
+    answer: When partial responses are available, use the response status filter to select completed entries. Check the count before comparing it with an earlier report.
+  - question: Why can an option count differ from the total number of submissions?
+    answer: A person can skip an optional question or select several answers in a multiple-choice field. Check the question type and filters before adding percentages together.
+---
+::

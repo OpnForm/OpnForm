@@ -61,12 +61,14 @@ import {
   handleDarkMode,
   handleTransparentMode,
   focusOnFirstFormElement,
+  useEmbeddedHeight,
   useDarkMode
 } from '~/lib/forms/public-page'
 import { FormMode } from "~/lib/forms/FormModeStrategy.js"
 import { formsApi } from '~/api'
 import { getDomain, getHost } from '~/lib/utils.js'
 import { getPublicCustomCodeAccess } from '~/lib/forms/public-custom-code.js'
+import { appendCustomCode, customCodeBoundary } from '~/lib/telemetry/custom-code-errors.js'
 import {
   getPublicFormResponseStatus,
   isPublicFormNotFoundError,
@@ -78,6 +80,7 @@ const crisp = useCrisp()
 const appStore = useAppStore()
 const darkMode = useDarkMode()
 const isIframe = useIsIframe()
+useEmbeddedHeight()
 const slug = useRoute().params.slug
 const { t } = useI18n()
 const { performRedirect } = useSubdomainRedirect()
@@ -235,12 +238,10 @@ onMounted(() => {
     })
 
     if (import.meta.client) {
-      // Concatenate workspace and form custom code when injecting
       const codeToInject = effectiveCustomCode.value
       if (codeToInject) {
-        const scriptEl = document.createRange().createContextualFragment(codeToInject)
         try {
-          document.head.append(scriptEl)
+          appendCustomCode(codeToInject)
         } catch (e) {
           console.error('Error appending custom code', e)
         }
@@ -284,6 +285,7 @@ const getFontUrl = computed(() => {
   return `https://fonts.googleapis.com/css?family=${family}:wght@400,500,700,800,900&display=swap`
 })
 
+const { appName, branding } = useInstanceBranding()
 const headLinks = computed(() => {
   const links = []
   if (form.value && form.value.font_family) {
@@ -306,6 +308,8 @@ const headLinks = computed(() => {
       rel: 'shortcut icon',
       href: pageMeta.value.page_favicon
     })
+  } else if (branding.value.favicon_url) {
+    links.push({ rel: 'icon', href: branding.value.favicon_url })
   }
   return links
 })
@@ -365,6 +369,9 @@ const effectiveCustomCss = computed(() => {
 
 // Check if SDK should be loaded for custom code support
 const shouldLoadLocalSdk = computed(() => !!effectiveCustomCode.value)
+if (import.meta.server && shouldLoadLocalSdk.value && useRuntimeConfig().public.SENTRY_DSN_PUBLIC) {
+  useServerHead({ script: [customCodeBoundary] })
+}
 
 useHead({
   htmlAttrs: {
@@ -377,7 +384,7 @@ useHead({
       // Disable template if custom SEO title
       return titleChunk
     }
-    return titleChunk ? `${titleChunk} - OpnForm` : 'OpnForm'
+    return titleChunk ? `${titleChunk} - ${appName.value}` : appName.value
   },
   link: headLinks.value,
   meta: pageMeta.value.page_favicon ? [

@@ -1,0 +1,99 @@
+---
+title: Respuestas parciales
+description: Consulta las respuestas que llegaron antes de que alguien dejara el formulario. Compara los registros incompletos y los enviados para detectar obstáculos.
+seo:
+  title: Recoger respuestas parciales y analizar el abandono
+category: Respuestas
+order: 805
+benefit: Conserva las respuestas de formularios sin terminar.
+availability: OpnForm Cloud · Plan Business
+demo:
+  scene: tide
+  brand: Tide School
+  event: Campamento de surf
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Guardar respuestas parciales
+  label: Parcial
+  before: Sin respuestas guardadas
+  after: 2 respuestas guardadas
+  detail: Sam · Curso inicial · —
+  fallback: Se fue antes de responder.
+---
+
+::feature-setup
+---
+title: Localiza el punto de abandono
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Activa la recopilación
+    text: Activa la recogida de respuestas parciales en las opciones avanzadas de envío.
+    panel:
+      kind: toggle
+      title: Opciones de envío
+      icon: i-heroicons-document-text
+      label: Guardar respuestas parciales
+      note: Guarda las respuestas antes de que alguien complete el formulario.
+  - title: Revisa las respuestas parciales
+    text: Compara las respuestas parciales con las completas. Mira qué campos se rellenaron antes de salir.
+    panel:
+      kind: table
+      title: Respuesta parcial
+      icon: i-heroicons-document-text
+      rows:
+        - - Nombre
+          - Sam
+        - - Curso
+          - Curso para principiantes
+        - - Equipo
+          - Sin respuesta
+          - true
+  - title: Prueba una versión más corta
+    text: Si muchos alumnos paran en la misma pregunta, explica para qué sirve o prueba a dejarla opcional.
+    panel:
+      kind: edit
+      title: Editar pregunta
+      icon: i-heroicons-pencil-square
+      label: Obligatorio
+      value: ¿Necesitas una tabla de surf?
+      note: El alquiler de la tabla está incluido.
+---
+::
+
+::feature-example
+---
+title: La pregunta que frenaba las reservas
+---
+Sam empieza a reservar un curso de surf, elige el nivel inicial y sale antes de contestar sobre el equipo. La respuesta parcial contiene dos datos.
+
+Si ves ese hueco varias veces, revisa quién llegó a ver la pregunta. Aclara si se incluye la tabla y compara las próximas reservas. Deja las solicitudes incompletas fuera de la lista de alumnos.
+::
+
+::feature-related
+---
+title: Facilita las reservas
+items:
+  - slug: custom-domains
+    reason: Usa una dirección que los alumnos reconozcan.
+  - slug: custom-smtp
+    reason: Confirma la reserva desde el correo de la escuela.
+---
+::
+
+::feature-platform
+Si muchas personas abandonan al llegar al portfolio, indica al principio los formatos y el tamaño máximo. Compara el siguiente grupo de candidaturas con el anterior antes de cambiar otra cosa.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Qué plan incluye las respuestas parciales?
+    answer: En OpnForm Cloud están disponibles desde el plan Business.
+  - question: ¿Cuentan como envíos completos?
+    answer: No. Son datos guardados antes del envío. Revísalos por separado.
+  - question: ¿Se puede continuar más tarde?
+    answer: Guardar el progreso del visitante es un ajuste aparte. Las respuestas parciales te dejan ver lo que quedó a medias.
+  - question: ¿Cómo detecto dónde se abandona?
+    answer: Busca un hueco que se repita y comprueba si se mostró la pregunta. Una regla o una pregunta opcional también pueden dejar campos vacíos.
+---
+::

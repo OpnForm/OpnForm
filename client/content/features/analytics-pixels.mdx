@@ -1,0 +1,99 @@
+---
+title: Analytics pixels
+description: Add a measurement, container or pixel ID to a form. Submit a test response and check that activity arrives in the right analytics property.
+seo:
+  title: Connect forms to Google Analytics 4, GTM or Meta Pixel
+category: Analytics
+order: 1120
+benefit: Track form activity in your analytics tools.
+availability: OpnForm Cloud · Pro plan
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Poster launch
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Connect an analytics provider
+  label: Launch form
+  before: No provider
+  after: Google Analytics 4
+  detail: Check the campaign in your analytics property.
+  fallback: Only the built-in form reporting is available.
+---
+
+::feature-setup
+---
+title: Measure a print campaign in the right property
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Select a provider
+    text: Open Analytics in the form editor. Choose the provider used for the launch and locate its tracking or container ID in that account.
+    panel:
+      kind: input
+      title: Select a provider
+      icon: i-heroicons-signal
+      label: Analytics provider
+      value: Google Analytics 4
+      action: Choose provider
+  - title: Connect the property
+    text: Enter the identifier for the correct property and save. Check the tracking information you give visitors before publishing the form.
+    panel:
+      kind: fields
+      title: Tracking settings
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Property
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Verify a visit
+    text: Open the public form, complete a test inquiry and check the provider’s testing tools for incoming activity. Confirm the property before launch.
+    panel:
+      kind: checks
+      title: Verify a visit
+      icon: i-heroicons-check
+      value: Campaign check
+      rows:
+        - - Property
+          - Correct
+        - - Activity
+          - Received
+---
+::
+
+::feature-example
+---
+title: From a poster campaign to an inquiry
+---
+A print shop promotes a limited edition. Its team already checks website visits in Google Analytics 4 and wants to find the form in the same property.
+
+Use the shop’s real measurement ID in place of G-EXAMPLE. Note the time, open the public form and look for the visit in the property. Check which events arrive when you submit a request before using them to count orders.
+::
+
+::feature-related
+---
+title: Look closer at form performance
+items:
+  - slug: form-analytics
+    reason: Compare form activity in the built-in dashboard with the provider’s figures.
+  - slug: traffic-attribution
+    reason: Understand where visitors came from during the launch.
+---
+::
+
+::feature-platform
+A poster campaign may send traffic to a form already embedded on a tracked page. Run one test visit and one submission. Check what the website and the form each send before counting conversions.
+::
+
+::feature-questions
+---
+items:
+  - question: Which providers are built in?
+    answer: You can choose Google Analytics 4, Google Tag Manager or Meta Pixel in the form analytics settings.
+  - question: Why do my dashboard and provider counts differ?
+    answer: Browser restrictions, visitor choices and different event definitions can all change the totals. Check the dates and the event you are comparing first.
+  - question: Why might an event appear twice?
+    answer: Check whether the same tracking ID is active on both the website and the form or is loaded again through a tag manager. Use your provider’s test tools to inspect one submission.
+---
+::

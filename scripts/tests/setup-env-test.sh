@@ -190,7 +190,7 @@ assert_env_value "$docker_root/api/.env" APP_URL https://wrapper.example.test
 assert_env_value "$docker_root/api/.env" FRONT_URL https://wrapper.example.test
 assert_env_value "$docker_root/client/.env" NUXT_PUBLIC_APP_URL https://wrapper.example.test
 assert_env_value "$docker_root/client/.env" NUXT_PUBLIC_API_BASE https://wrapper.example.test/api
-grep -F 'compose -f docker-compose.yml up -d' "$FAKE_DOCKER_ARGS" >/dev/null
+grep -Fx 'compose -f docker-compose.yml up -d' "$FAKE_DOCKER_ARGS" >/dev/null
 if [[ "$wrapper_output" != *'Then visit: https://wrapper.example.test'* ]]; then
   echo "Expected Docker setup to display the normalized public URL." >&2
   exit 1
@@ -204,6 +204,12 @@ if [[ "$existing_wrapper_output" != *'Then visit: https://wrapper.example.test'*
   echo "Expected Docker setup to display the existing public URL when no new value is provided." >&2
   exit 1
 fi
+
+(
+  cd "$docker_root"
+  PATH="$docker_root/bin:$PATH" bash scripts/docker-setup.sh --dev >/dev/null
+)
+grep -Fx 'compose -f docker-compose.dev.yml up -d --build' "$FAKE_DOCKER_ARGS" >/dev/null
 
 if bash "$REPOSITORY_ROOT/scripts/docker-setup.sh" --dev --public-url https://forms.example.com >/dev/null 2>&1; then
   echo "Expected --dev and --public-url to be rejected together." >&2

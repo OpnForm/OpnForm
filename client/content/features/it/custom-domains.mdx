@@ -1,0 +1,98 @@
+---
+title: Domini personalizzati
+description: Pubblica i moduli su forms.example.com e mantieni il sito su example.com. Collega il sottodominio una volta e sceglilo per i moduli che vuoi.
+seo:
+  title: Pubblica i moduli sul tuo dominio
+category: Design e identità visiva
+order: 305
+benefit: Usa il tuo dominio nei link dei moduli.
+availability: OpnForm Cloud · Piano Pro
+demo:
+  scene: summit
+  brand: Summit Club
+  event: Giro della domenica
+  icon: i-heroicons-globe-alt
+  variant: domain
+  toggle: Usa il tuo dominio
+  label: La tua email
+  before: opnform.com
+  after: ride.summit.club
+  detail: /forms/ride
+---
+
+::feature-setup
+---
+title: Pubblica un modulo sul tuo dominio
+guide: https://help.opnform.com/en/article/how-do-i-use-my-own-domain-9m77g7/
+steps:
+  - title: Scegli un sottodominio
+    text: Nelle impostazioni dei domini dello spazio di lavoro aggiungi un indirizzo come ride.summit.club.
+    panel:
+      kind: input
+      title: Domini personalizzati
+      icon: i-heroicons-globe-alt
+      label: Dominio
+      value: ride.summit.club
+      action: + Aggiungi
+      note: summit.club
+  - title: Verifica il dominio
+    text: Crea i record DNS indicati presso il tuo fornitore e salva il dominio in OpnForm.
+    panel:
+      kind: checks
+      title: Verifica il dominio
+      icon: i-heroicons-check
+      value: ride.summit.club
+      rows:
+        - - Record CNAME
+          - Collegato
+        - - Record TXT
+          - Verificato
+  - title: Condividi il link
+    text: Scegli il dominio per il modulo. Prova il link pubblico prima di inviarlo al club.
+    panel:
+      kind: input
+      title: Condividi modulo
+      icon: i-heroicons-arrow-right
+      label: Giro della domenica
+      value: ride.summit.club/forms/ride
+      action: Copia il link
+---
+::
+
+::feature-example
+---
+title: Un link per tutto il club di ciclismo
+---
+Il sito del gruppo ciclistico è su summit.club. Nella chat i soci vogliono riconoscere al volo il link per iscriversi all’uscita di domenica.
+
+Collega ride.summit.club a OpnForm e selezionalo per le iscrizioni. Prova il link sul telefono e verifica che il sito del gruppo sia sempre raggiungibile su summit.club.
+::
+
+::feature-related
+---
+title: Dall’iscrizione alla conferma
+items:
+  - slug: partial-submissions
+    reason: Controlla se i ciclisti si fermano prima di scegliere il percorso.
+  - slug: custom-smtp
+    reason: Invia la conferma dallo stesso dominio del club.
+---
+::
+
+::feature-platform
+Uno studio può raccogliere richieste di progetto e opinioni sullo stesso dominio. Copia il link completo di ogni modulo e controlla il titolo che vedrà il cliente.
+::
+
+::feature-questions
+---
+items:
+  - question: Quale piano include i domini personalizzati?
+    answer: Su OpnForm Cloud il limite standard per spazio è di un dominio con Pro e dieci con Business. Controlla il limite se hai una licenza diversa.
+  - question: Posso mantenere il mio sito?
+    answer: Sì. Usa un sottodominio per i moduli e conserva l’indirizzo del sito.
+  - question: Scompare anche il marchio OpnForm?
+    answer: Il dominio cambia il link. Puoi nascondere il marchio nelle impostazioni di design del modulo.
+  - question: Perché il dominio risulta ancora da verificare?
+    answer: Confronta host e valore indicati da OpnForm con i record DNS. Alcuni fornitori aggiungono il dominio principale al nome. Attendi l’aggiornamento e ripeti la verifica.
+---
+::

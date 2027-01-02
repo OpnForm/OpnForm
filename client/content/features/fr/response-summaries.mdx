@@ -1,0 +1,101 @@
+---
+title: Synthèse des réponses
+description: Quelle traversée privilégier ? Comptez les votes pour chaque départ et comparez les notes des sondages terminés avant de fixer les horaires.
+seo:
+  title: Analyser les résultats d’un sondage par question
+category: Statistiques
+order: 1110
+benefit: Comparez les résultats question par question.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: cove
+  mark: tide
+  brand: Island Council
+  event: Enquête sur le ferry
+  icon: i-heroicons-chart-pie
+  variant: report
+  percent: 60
+  toggle: Comparer les réponses
+  label: Horaire de départ
+  before: 120 réponses
+  after: 72 préfèrent le matin
+  detail: Le matin recueille 60 % des votes.
+  fallback: L’équipe doit compter les votes un par un.
+---
+
+::feature-setup
+---
+title: Comparer les choix des passagers
+steps:
+  - title: Choisir la question
+    text: Ouvrez le récapitulatif des réponses de l’enquête. Repérez la question sur l’horaire de départ préféré.
+    panel:
+      kind: input
+      title: Choisir la question
+      icon: i-heroicons-chart-pie
+      label: Question
+      value: Départ préféré
+      action: Afficher le résumé
+  - title: Définir la sélection
+    text: Sélectionnez le mois de juin et les réponses terminées. Vérifiez le nombre de personnes qui ont effectivement répondu à cette question.
+    panel:
+      kind: table
+      title: Filtres de réponses
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Période
+          - Juin
+        - - Statut
+          - Terminé
+  - title: Lire la répartition
+    text: Relevez le nombre de choix du matin et du soir. Comparez leur somme au total des votes lorsque la question n’autorise qu’une réponse.
+    panel:
+      kind: summary
+      title: Lire la répartition
+      icon: i-heroicons-document-text
+      value: 120 votes
+      rows:
+        - - Matin
+          - "72"
+        - - Soir
+          - "48"
+---
+::
+
+::feature-example
+---
+title: Un bateau le matin ou le soir ?
+---
+Island Council demande à ses passagers quel départ privilégier. En juin, 72 personnes votent pour le matin et 48 pour le soir.
+
+Sur les 120 votes, le matin recueille 60 % des réponses. L’équipe peut présenter cette répartition avec la période de consultation et l’effectif retenu.
+::
+
+::feature-related
+---
+title: Analyser les résultats du formulaire
+items:
+  - slug: form-analytics
+    reason: Comparer le nombre de réponses aux vues du formulaire.
+  - slug: csv-export
+    reason: Analyser les préférences par groupe dans un tableur.
+---
+::
+
+::feature-platform
+Sur 130 personnes qui ont envoyé le questionnaire, 120 ont voté pour un horaire et 72 préfèrent le matin. Les 60 % portent sur les 120 votes exprimés. En cas de choix multiples, une personne peut compter dans plusieurs options.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence avec les statistiques du formulaire ?
+    answer: Les statistiques décrivent les visites et les envois du formulaire. Le récapitulatif indique comment les personnes ont répondu à chaque question.
+  - question: Chaque question a-t-elle le même graphique ?
+    answer: Non. Une note, un nombre et une liste de choix ne se résument pas de la même façon. Ouvrez la réponse d’origine pour retrouver le détail d’une fiche.
+  - question: Comment exclure les réponses inachevées ?
+    answer: Avec la collecte partielle, filtrez les fiches par statut pour ne garder que les réponses terminées. Contrôlez le nombre de votes avant la comparaison.
+  - question: Pourquoi le nombre de choix diffère-t-il du nombre de réponses ?
+    answer: Une personne peut ignorer une question facultative ou cocher plusieurs options. Indiquez la base de calcul utilisée pour présenter un pourcentage.
+---
+::

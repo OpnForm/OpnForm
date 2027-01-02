@@ -1,0 +1,101 @@
+---
+title: Une question à la fois
+description: Affichez une seule question par écran pour un sondage ou une réservation. Les choix précédents peuvent déterminer la suite du parcours.
+seo:
+  title: Créer un formulaire qui affiche une question à la fois
+category: Création de formulaires
+order: 125
+benefit: Guidez chaque personne d’une question à l’autre.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Location de kayaks
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Poser une question à la fois
+  label: Réservation
+  before: Tous les champs à la fois
+  after: 1 · Choisissez un parcours
+  detail: Ensuite, combien serez-vous à pagayer ?
+  fallback: La personne voit toutes les questions dès le départ.
+---
+
+::feature-setup
+---
+title: Poser une question à la fois
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Choisir la présentation
+    text: Dans les paramètres d’affichage, choisissez le mode qui présente une question par écran. Commencez par le parcours souhaité.
+    panel:
+      kind: input
+      title: Choisir la présentation
+      icon: i-heroicons-rectangle-group
+      label: Présentation
+      value: Une question à la fois
+      action: Appliquer
+  - title: Relire chaque écran
+    text: Lisez la question seule. Préférez « Combien de personnes vont pagayer ? » à « Combien ? », car la question précédente n’est plus affichée.
+    panel:
+      kind: table
+      title: Question 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Question
+          - Choisir un itinéraire
+        - - Réponse
+          - Boucle
+  - title: Essayer deux parcours
+    text: Choisissez un itinéraire, donnez l’effectif, puis changez de réponse. Vérifiez l’ordre des questions et le retour en arrière.
+    panel:
+      kind: summary
+      title: Essayer deux parcours
+      icon: i-heroicons-document-text
+      value: Question suivante
+      rows:
+        - - Groupe
+          - 2 personnes
+        - - Progression
+          - Étape 2
+---
+::
+
+::feature-example
+---
+title: Réserver un kayak depuis la plage
+---
+Les clients de Paddle Bay hésitent entre plusieurs itinéraires. Une fois le parcours choisi, ils peuvent indiquer combien de personnes embarquent.
+
+Pour une sortie en baie à deux, le premier écran sert à choisir le trajet et le suivant à compter les pagayeurs. Le loueur retrouve ces deux informations dans la même demande.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: classic-forms
+    reason: Afficher plusieurs questions ensemble sur une page.
+  - slug: progress-bar
+    reason: Indiquer la progression pendant la réservation.
+---
+::
+
+::feature-platform
+Pour aider à choisir un produit, commencez par demander s’il sera utilisé à l’intérieur ou à l’extérieur. Avec une règle d’affichage, réservez la question sur la pluie aux acheteurs qui ont choisi l’extérieur.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment regrouper plusieurs champs sur un écran ?
+    answer: Choisissez la présentation classique et ajoutez des sauts de page entre les groupes de questions.
+  - question: Puis-je adapter le parcours aux réponses ?
+    answer: Oui. Ajoutez vos conditions aux champs concernés et testez chaque parcours dans l’aperçu du formulaire conversationnel.
+  - question: Faut-il recréer les questions pour essayer ce mode ?
+    answer: Non. Changez la présentation dans l’éditeur. Vérifiez la succession des questions et essayez surtout les conditions qui permettent d’en sauter certaines.
+  - question: Quand choisir un formulaire classique ?
+    answer: Quand la personne doit comparer deux réponses, comme les dates d’aller et de retour, laissez-les visibles ensemble. Le mode conversationnel convient aux décisions qui se prennent une par une.
+---
+::

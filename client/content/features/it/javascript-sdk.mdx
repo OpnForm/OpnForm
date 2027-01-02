@@ -1,0 +1,109 @@
+---
+title: SDK JavaScript
+description: Passa la data dello spettacolo al modulo incorporato con l’SDK JavaScript. Mostra una conferma sul tuo sito appena il visitatore invia la prenotazione.
+seo:
+  title: Gestisci un modulo incorporato con l’SDK JavaScript
+category: Strumenti per sviluppatori
+order: 1210
+benefit: Precompila i campi e reagisci all’invio del modulo.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Prenotazioni a teatro
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Rileva l’invio
+  label: Modulo di prenotazione
+  before: Prenotazione inviata
+  after: Conferma visibile
+  detail: La pagina si aggiorna dopo la prenotazione.
+  fallback: La pagina dello spettacolo resta invariata.
+---
+
+::feature-setup
+---
+title: Passa lo spettacolo scelto al modulo
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Carica l’SDK
+    text: Aggiungi il codice di installazione dell’SDK al sito. Scegli il modulo pubblicato e la posizione.
+    panel:
+      kind: code
+      title: Carica l’SDK
+      icon: i-heroicons-code-bracket
+      label: Destinazione
+      value: Pannello prenotazioni
+      action: Avvia modulo
+  - title: Precompila lo spettacolo
+    text: Attendi che il modulo sia pronto. Compila il campo tramite il suo ID e ascolta l’evento submit.
+    panel:
+      kind: table
+      title: Impostazioni modulo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Spettacolo
+          - Sabato
+        - - Evento
+          - Risposta
+  - title: Verifica la conferma
+    text: Lascia vuoto un campo obbligatorio e prova a inviare il modulo. Il messaggio resta nascosto. Compila il campo e invia di nuovo il modulo per vedere una sola conferma.
+    panel:
+      kind: checks
+      title: Verifica la conferma
+      icon: i-heroicons-check
+      value: Prenotazione di prova
+      rows:
+        - - Data
+          - Sabato
+        - - Aggiornamenti
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una conferma dopo l’invio
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Aggiungi `<p id="booking-confirmation" hidden>Prenotazione ricevuta.</p>` accanto al modulo sul tuo sito. Sostituisci `show-booking` con lo slug del modulo ed esegui il codice dopo il caricamento dell’SDK e del modulo.
+
+Big Top mostra il messaggio dopo il primo invio riuscito. Con `once` il codice reagisce una sola volta. Ricarica la pagina per provare un’altra prenotazione.
+::
+
+::feature-related
+---
+title: Collega i tuoi strumenti
+items:
+  - slug: embed-forms
+    reason: Inizia dal modulo incorporato nella pagina dello spettacolo.
+  - slug: embedded-form-builder
+    reason: Offri l’editor nel portale di un organizzatore autorizzato.
+---
+::
+
+::feature-platform
+L’evento `submit` può arrivare al browser senza l’ID della risposta. Per associare la prenotazione a un record sul tuo server, usa l’identificatore numerico `submission_id` inviato dal webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: Devo programmare per inserire il modulo?
+    answer: Per un inserimento semplice copia il codice di condivisione. Usa l’SDK per controllare il modulo dal sito.
+  - question: Come passo una scelta dalla pagina al modulo?
+    answer: Quando il modulo è pronto, chiama setField(fieldId, value) sull’istanza di opnform.get("show-booking"). Usa l’ID del campo. Cambia la data due volte e verifica l’ultima scelta.
+  - question: Quale evento conferma l’invio?
+    answer: Ascolta submit sul modulo giusto. submitStart indica solo l’inizio del tentativo.
+  - question: Quando serve un webhook?
+    answer: Usa l’SDK per aggiornare la pagina e un webhook per avvisare il server anche se la scheda si chiude. Conserva il token sul server.
+---
+::

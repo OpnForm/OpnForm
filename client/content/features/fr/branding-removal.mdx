@@ -1,0 +1,100 @@
+---
+title: Retirer la marque OpnForm
+description: Retirez le badge OpnForm et ajoutez votre logo. Vérifiez le rendu du lien public et du formulaire intégré à votre site avant de le partager.
+seo:
+  title: Retirer le badge OpnForm de vos formulaires
+category: Design et marque
+order: 315
+benefit: Laissez toute la place à votre marque.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Préférences des clients
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: Masquer la mention OpnForm
+  label: Pied de page
+  before: Mention OpnForm
+  after: Mention masquée
+  detail: Le logo de l’hôtel reste dans l’en-tête.
+  fallback: La mention OpnForm figure sous le formulaire.
+---
+
+::feature-setup
+---
+title: Publier une fiche aux couleurs de l’hôtel
+steps:
+  - title: Ouvrir les réglages de design
+    text: Choisissez le formulaire envoyé aux clients et ajoutez le logo de l’établissement. Vérifiez sa taille au-dessus de la première question.
+    panel:
+      kind: input
+      title: Ouvrir les réglages de design
+      icon: i-heroicons-eye-slash
+      label: Formulaire
+      value: Préférences
+      action: Modifier le style
+  - title: Masquer la mention OpnForm
+    text: Activez la suppression de la marque si votre offre le permet. Enregistrez le formulaire et vérifiez le bas de la page.
+    panel:
+      kind: table
+      title: Marque
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logo de l’hôtel
+          - Visible
+        - - OpnForm
+          - Masqué
+  - title: Vérifier les deux accès
+    text: Ouvrez le lien public et la version intégrée au site. Envoyez une réponse et contrôlez aussi la page de confirmation.
+    panel:
+      kind: checks
+      title: Vérifier les deux accès
+      icon: i-heroicons-check
+      value: Formulaire public
+      rows:
+        - - Logo de l’hôtel
+          - Visible
+        - - Mention
+          - Masquée
+---
+::
+
+::feature-example
+---
+title: Une fiche d’arrivée reconnaissable
+---
+Dune House demande aux voyageurs quelques préférences avant le séjour. Les clients arrivent depuis l’e-mail de confirmation de leur réservation.
+
+Le formulaire reprend le logo de l’hôtel. L’équipe vérifie que les clients reconnaissent l’établissement dès l’ouverture du lien et après l’envoi.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: custom-domains
+    reason: Afficher votre propre domaine dans la barre d’adresse.
+  - slug: logos-and-covers
+    reason: Personnaliser le haut de page avec une photo et un logo.
+---
+::
+
+::feature-platform
+Pour livrer un formulaire à un client, faites le parcours complet depuis l’invitation. L’adresse du formulaire, le logo et l’expéditeur des e-mails se règlent séparément.
+::
+
+::feature-questions
+---
+items:
+  - question: La suppression de la mention change-t-elle le lien du formulaire ?
+    answer: Non. Pour changer l’adresse visible dans le navigateur, connectez un domaine personnalisé.
+  - question: Comment personnaliser toute une installation ?
+    answer: Le masquage de la mention s’applique au formulaire. Pour des réglages à l’échelle de l’installation, consultez les options de marque blanche sous licence.
+  - question: Puis-je afficher mon propre logo ?
+    answer: Oui. Importez votre logo dans les options de design. Vérifiez le haut du formulaire et la zone du bouton d’envoi dans l’aperçu public.
+  - question: Quelle offre permet de masquer la mention OpnForm ?
+    answer: Sur OpnForm Cloud, vous pouvez masquer la mention à partir de l’offre Pro. Ouvrez le formulaire dans une fenêtre privée pour vérifier le pied de page que voient vos visiteurs.
+---
+::

@@ -1,0 +1,98 @@
+---
+title: Perguntas em matriz
+description: Coloque os itens nas linhas e as opções nas colunas. Compare sabor, aroma e textura com a mesma escala de avaliação.
+seo:
+  title: Crie uma pergunta em matriz para sua pesquisa
+category: Pesquisas e questionários
+order: 620
+benefit: Reúna várias avaliações em uma tabela.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: wine
+  mark: garden
+  brand: Hill Vineyards
+  event: Notas de degustação
+  icon: i-heroicons-table-cells
+  variant: field
+  toggle: Agrupar em uma matriz
+  label: Avaliação
+  before: 3 perguntas separadas
+  after: 3 linhas · 1 escala
+  detail: Aroma · Corpo · Final
+  fallback: Cada pergunta repete a mesma escala.
+---
+
+::feature-setup
+---
+title: Organize a avaliação em linhas e colunas
+steps:
+  - title: Adicione a matriz
+    text: Adicione uma matriz com uma pergunta que sirva para todas as linhas.
+    panel:
+      kind: input
+      title: Adicione a matriz
+      icon: i-heroicons-table-cells
+      label: Pergunta
+      value: Avalie a degustação
+      action: Adicionar matriz
+  - title: Nomeie os dois eixos
+    text: Coloque aroma, corpo e final nas linhas. Use nas colunas uma escala comum com rótulos curtos.
+    panel:
+      kind: table
+      title: Ficha de degustação
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Linhas
+          - Aroma, corpo, final
+        - - Colunas
+          - De baixo a alto
+  - title: Teste na menor tela
+    text: Preencha a matriz no celular. Confira se cada nota ficou na linha certa da resposta.
+    panel:
+      kind: summary
+      title: Teste na menor tela
+      icon: i-heroicons-document-text
+      value: Notas de degustação
+      rows:
+        - - Aroma
+          - Alto
+        - - Corpo
+          - Médio
+---
+::
+
+::feature-example
+---
+title: Três notas para cada degustação
+---
+Em uma degustação, os visitantes avaliam o aroma, o corpo e o final do vinho. Repetir a escala três vezes dificulta a leitura.
+
+Coloque os três atributos nas linhas e use a mesma escala nas colunas. Marque alto para o aroma e médio para o corpo. Confira se as notas ficaram separadas.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: linear-scale
+    reason: Inclua uma nota geral para a degustação.
+  - slug: response-summaries
+    reason: Compare as notas dos três atributos.
+---
+::
+
+::feature-platform
+Em uma pesquisa de hotel, coloque recepção, café da manhã e limpeza nas linhas. Adicione a opção “Não usei” para quem não tomou café no hotel.
+::
+
+::feature-questions
+---
+items:
+  - question: Quando separar duas escalas?
+    answer: Quando as colunas têm sentidos diferentes. “Toda semana” mede frequência, mas não satisfação.
+  - question: Serve para avaliar um serviço?
+    answer: Sim. Coloque reserva, chegada e atendimento em linhas com a mesma escala de satisfação.
+  - question: Onde pedir explicações?
+    answer: Adicione um campo de texto à parte. Use a matriz para perguntas com as mesmas colunas.
+---
+::

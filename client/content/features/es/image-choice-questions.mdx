@@ -1,0 +1,100 @@
+---
+title: Preguntas con imágenes
+description: Muestra fotos para elegir una silla, un envase o un cartel. Añade un nombre a cada imagen e indica cuántas opciones se pueden marcar.
+seo:
+  title: Crear preguntas con imágenes como opciones de respuesta
+category: Encuestas y cuestionarios
+order: 610
+benefit: Facilita la comparación de varios diseños.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: chairs
+  mark: cube
+  brand: Seat Studio
+  event: Exposición de sillas
+  icon: i-heroicons-photo
+  variant: field
+  toggle: Mostrar opciones con imágenes
+  label: Silla preferida
+  before: Solo nombres
+  after: Butaca seleccionada
+  detail: Cada diseño tiene foto y nombre.
+  fallback: El cliente debe recordar los modelos.
+---
+
+::feature-setup
+---
+title: Crea un selector de sillas con fotos
+steps:
+  - title: Nombra las opciones
+    text: Elige selección única para una silla o múltiple para una lista. Pon un nombre distinto a cada modelo.
+    panel:
+      kind: input
+      title: Nombra las opciones
+      icon: i-heroicons-photo
+      label: Pregunta
+      value: Silla preferida
+      action: Añadir opciones
+  - title: Añade las fotos
+    text: Activa las imágenes en las opciones. Añade una foto por silla y deja espacio para el nombre.
+    panel:
+      kind: mapping
+      title: Opciones con imagen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Butaca
+          - Foto 1
+        - - Mecedora
+          - Foto 2
+  - title: Prueba en el móvil
+    text: Elige una silla por la foto y busca su nombre en la respuesta. Revisa el recorte en el móvil.
+    panel:
+      kind: checks
+      title: Prueba en el móvil
+      icon: i-heroicons-check
+      value: Selección
+      rows:
+        - - Imagen
+          - Butaca
+        - - Respuesta
+          - Butaca
+---
+::
+
+::feature-example
+---
+title: Elegir una silla sin saber el modelo
+---
+Los clientes reconocen la butaca curva que probaron en la tienda, pero rara vez recuerdan su nombre. El asesor necesita saber qué muestras de tela preparar.
+
+Seat Studio pone el nombre del modelo bajo cada foto. Elige la butaca en el móvil y comprueba que el asesor reciba el nombre en la respuesta.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: single-choice-questions
+    reason: Pide un único modelo para la cita.
+  - slug: randomize-answer-options
+    reason: Cambia el orden de los modelos en una votación.
+---
+::
+
+::feature-platform
+Para comparar envases, fotografía cada diseño con el mismo fondo y a la misma escala. Añade un código breve a cada opción para identificarlo en los resultados.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Se pueden marcar varias imágenes?
+    answer: Sí. Usa selección múltiple para varias respuestas o selección única para una sola preferencia.
+  - question: ¿Mantengo las etiquetas?
+    answer: Sí. El texto distingue fotos parecidas y aclara la respuesta al equipo.
+  - question: ¿Y si solo quiero mostrar un ejemplo?
+    answer: Usa un bloque de imagen. Reserva las opciones visuales para cuando la foto sea la respuesta.
+  - question: ¿Cómo distingo las fotos en un móvil?
+    answer: Revisa el tamaño más pequeño. Centra el detalle y usa una etiqueta que se entienda sola, como «Marco de roble».
+---
+::

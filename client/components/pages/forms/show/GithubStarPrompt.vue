@@ -44,8 +44,10 @@ const props = defineProps({
 })
 
 const { pendingFormSlug, dismissPrompt } = useGithubStarPrompt()
+const { branding } = useInstanceBranding()
 const isOpen = computed({
-  get: () => !!useFeatureFlag('self_hosted', false) && pendingFormSlug.value === props.formSlug,
+  get: () => !!useFeatureFlag('self_hosted', false) && !branding.value.hide_community
+    && !branding.value.hide_promotions && pendingFormSlug.value === props.formSlug,
   set: (open) => {
     if (!open) dismissPrompt()
   },

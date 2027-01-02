@@ -7,7 +7,6 @@ use App\Service\Storage\FilenameUrlEncoder;
 use App\Service\Storage\StorageFileNameParser;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Stevebauman\Purify\Facades\Purify;
 
 class FormSubmissionFormatter
@@ -16,39 +15,34 @@ class FormSubmissionFormatter
 
     /**
      * If true, creates html <a> links for emails and urls
-     *
-     * @var bool
      */
-    private $createLinks = false;
+    private bool $createLinks = false;
 
     /**
      * If true, serialize arrays
-     *
-     * @var bool
      */
-    private $outputStringsOnly = false;
+    private bool $outputStringsOnly = false;
 
-    private $showHiddenFields = false;
+    private bool $showHiddenFields = false;
 
-    private $setEmptyForNoValue = false;
+    private bool $setEmptyForNoValue = false;
 
-    private $showRemovedFields = false;
+    private bool $showRemovedFields = false;
 
-    private $useSignedUrlForFiles = false;
+    private bool $useSignedUrlForFiles = false;
 
     private ?Carbon $signedFileUrlExpiration = null;
 
     /**
      * Logic resolver needs an array id => value, so we create it here
      */
-    private $idFormData = null;
+    private ?array $idFormData = null;
 
     /** The moment logic on the current time is decided at; the current time if null */
     private ?\DateTimeInterface $logicTime = null;
 
     public function __construct(private readonly Form $form, private readonly array $formData)
     {
-        $this->initIdFormData();
     }
 
     public function createLinks(): static
@@ -108,45 +102,45 @@ class FormSubmissionFormatter
         $parts = [];
         foreach ($val as $key => $value) {
             if ($value !== null) {
-                $parts[] = "$key: $value";
+                $parts[] = "{$key}: {$value}";
             }
         }
         return implode(' | ', $parts);
     }
 
-    /**
-     * Return a nice "FieldName": "Field Response" array
-     * - If createLink enabled, returns html link for emails and links
-     * Used for CSV exports
-     */
-    public function getCleanKeyValue(): array
+    /** Prepare column labels once for a batch of submissions. */
+    public static function keyValueFields(Form $form, bool $includeRemoved = false): array
+    {
+        $fields = $form->properties;
+        if ($includeRemoved) {
+            foreach ($form->removed_properties as $field) {
+                $fields[] = [...$field, 'removed' => true];
+            }
+        }
+
+        $columns = [];
+        foreach ($fields as $field) {
+            if (str_starts_with($field['type'], 'nf-')) {
+                continue;
+            }
+
+            if ($field['removed'] ?? false) {
+                $field['name'] .= ' (deleted)';
+            }
+            $field['name'] .= ' ('.$field['id'].')';
+            $columns[] = $field;
+        }
+
+        return $columns;
+    }
+
+    public function getCleanKeyValue(?array $fields = null): array
     {
         $data = $this->formData;
-
-        $fields = collect($this->form->properties);
-        $removeFields = collect($this->form->removed_properties)->map(function ($field): array {
-            return [
-                ...$field,
-                'removed' => true,
-            ];
-        });
-        if ($this->showRemovedFields) {
-            $fields = $fields->merge($removeFields);
-        }
-        $fields = $fields->filter(function ($field): bool {
-            return !Str::of($field['type'])->startsWith('nf-');
-        })->values();
+        $fields ??= self::keyValueFields($this->form, $this->showRemovedFields);
 
         $returnArray = [];
         foreach ($fields as $field) {
-
-            if ($field['removed'] ?? false) {
-                $field['name'] = $field['name'] . ' (deleted)';
-            }
-
-            // Add ID to avoid name clashes
-            $field['name'] = $field['name'] . ' (' . Str::of($field['id']) . ')';
-
             // If not present skip
             if (!isset($data[$field['id']])) {
                 if ($this->setEmptyForNoValue) {
@@ -158,7 +152,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData ?? [], $this->form, $this->logicTime)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form, $this->logicTime)) {
                     continue;
                 }
             }
@@ -182,7 +176,7 @@ class FormSubmissionFormatter
                     $returnArray[$field['name']] = implode(
                         ', ',
                         collect($data[$field['id']])->filter(function ($file): bool {
-                            return !is_null($file) && !empty($file);
+                            return $file !== null && !empty($file);
                         })->map(function ($file) use ($formId): string {
                             return $this->getFileUrl($formId, $file);
                         })->toArray()
@@ -223,7 +217,7 @@ class FormSubmissionFormatter
 
             // If hide hidden fields
             if (!$this->showHiddenFields) {
-                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData, $this->form, $this->logicTime)) {
+                if (FormLogicPropertyResolver::isHidden($field, $this->idFormData(), $this->form, $this->logicTime)) {
                     continue;
                 }
             }
@@ -408,17 +402,12 @@ class FormSubmissionFormatter
         return e((string) $value);
     }
 
-    private function initIdFormData(): void
+    private function idFormData(): array
     {
-        $formProperties = collect($this->form->properties);
-        foreach ($this->formData as $key => $value) {
-            $property = $formProperties->first(function ($item) use ($key): bool {
-                return $item['id'] == $key;
-            });
-            if ($property) {
-                $this->idFormData[$property['id']] = $value;
-            }
-        }
+        return $this->idFormData ??= array_intersect_key(
+            $this->formData,
+            array_column($this->form->properties, null, 'id')
+        );
     }
 
     private function getFileUrl(int|string|null $formId, string $file): string
@@ -445,7 +434,7 @@ class FormSubmissionFormatter
         $field = (string) $field;
 
         // If field contains comma, double quote, or newline, wrap in quotes
-        if (strpos($field, ',') !== false || strpos($field, '"') !== false || strpos($field, "\n") !== false || strpos($field, "\r") !== false) {
+        if (str_contains($field, ',') || str_contains($field, '"') || str_contains($field, "\n") || str_contains($field, "\r")) {
             // Escape any existing double quotes by doubling them
             $field = str_replace('"', '""', $field);
             // Wrap the entire field in double quotes
@@ -460,6 +449,6 @@ class FormSubmissionFormatter
      */
     private function implodeCsvSafe(array $values): string
     {
-        return implode(',', array_map([$this, 'escapeCsvField'], $values));
+        return implode(',', array_map($this->escapeCsvField(...), $values));
     }
 }

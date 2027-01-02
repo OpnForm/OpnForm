@@ -1,0 +1,101 @@
+---
+title: Voorwaardelijke integraties
+description: Bepaal welke antwoorden een e-mail, bericht of webhook activeren. Laat groepsboekingen en individuele aanvragen bij verschillende teams binnenkomen.
+seo:
+  title: Een e-mail of webhook activeren op basis van een antwoord
+category: Integraties
+order: 1025
+benefit: Kies de ontvanger op basis van het antwoord.
+availability: Gekoppelde integratie vereist
+demo:
+  scene: junction
+  mark: bridge
+  brand: Line Desk
+  event: Reisaanvragen
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Alleen groepen doorgeven
+  label: Groep van 18 personen
+  before: Alle aanvragen
+  after: Groepsbalie ingelicht
+  detail: Individuele reizigers activeren de melding niet.
+  fallback: Elke aanvraag geeft dezelfde melding.
+---
+
+::feature-setup
+---
+title: Waarschuw de groepsbalie als dat nodig is
+steps:
+  - title: Vraag naar het soort reis
+    text: Vraag het reistype met vaste opties voor een groep of een individu.
+    panel:
+      kind: input
+      title: Vraag naar het soort reis
+      icon: i-heroicons-arrows-pointing-out
+      label: Type reis
+      value: Alleen of met een groep
+      action: Vraag toevoegen
+  - title: Stel de voorwaarde in
+    text: Zet logica aan bij de koppeling voor groepen. Kies Reistype, ‘is gelijk aan’ en Groep.
+    panel:
+      kind: mapping
+      title: Melding versturen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Type reis
+          - Is gelijk aan
+        - - Antwoord
+          - Groep
+  - title: Test beide routes
+    text: Test beide opties. Controleer of beide aanvragen in OpnForm staan en alleen de groepsaanvraag is doorgestuurd.
+    panel:
+      kind: checks
+      title: Test beide routes
+      icon: i-heroicons-check
+      value: Groepsafdeling
+      rows:
+        - - Groep
+          - Verzonden
+        - - Individueel
+          - Overslagen
+          - true
+---
+::
+
+::feature-example
+---
+title: Eén formulier voor twee loketten
+---
+De spoorwegmaatschappij heeft een afdeling voor groepen. Een docent die een prijs voor 18 reizigers opvraagt heeft die afdeling nodig. Een individuele reiziger kan bij de gewone balie terecht.
+
+Stel de voorwaarde in op de groepsmelding. Stuur een groepsaanvraag en een individuele aanvraag. Controleer of er in OpnForm twee inzendingen staan en bij de groepsafdeling één melding.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: conditional-logic
+    reason: Stel extra vragen alleen aan groepen.
+  - slug: slack-notifications
+    reason: Stuur groepsaanvragen naar het Slack-kanaal van de balie.
+---
+::
+
+::feature-platform
+Waarschuw bij een storing de bereikbaarheidsdienst. Stuur gewone vragen naar de vaste wachtrij en test ook een antwoord dat geen van beide meldingen mag activeren.
+::
+
+::feature-questions
+---
+items:
+  - question: Raak ik een reactie kwijt als de melding wordt overgeslagen?
+    answer: Nee. De regel stuurt de melding aan. De geaccepteerde reactie blijft in de tabel staan.
+  - question: Kan elk doel een eigen regel hebben?
+    answer: Ja. Stel elke koppeling apart in en test een geval dat aan beide regels voldoet.
+  - question: Wat gebeurt er zonder voorwaarde?
+    answer: Een actieve koppeling kan bij elke toepasselijke inzending starten.
+  - question: Wat is het verschil met veldlogica?
+    answer: Veldlogica bepaalt welke vragen iemand ziet. De voorwaarde van de koppeling bepaalt de actie na het verzenden.
+---
+::
