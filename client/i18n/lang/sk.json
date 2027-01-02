@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Hľadajte alebo napíšte pre vytvorenie nového",
             "typeSomethingToAddAnOption": "Napíšte niečo pre pridanie možnosti",
             "noOptionAvailable": "Žiadne dostupné možnosti",
-            "create": "Vytvoriť"
+            "create": "Vytvoriť",
+            "other": "Iné"
         },
         "fileInput": {
             "cancelUpload": "Zrušiť nahrávanie",

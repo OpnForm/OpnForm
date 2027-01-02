@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "Keress vagy írj be valamit új létrehozásához",
             "typeSomethingToAddAnOption": "Írj be valamit egy opció hozzáadásához",
             "noOptionAvailable": "Nincs elérhető opció",
-            "create": "Létrehozás"
+            "create": "Létrehozás",
+            "other": "Egyéb"
         },
         "fileInput": {
             "cancelUpload": "Feltöltés megszakítása",

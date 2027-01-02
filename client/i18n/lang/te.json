@@ -55,7 +55,8 @@
             "searchOrTypeToCreateNew": "శోధించండి లేదా కొత్తది సృష్టించడానికి టైప్ చేయండి",
             "typeSomethingToAddAnOption": "ఒక ఎంపికను జోడించడానికి ఏదైనా టైప్ చేయండి",
             "noOptionAvailable": "ఎంపిక అందుబాటులో లేదు",
-            "create": "సృష్టించండి"
+            "create": "సృష్టించండి",
+            "other": "ఇతర"
         },
         "fileInput": {
             "cancelUpload": "అప్‌లోడ్‌ను రద్దు చేయండి",

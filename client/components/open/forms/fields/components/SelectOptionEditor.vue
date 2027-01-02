@@ -145,6 +145,7 @@
           :form="field"
           name="allow_creation"
           label="Allow respondent to create new options"
+          :help="field.without_dropdown ? allowCreationRadioHelp : null"
           @update:model-value="onAllowCreationChange"
         />
 
@@ -289,17 +290,15 @@ function onUseDropdownChange(val) {
   }
 }
 
+const allowCreationRadioHelp = 'Adds an "Other" choice with a text box, whose text is the answer'
+
 function onAllowCreationChange(val) {
   props.field.allow_creation = val
-  if (props.field.allow_creation) {
-    props.field.without_dropdown = false
-  }
 }
 
 function onWithoutDropdownChange(val) {
   props.field.without_dropdown = val
   if (props.field.without_dropdown) {
-    props.field.allow_creation = false
     props.field.use_focused_selector = false
   }
 }
