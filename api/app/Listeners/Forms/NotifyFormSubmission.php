@@ -19,7 +19,7 @@ class NotifyFormSubmission implements ShouldQueue
     {
         $formIntegrations = $event->form->integrations()->where('status', FormIntegration::STATUS_ACTIVE)->get();
         foreach ($formIntegrations as $formIntegration) {
-            $this->getIntegrationHandler(
+            static::getIntegrationHandler(
                 $event,
                 $formIntegration
             )->run();

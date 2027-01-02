@@ -69,6 +69,7 @@ final class NativeDeclarations extends NodeVisitorAbstract
         }
         if ($node instanceof Node\Expr\FuncCall) {
             $this->checkArrayCallbackParams($node);
+            $this->checkStringCallback($node);
         }
         if ($node instanceof ClassConst && !$node->type) {
             $this->errors[] = "{$location} Declare a native type for class constant {$node->consts[0]->name}.";
@@ -131,6 +132,26 @@ final class NativeDeclarations extends NodeVisitorAbstract
                 if (!VariableUsage::mayUse($method->stmts, $param->var)) {
                     $this->errors[] = "{$this->file}:{$param->getStartLine()} Remove unused parameter \${$name} from {$method->name}().";
                 }
+            }
+        }
+    }
+
+    private function checkStringCallback(Node\Expr\FuncCall $call): void
+    {
+        if ($call->isFirstClassCallable() || !$call->name instanceof Name) {
+            return;
+        }
+
+        $position = ['array_map' => 0, 'array_filter' => 1][$call->name->toLowerString()] ?? null;
+        if ($position === null) {
+            return;
+        }
+
+        foreach ($call->getArgs() as $index => $arg) {
+            // Named arguments can come in any order, so the position counts only for unnamed ones.
+            $isCallback = $arg->name ? $arg->name->name === 'callback' : $index === $position;
+            if ($isCallback && $arg->value instanceof String_) {
+                $this->errors[] = "{$this->file}:{$arg->value->getStartLine()} Use the first-class callable {$arg->value->value}(...) over a function name string.";
             }
         }
     }

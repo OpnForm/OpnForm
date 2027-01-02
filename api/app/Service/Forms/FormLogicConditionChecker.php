@@ -571,22 +571,15 @@ class FormLogicConditionChecker
         if (!isset($condition['value']) || !is_numeric($condition['value'])) {
             return false;
         }
-        switch ($operator) {
-            case '===':
-                return strlen($fieldValue) === (int) $condition['value'];
-            case '!==':
-                return strlen($fieldValue) !== (int) $condition['value'];
-            case '>':
-                return strlen($fieldValue) > (int) $condition['value'];
-            case '>=':
-                return strlen($fieldValue) >= (int) $condition['value'];
-            case '<':
-                return strlen($fieldValue) < (int) $condition['value'];
-            case '<=':
-                return strlen($fieldValue) <= (int) $condition['value'];
-        }
-
-        return false;
+        return match ($operator) {
+            '===' => strlen($fieldValue) === (int) $condition['value'],
+            '!==' => strlen($fieldValue) !== (int) $condition['value'],
+            '>' => strlen($fieldValue) > (int) $condition['value'],
+            '>=' => strlen($fieldValue) >= (int) $condition['value'],
+            '<' => strlen($fieldValue) < (int) $condition['value'],
+            '<=' => strlen($fieldValue) <= (int) $condition['value'],
+            default => false,
+        };
     }
 
     private function checkExistsInSubmissions(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool

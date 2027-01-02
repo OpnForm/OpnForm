@@ -58,3 +58,24 @@ it('only suggests readonly for stateful classes compatible with inheritance and 
         'app/Models.php:4 Declare class AlsoEligible readonly.',
     ]);
 });
+
+it('requires first-class callables over function name strings, in positional and named arguments', function (): void {
+    $lint = new NativeDeclarations();
+    $lint->inspect('tests/Example.php', <<<'CODE'
+        <?php
+        array_map('intval', ['3']);
+        array_filter(['3'], 'strlen');
+        array_map(array: ['3'], callback: 'intval');
+        array_filter(callback: 'strlen', array: ['3']);
+        array_map(intval(...), ['3']);
+        array_map(array: ['3'], callback: intval(...));
+        array_filter(callback: strlen(...), array: ['3']);
+        CODE);
+
+    expect($lint->errors())->toBe([
+        'tests/Example.php:2 Use the first-class callable intval(...) over a function name string.',
+        'tests/Example.php:3 Use the first-class callable strlen(...) over a function name string.',
+        'tests/Example.php:4 Use the first-class callable intval(...) over a function name string.',
+        'tests/Example.php:5 Use the first-class callable strlen(...) over a function name string.',
+    ]);
+});
