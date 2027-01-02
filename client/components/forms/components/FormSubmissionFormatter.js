@@ -1,4 +1,5 @@
-import { format, isValid, parseISO } from 'date-fns'
+import { isValid, parseISO } from 'date-fns'
+import { DEFAULT_DATE_FORMAT, formatDate } from '~/lib/forms/date-format.js'
 
 // Singleton cache for formatter instances (keyed by form slug)
 const formatterCache = new Map()
@@ -114,21 +115,22 @@ export class FormSubmissionFormatter {
         : value
     }
 
-    const dateFormat = (field.date_format || 'dd/MM/yyyy') === 'dd/MM/yyyy' ? 'dd/MM/yyyy' : 'MM/dd/yyyy'
-    const timeFormat = field.with_time ? (field.time_format === 24 ? 'HH:mm' : 'h:mm a') : ''
-    const fullFormat = `${dateFormat}${timeFormat ? ' ' + timeFormat : ''}`
+    // As the form shows it: the field's own format, month and day names in the form's language.
+    // time_format is saved as '24' or '12'.
+    const timeFormat = field.with_time ? (String(field.time_format) === '24' ? 'HH:mm' : 'h:mm a') : ''
+    const fullFormat = `${field.date_format || DEFAULT_DATE_FORMAT}${timeFormat ? ' ' + timeFormat : ''}`
 
-    const formatDate = (date) => {
+    const formatValue = (date) => {
       if (typeof date !== 'string' || !date) return ''
       const parsedDate = parseISO(date)
-      return isValid(parsedDate) ? format(parsedDate, fullFormat) : ''
+      return isValid(parsedDate) ? formatDate(parsedDate, fullFormat, this.form?.language) : ''
     }
 
     if (Array.isArray(value)) {
-      return value.slice(0, 2).map(formatDate).filter(Boolean).join(' - ')
+      return value.slice(0, 2).map(formatValue).filter(Boolean).join(' - ')
     }
 
-    return formatDate(value)
+    return formatValue(value)
   }
 
   formatPeopleValue(value) {

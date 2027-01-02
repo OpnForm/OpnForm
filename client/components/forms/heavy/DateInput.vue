@@ -116,6 +116,7 @@ import { useLocale } from '@nuxt/ui/composables/useLocale'
 import 'v-calendar/dist/style.css'
 import { format, startOfDay, endOfDay } from 'date-fns'
 import { tailwindcssPaletteGenerator } from '~/lib/colors.js'
+import { formatDate } from '~/lib/forms/date-format.js'
 import { dateInputTheme } from '~/lib/forms/themes/date-input.theme.js'
 
 const props = defineProps({
@@ -292,14 +293,14 @@ const handleClearKeydown = (event) => {
 const formattedDate = (value) => {
   if (props.withTime) {
     try {
-      return format(new Date(value), props.dateFormat + (props.timeFormat == 12 ? ' p':' HH:mm'))
+      return formatDate(new Date(value), props.dateFormat + (props.timeFormat == 12 ? ' p':' HH:mm'), props.locale)
     } catch {
       console.error('Error formatting date')
       return ''
     }
   }
   try {
-    return format(new Date(value), props.dateFormat)
+    return formatDate(new Date(value), props.dateFormat, props.locale)
   } catch {
     return ''
   }
