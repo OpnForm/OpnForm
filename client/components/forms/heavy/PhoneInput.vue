@@ -77,7 +77,7 @@
         class="w-full min-w-0 ltr-only:border-l-0 ltr-only:!rounded-l-none rtl:border-r-0 rtl:rounded-r-none"
         :disabled="disabled?true:null"
         :class="ui.input({ class: props.ui?.slots?.input })"
-        :placeholder="placeholder"
+        :placeholder="placeholder || exampleNumber"
         :style="inputStyle"
         @input="onInput"
         @keydown.enter="onEnterPress"
@@ -98,7 +98,8 @@
 import { inputProps, useFormInput } from '../useFormInput.js'
 import countryCodes from '~/data/country_codes.json'
 import CountryFlag from 'vue-country-flag-next'
-import parsePhoneNumber from 'libphonenumber-js'
+import parsePhoneNumber, { getExampleNumber } from 'libphonenumber-js'
+import mobileExamples from 'libphonenumber-js/examples.mobile.json'
 import { phoneInputTheme } from '~/lib/forms/themes/phone-input.theme.js'
 import { useElementSize } from '@vueuse/core'
 
@@ -127,6 +128,18 @@ const countries = computed(() => {
   return countryCodes.filter((item) => {
     return !props.unavailableCountries.includes(item.code)
   })
+})
+
+// Without a placeholder, an example mobile number of the selected country, as it is written there
+const exampleNumber = computed(() => {
+  const code = selectedCountryCode.value?.code
+  if (!code) return null
+  try {
+    return getExampleNumber(code, mobileExamples)?.formatNational() ?? null
+  } catch {
+    // A country libphonenumber does not know, such as Antarctica
+    return null
+  }
 })
 
 const phoneInputContainer = ref(null)
