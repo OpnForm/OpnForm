@@ -1,0 +1,102 @@
+---
+title: Intégration Make
+description: Dans un scénario Make, orientez chaque réponse selon la quantité ou le type de demande. Créez une tâche avec les bonnes informations pour chaque équipe.
+seo:
+  title: Orienter les réponses avec un scénario Make
+category: Intégrations
+order: 1015
+benefit: Déclenchez plusieurs actions depuis un formulaire.
+availability: Compte Make requis
+demo:
+  scene: bikes
+  mark: circle
+  brand: City Cycles
+  event: Location de vélos
+  icon: i-heroicons-arrows-pointing-out
+  variant: notification
+  toggle: Lancer le scénario Make
+  label: Location pour un groupe
+  before: Demande reçue
+  after: Tâche de location créée
+  detail: Une autre route prend en charge les groupes.
+  fallback: La demande n’est pas encore attribuée.
+---
+
+::feature-setup
+---
+title: Répartir les locations entre deux équipes
+steps:
+  - title: Connecter le formulaire
+    text: Dans Make, ajoutez l’application OpnForm à partir du lien d’intégration si nécessaire. Créez un scénario déclenché par une demande de location.
+    panel:
+      kind: input
+      title: Connecter le formulaire
+      icon: i-heroicons-arrows-pointing-out
+      label: Déclencheur
+      value: Location de vélos
+      action: Ajouter un module
+  - title: Créer deux routes
+    text: Récupérez un exemple avec le nombre de vélos. Créez une route pour les demandes de cinq vélos ou moins et une autre à partir de six.
+    panel:
+      kind: mapping
+      title: Taille du groupe
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - 1 à 5
+          - Comptoir
+        - - 6 ou plus
+          - Groupes
+  - title: Essayer les deux routes
+    text: Envoyez une demande pour cinq vélos puis une pour six. Ouvrez les résultats du scénario et vérifiez quelle équipe a reçu chaque demande.
+    panel:
+      kind: checks
+      title: Essayer les deux routes
+      icon: i-heroicons-check
+      value: Test du scénario
+      rows:
+        - - 5 vélos
+          - Comptoir
+        - - 6 vélos
+          - Groupes
+---
+::
+
+::feature-example
+---
+title: À partir de six vélos, le service groupes prend la main
+---
+City Cycles traite les petites locations au comptoir. Pour six vélos ou plus, un coordinateur doit préparer la sortie.
+
+Dans Make, la quantité choisie détermine la route. Le comptoir reçoit la demande pour cinq vélos et le coordinateur celle pour six.
+::
+
+::feature-related
+---
+title: Automatiser la suite du traitement
+items:
+  - slug: conditional-integrations
+    reason: Filtrer les envois avant qu’ils ne quittent OpnForm.
+  - slug: zapier
+    reason: Créer une tâche simple avec Zapier.
+---
+::
+
+::feature-platform
+Quand vous créez deux routes de part et d’autre d’un seuil, testez la dernière valeur de la première route et la première de la suivante. Vérifiez qu’une seule tâche est créée pour chaque demande.
+
+[Connecter Make](/fr/integrations/make).
+::
+
+::feature-questions
+---
+items:
+  - question: Où définir la règle de répartition ?
+    answer: Utilisez des routes Make quand plusieurs actions partagent le même point de départ. Ajoutez une condition dans OpnForm si vous voulez filtrer les réponses avant leur transmission.
+  - question: Un webhook peut-il être le premier module ?
+    answer: Oui. Si le scénario commence par un webhook de réception, indiquez son adresse dans OpnForm et envoyez une réponse d’essai pour récupérer la structure des données.
+  - question: Un formulaire peut-il lancer plusieurs actions dans le même scénario ?
+    answer: Oui. Associez la réponse reçue aux champs de chaque module. Vérifiez le résultat dans chaque outil, en particulier les dates et les quantités.
+  - question: Que faire si une demande correspond à deux routes ?
+    answer: Relisez les deux filtres. Si une seule action doit avoir lieu, définissez des plages sans chevauchement et testez les valeurs à la limite.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Zusammenarbeit im Team
+description: Lass ein Teammitglied Anfragen prüfen und ein anderes Fragen bearbeiten. Trenne Kundenprojekte in eigenen Arbeitsbereichen.
+seo:
+  title: Formulare im Team bearbeiten und Zugriffe verwalten
+category: Formularerstellung
+order: 160
+benefit: Bestimme, wer Formulare ändern darf.
+availability: OpnForm Cloud · Einladungen mit Pro, Rollen mit Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Studioteam
+  icon: i-heroicons-users
+  variant: change
+  toggle: Kollegen einladen
+  label: Arbeitsbereich
+  before: Nur der Ersteller
+  after: Einladung versandt
+  detail: Das Team kann Anfragen gemeinsam prüfen.
+  fallback: Nur bisherige Mitglieder sehen die Anfragen.
+---
+
+::feature-setup
+---
+title: Projektanfragen mit dem Team teilen
+steps:
+  - title: Arbeitsbereich auswählen
+    text: Wähle den Arbeitsbereich des Kunden. Trenne Teams mit unterschiedlichen Zugriffsrechten in eigene Bereiche.
+    panel:
+      kind: input
+      title: Arbeitsbereich auswählen
+      icon: i-heroicons-users
+      label: Arbeitsbereich
+      value: Paper Union
+      action: Mitglieder anzeigen
+  - title: Einladung versenden
+    text: Lade den Koordinator per E-Mail ein. Nutze in Tarifen mit Rollen den Lesezugriff, wenn er nur Antworten prüft.
+    panel:
+      kind: table
+      title: Einladung
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mitglied
+          - Sam
+        - - Status
+          - Ausstehend
+  - title: Zugriff prüfen
+    text: Lass ihn eine Testanfrage öffnen. Legt fest, wer antwortet und wer Fragen ändern darf.
+    panel:
+      kind: checks
+      title: Zugriff prüfen
+      icon: i-heroicons-check
+      value: Teamüberprüfung
+      rows:
+        - - Mitglied
+          - Beigetreten
+        - - Anfrage
+          - Sichtbar
+---
+::
+
+::feature-example
+---
+title: Ein Posteingang für das ganze Studio
+---
+Bei Paper Union formuliert eine Designerin die Fragen. Ein Koordinator sichtet die Anfragen. Beide brauchen für das Projektgespräch die aktuellen Antworten.
+
+Das Studio gibt dem Koordinator Leserechte im Arbeitsbereich des Kunden. Er kann die Anfragen durchgehen, während die Designerin die Fragen überarbeitet.
+::
+
+::feature-related
+---
+title: Anfragen weiterverfolgen
+items:
+  - slug: submission-management
+    reason: Prüfe eingehende Projektanfragen in der Tabelle.
+  - slug: email-notifications
+    reason: Informiere den zuständigen Designer bei einer neuen Anfrage.
+---
+::
+
+::feature-platform
+Richte für Bewerbungen einen eigenen Arbeitsbereich ein. Wer die Bewerbungen sichtet, braucht Lesezugriff. Lass nur die Verantwortlichen die Fragen und Benachrichtigungen bearbeiten.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich Änderungen einschränken?
+    answer: Ja. Bei Business und Enterprise erlaubt eine Leserolle das Prüfen von Antworten ohne Bearbeiten der Fragen.
+  - question: Gilt die Einladung für alle Arbeitsbereiche?
+    answer: Lade die Person in den benötigten Bereich ein. Prüfe die Mitgliederlisten der anderen Bereiche separat.
+  - question: Wann genügen Tags?
+    answer: Nutze Tags für Projekte desselben Teams. Trenne Arbeitsbereiche, wenn Kunden auf unterschiedliche Formulare und Antworten zugreifen sollen.
+  - question: Welche Rolle passt zur Prüfung?
+    answer: Für die Durchsicht genügt Lesezugriff. Gib Bearbeitungsrechte den Personen, die Fragen und Einstellungen verwalten.
+---
+::

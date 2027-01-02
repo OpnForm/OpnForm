@@ -35,7 +35,7 @@ class ValidPhoneInputRule implements ValidationRule
             $this->reason = $phoneUtil->isPossibleNumberWithReason($phone);
 
             return $this->reason === \libphonenumber\ValidationResult::IS_POSSIBLE;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

@@ -1,0 +1,99 @@
+---
+title: Risposte parziali
+description: Vedi quali risposte sono arrivate prima dell’abbandono. Confronta le richieste incomplete con quelle inviate per capire dove intervenire.
+seo:
+  title: Raccogli risposte parziali e analizza gli abbandoni
+category: Risposte
+order: 805
+benefit: Conserva le risposte anche se il modulo resta incompleto.
+availability: OpnForm Cloud · Piano Business
+demo:
+  scene: tide
+  brand: Tide School
+  event: Surf camp
+  icon: i-heroicons-document-text
+  variant: partial
+  toggle: Salva risposte parziali
+  label: Parziale
+  before: Nessuna risposta salvata
+  after: 2 risposte salvate
+  detail: Sam · Corso base · —
+  fallback: Uscita prima della risposta.
+---
+
+::feature-setup
+---
+title: Scopri dove si interrompe la compilazione
+guide: https://help.opnform.com/en/article/how-to-enable-partial-submissions-1iujzx4/
+steps:
+  - title: Attiva la raccolta
+    text: Attiva la raccolta delle risposte parziali nelle opzioni avanzate di invio.
+    panel:
+      kind: toggle
+      title: Opzioni di invio
+      icon: i-heroicons-document-text
+      label: Salva risposte parziali
+      note: Salva le risposte prima che qualcuno completi il modulo.
+  - title: Leggi le risposte parziali
+    text: Confronta le prenotazioni iniziate e quelle concluse. Fino a che punto sono arrivati gli allievi?
+    panel:
+      kind: table
+      title: Risposta parziale
+      icon: i-heroicons-document-text
+      rows:
+        - - Nome
+          - Sam
+        - - Corso
+          - Corso per principianti
+        - - Attrezzatura
+          - Nessuna risposta
+          - true
+  - title: Prova una versione più corta
+    text: Se molti si fermano alla stessa domanda, spiegane il motivo o prova a renderla facoltativa.
+    panel:
+      kind: edit
+      title: Modifica domanda
+      icon: i-heroicons-pencil-square
+      label: Obbligatorio
+      value: Hai bisogno di una tavola?
+      note: L’affitto della tavola è incluso.
+---
+::
+
+::feature-example
+---
+title: La domanda che bloccava le prenotazioni
+---
+Sam inizia a prenotare un corso di surf, sceglie il livello base ed esce prima della domanda sull’attrezzatura. Nella risposta parziale restano due dati.
+
+Se la domanda resta spesso vuota, verifica chi l’ha vista. Spiega se la tavola è inclusa e confronta le prenotazioni successive. Tieni le richieste incomplete fuori dall’elenco degli iscritti.
+::
+
+::feature-related
+---
+title: Semplifica le prenotazioni
+items:
+  - slug: custom-domains
+    reason: Usa un indirizzo che gli allievi riconoscano.
+  - slug: custom-smtp
+    reason: Invia la conferma dall’indirizzo della scuola.
+---
+::
+
+::feature-platform
+Se molti candidati si fermano al portfolio, indica subito formati e dimensioni consentiti. Confronta il gruppo successivo con quello precedente prima di cambiare altro.
+::
+
+::feature-questions
+---
+items:
+  - question: Quale piano include le risposte parziali?
+    answer: Su OpnForm Cloud dal piano Business.
+  - question: Contano come invii completi?
+    answer: No. Sono dati salvati prima dell’invio. Analizzali separatamente.
+  - question: Si può riprendere più tardi?
+    answer: Il salvataggio per i visitatori è un’opzione separata. Le risposte parziali ti mostrano i dati incompleti.
+  - question: Come capisco dove si interrompe la compilazione?
+    answer: Cerca una lacuna ricorrente e verifica che la domanda fosse visibile. Anche regole e domande facoltative possono lasciare campi vuoti.
+---
+::

@@ -1,0 +1,99 @@
+---
+title: Pixels de rastreamento
+description: Insira o ID de medição, do contêiner ou do pixel no formulário. Envie uma resposta de teste e confira se o evento chegou à conta certa.
+seo:
+  title: Conecte formulários ao GA4, GTM ou Meta Pixel
+category: Análises
+order: 1120
+benefit: Acompanhe os envios nas ferramentas de análise.
+availability: OpnForm Cloud · Plano Pro
+demo:
+  scene: posters
+  mark: book
+  brand: Print Window
+  event: Campanha de cartazes
+  icon: i-heroicons-signal
+  variant: report
+  toggle: Conectar ferramenta de análise
+  label: Formulário da campanha
+  before: Nenhum serviço
+  after: Google Analytics 4
+  detail: Confira a campanha na ferramenta de análise.
+  fallback: Só o relatório do OpnForm está disponível.
+---
+
+::feature-setup
+---
+title: Meça as visitas de uma campanha de cartazes
+guide: https://help.opnform.com/en/article/how-to-add-analytics-in-my-form-151nkc9/
+steps:
+  - title: Escolha o provedor
+    text: Abra as opções de análise no editor. Escolha o provedor e localize na conta o ID de acompanhamento ou do contêiner.
+    panel:
+      kind: input
+      title: Escolha o provedor
+      icon: i-heroicons-signal
+      label: Provedor de análise
+      value: Google Analytics 4
+      action: Escolher provedor
+  - title: Conecte a propriedade
+    text: Salve o ID da propriedade correta. Revise o aviso de rastreamento antes de publicar.
+    panel:
+      kind: fields
+      title: Configurações de rastreamento
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Propriedade
+          - Print Window
+        - - ID
+          - G-EXAMPLE
+  - title: Confira uma visita
+    text: Envie um teste pelo formulário público. Nas ferramentas do provedor, confira se o evento chega à propriedade certa.
+    panel:
+      kind: checks
+      title: Confira uma visita
+      icon: i-heroicons-check
+      value: Verificação da campanha
+      rows:
+        - - Propriedade
+          - Correto
+        - - Atividade
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Do cartaz à solicitação
+---
+Uma gráfica divulga uma edição limitada. A equipe acompanha as visitas do site no Google Analytics 4 e quer ver o formulário na mesma propriedade.
+
+Substitua G-EXAMPLE pelo ID de medição da gráfica. Anote a hora, abra o formulário público e procure a visita na propriedade. Confira quais eventos chegam ao enviar uma solicitação antes de usá-los para contar pedidos.
+::
+
+::feature-related
+---
+title: Analise os resultados do formulário
+items:
+  - slug: form-analytics
+    reason: Compare os números do provedor com os do OpnForm.
+  - slug: traffic-attribution
+    reason: Confira as origens da campanha.
+---
+::
+
+::feature-platform
+Se a campanha leva a um formulário em uma página que já tem monitoramento, teste uma visita e um envio. Confira quais eventos o site e o formulário enviam antes de contar as conversões.
+::
+
+::feature-questions
+---
+items:
+  - question: Quais serviços estão disponíveis?
+    answer: Escolha Google Analytics 4, Google Tag Manager ou Meta Pixel no editor.
+  - question: Por que os totais diferem?
+    answer: Compare as mesmas datas e o mesmo evento. As escolhas do visitante e as restrições do navegador também afetam a contagem.
+  - question: Por que um evento aparece duas vezes?
+    answer: Veja se o site, o formulário e o gerenciador de tags carregam o mesmo ID mais de uma vez. Acompanhe um envio de teste.
+---
+::

@@ -1,0 +1,127 @@
+---
+title: REST-API van OpnForm
+description: Bouw een klantportaal of werk je CRM bij. Met de REST-API van OpnForm haal je antwoorden, ID’s, tijdstippen en bestandslinks op als JSON.
+seo:
+  title: Formulieren maken en reacties ophalen via de REST-API
+category: Ontwikkelaarstools
+order: 1205
+benefit: Maak formulieren en synchroniseer de reacties.
+availability: OpnForm Cloud · API inbegrepen bij het gratis abonnement
+demo:
+  scene: models
+  mark: cube
+  brand: Block Office
+  event: Projectaanvragen
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Reacties via de API importeren
+  label: Huis 18 · Klantaanvraag
+  before: Budget → —
+  after: Budget → € 80.000
+  detail: Zodra de app de reactie ophaalt, wordt het projectbudget bijgewerkt.
+  fallback: Het budget moet nog handmatig worden ingevuld.
+---
+
+::feature-setup
+---
+title: Van klantaanvraag naar projectbudget
+guide: https://docs.opnform.com/api-reference/submissions/list-submissions
+steps:
+  - title: Een formulier maken
+    text: Stuur de werkruimte-ID, titel, taal en vragen naar POST /open/forms. Stel visibility in op draft zodat je team het concept kan nakijken voordat je het publiceert.
+    panel:
+      kind: code
+      title: Nieuw project
+      icon: i-heroicons-code-bracket
+      label: Huis 18 · 4 vragen
+      value: POST /open/forms
+      action: Concept maken
+  - title: Velden aan je project koppelen
+    text: Sla de numerieke formulier-ID op bij het project. Zoek de budgetvraag in properties en bewaar de veld-ID. Controleer het concept, publiceer het formulier en stuur de link naar de klant.
+    panel:
+      kind: table
+      title: Klantaanvraag
+      icon: i-heroicons-clipboard-document-list
+      rows:
+        - - Budget
+          - € 80.000
+        - - Startdatum
+          - 1 juni
+  - title: Volledige reacties importeren
+    text: Lees de waarden uit via de veld-ID’s en bewaar de reactie-ID bij het project. Werk bij de volgende import hetzelfde record bij om dubbele invoer te voorkomen.
+    panel:
+      kind: mapping
+      title: Projectoverzicht
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Budget
+          - € 80.000
+        - - Startdatum
+          - 1 juni
+---
+::
+
+::feature-example
+---
+title: De laatste volledige reactie ophalen
+snippet:
+  label: cURL
+  code: true
+  text: |-
+    base="https://api.opnform.com/open/forms"
+    curl -fsS \
+      -H "Authorization: Bearer $OPNFORM_TOKEN" \
+      "$base/$FORM_ID/submissions?status=completed&per_page=1"
+  resultLabel: JSON-fragment · voorbeeld van een veld-ID
+  result: |-
+    {
+      "data": [{
+        "id": 841,
+        "completion_time": 47,
+        "data": {
+          "status": "completed",
+          "budget_id": 80000
+        }
+      }],
+      "meta": { "current_page": 1, "last_page": 2 }
+    }
+---
+Stel op je server `OPNFORM_TOKEN` in op een token met het recht `forms-read` en `FORM_ID` op de numerieke formulier-ID. Voer de opdracht uit om één volledige reactie op te halen.
+
+De klant deed 47 seconden over reactie 841. Block Office leest het budget van € 80.000 uit `data[0].data.budget_id`. Vervang `budget_id` door je eigen veld-ID. Als er nog geen volledige reacties zijn, is `data` leeg.
+
+- Zet het e-mailadres en het budget in je **CRM**. Bewaar de reactie-ID om bij de volgende import dezelfde verkoopkans bij te werken.
+- Toon de bouwtekeningen in je **klantportaal** met de bestandsnaam en een tijdelijke downloadlink per bestand.
+- Groepeer volledige reacties in een **dashboard** op datum en campagne als de bron is vastgelegd.
+::
+
+::feature-related
+---
+title: Ontvang reacties zodra ze binnenkomen
+items:
+  - slug: webhooks
+    reason: Geef de projectapp een seintje zodra een klant een aanvraag indient.
+  - slug: javascript-sdk
+    reason: Vul de projectnaam alvast in wanneer een klant het formulier in je portaal opent.
+---
+::
+
+::feature-platform
+Gebruik hetzelfde formulier voor een live dashboard en een nachtelijke export. Een webhook meldt elke nieuwe reactie aan je app. Met de REST-API haal je eerdere reacties op en vul je gemiste gegevens aan.
+::
+
+::feature-questions
+---
+items:
+  - question: Welke gegevens kan ik via de API ophalen?
+    answer: GET /open/forms/{slug} geeft je de formulier-ID en onder properties de ID’s, labels en typen van de velden. Met de formulier-ID haal je reacties op met de datum, status en eventuele invultijd. Vastgelegde campagnegegevens staan in meta.attribution.
+  - question: Kan ik de bijlagen downloaden?
+    answer: Voor elk bestand staat de naam in file_name en een tijdelijke downloadlink in file_url. Haal de reactie opnieuw op voor een nieuwe link als de vorige is verlopen.
+  - question: Hoe importeer ik meerdere pagina’s met reacties?
+    answer: Vraag maximaal 100 reacties per pagina op. Voeg in dit voorbeeld &page=2 toe aan dezelfde URL. Houd status, per_page en de eventuele zoekterm gelijk tot de laatste pagina in meta.last_page. Gebruik de numerieke ID van elke reactie om dubbele vermeldingen te voorkomen.
+  - question: Kan ik antwoorden vanuit mijn eigen interface versturen?
+    answer: Stuur voor een gepubliceerd formulier de veld-ID’s en waarden naar POST /forms/{slug}/answer. De validatieregels van het formulier blijven gelden. Bewaar het beheertoken op je server.
+  - question: Kan mijn app een reactie corrigeren?
+    answer: Ja. Gebruik met de bevoegdheid forms-write de aanroep PUT /open/forms/{id}/submissions/{submission_id} met de numerieke ID van de reactie. Hiermee vervang je de ingevulde gegevens. Lees eerst de huidige reactie en stuur naast de correctie alle waarden mee die je wilt behouden. Weggelaten waarden kunnen verloren gaan.
+---
+::

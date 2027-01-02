@@ -12,50 +12,34 @@ class FormLogicConditionChecker
 {
     private ?array $computedValues = null;
 
-    private array $dateFields = [];
-
-    public function __construct(private readonly ?array $conditions, private readonly ?array $formData)
+    /** One checker belongs to one fixed set of answers, such as a validation or prefill pass. */
+    public function __construct(private array $formData, private readonly ?Form $form = null)
     {
     }
 
     public static function conditionsMet(?array $conditions, array $formData): bool
     {
-        $checker = new self($conditions, $formData);
-
-        return $checker->conditionsAreMet($checker->conditions);
+        return (new self($formData))->matches($conditions);
     }
 
-    /**
-     * Check conditions with computed variable support
-     */
     public static function conditionsMetWithForm(?array $conditions, array $formData, ?Form $form): bool
     {
-        // Submission input must never override a declared computed variable.
-        foreach ($form->computed_variables ?? [] as $variable) {
-            unset($formData[$variable['id']]);
-        }
-        $checker = new self($conditions, $formData);
-        foreach ($form->properties ?? [] as $property) {
-            if (($property['type'] ?? null) === 'date') {
-                $checker->dateFields[$property['id']] = $property;
-            }
-        }
-
-        // If form has computed variables, evaluate them
-        if ($form && !empty($form->computed_variables)) {
-            $checker->computedValues = ComputedVariableEvaluator::evaluateForSubmission($form, $formData);
-        }
-
-        return $checker->conditionsAreMet($checker->conditions);
+        return (new self($formData, $form))->matches($conditions);
     }
 
-    /**
-     * Set computed variable values
-     */
-    public function setComputedValues(array $values): self
+    public function matches(?array $conditions): bool
     {
-        $this->computedValues = $values;
-        return $this;
+        if ($this->computedValues === null && $this->form) {
+            $variables = $this->form->getAttribute('computed_variables') ?? [];
+
+            // Submission input must never override a declared variable, even in a dependent formula.
+            foreach ($variables as $variable) {
+                unset($this->formData[$variable['id']]);
+            }
+            $this->computedValues = (new ComputedVariableEvaluator($variables, $this->formData))->evaluateAll();
+        }
+
+        return $this->conditionsAreMet($conditions);
     }
 
     /**
@@ -67,11 +51,7 @@ class FormLogicConditionChecker
             return $this->computedValues[$fieldId];
         }
 
-        if (isset($this->formData[$fieldId])) {
-            return $this->formData[$fieldId];
-        }
-
-        return null;
+        return $this->formData[$fieldId] ?? null;
     }
 
     /**
@@ -151,7 +131,8 @@ class FormLogicConditionChecker
             }
 
             return $isvalid;
-        } elseif ($conditions['operatorIdentifier'] === 'or') {
+        }
+        if ($conditions['operatorIdentifier'] === 'or') {
             $isvalid = false;
             foreach ($conditions['children'] as $childrenCondition) {
                 if ($this->conditionsAreMet($childrenCondition)) {
@@ -312,7 +293,7 @@ class FormLogicConditionChecker
 
     private function checkListContains(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
-        if (is_null($fieldValue)) {
+        if ($fieldValue === null) {
             return false;
         }
 
@@ -325,9 +306,8 @@ class FormLogicConditionChecker
         }
         if (is_array($condition['value'])) {
             return count(array_intersect($condition['value'], $fieldValue)) === count($condition['value']);
-        } else {
-            return in_array($condition['value'], $fieldValue);
         }
+        return in_array($condition['value'], $fieldValue);
     }
 
     private function checkStartsWith(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
@@ -352,7 +332,7 @@ class FormLogicConditionChecker
         return str_ends_with($fieldValue, $condition['value']);
     }
 
-    private function checkIsEmpty(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkIsEmpty(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (is_array($fieldValue)) {
             return count($fieldValue) === 0;
@@ -405,7 +385,7 @@ class FormLogicConditionChecker
         return (float) $fieldValue <= (float) $condition['value'];
     }
 
-    private function checkPastWeek(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkPastWeek(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -415,7 +395,7 @@ class FormLogicConditionChecker
         return $fieldDate <= now()->toDateString() && $fieldDate >= now()->subDays(7)->toDateString();
     }
 
-    private function checkPastMonth(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkPastMonth(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -425,7 +405,7 @@ class FormLogicConditionChecker
         return $fieldDate <= now()->toDateString() && $fieldDate >= now()->subMonths(1)->toDateString();
     }
 
-    private function checkPastYear(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkPastYear(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -435,7 +415,7 @@ class FormLogicConditionChecker
         return $fieldDate <= now()->toDateString() && $fieldDate >= now()->subYears(1)->toDateString();
     }
 
-    private function checkNextWeek(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkNextWeek(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -445,7 +425,7 @@ class FormLogicConditionChecker
         return $fieldDate >= now()->toDateString() && $fieldDate <= now()->addDays(7)->toDateString();
     }
 
-    private function checkNextMonth(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkNextMonth(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -455,7 +435,7 @@ class FormLogicConditionChecker
         return $fieldDate >= now()->toDateString() && $fieldDate <= now()->addMonths(1)->toDateString();
     }
 
-    private function checkNextYear(array $condition, string|int|float|bool|array|Stringable|null $fieldValue): bool
+    private function checkNextYear(string|int|float|bool|array|Stringable|null $fieldValue): bool
     {
         if (!$fieldValue) {
             return false;
@@ -658,25 +638,25 @@ class FormLogicConditionChecker
             // PostgreSQL: Use parameterized queries with -> operator
             if (is_array($fieldValue)) {
                 // For array values (multi_select, matrix)
-                $query->whereRaw("data->? @> ?::jsonb", [
+                $query->whereRaw('data->? @> ?::jsonb', [
                     $fieldId,
                     json_encode($fieldValue)
                 ]);
             } else {
                 // For scalar values
-                $query->whereRaw("data->? = ?::jsonb", [$fieldId, json_encode($fieldValue)]);
+                $query->whereRaw('data->? = ?::jsonb', [$fieldId, json_encode($fieldValue)]);
             }
         } elseif ($dbConnection === 'sqlite') {
             // SQLite JSON1: compare extracted JSON values from submissions.
             $jsonPath = '$."' . $fieldId . '"';
 
             if (is_array($fieldValue)) {
-                $query->whereRaw("json_extract(data, ?) = json(?)", [
+                $query->whereRaw('json_extract(data, ?) = json(?)', [
                     $jsonPath,
                     json_encode($fieldValue),
                 ]);
             } else {
-                $query->whereRaw("json_extract(data, ?) = ?", [$jsonPath, $fieldValue]);
+                $query->whereRaw('json_extract(data, ?) = ?', [$jsonPath, $fieldValue]);
             }
         } else {
             return false;
@@ -701,9 +681,9 @@ class FormLogicConditionChecker
             case 'ends_with':
                 return $this->checkEndsWith($propertyCondition, $value);
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'is_not_empty':
-                return !$this->checkIsEmpty($propertyCondition, $value);
+                return !$this->checkIsEmpty($value);
             case 'content_length_equals':
                 return $this->checkLength($propertyCondition, $value, '===');
             case 'content_length_does_not_equal':
@@ -753,9 +733,9 @@ class FormLogicConditionChecker
             case 'less_than_or_equal_to':
                 return $this->checkLessThanEqual($propertyCondition, $value);
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'is_not_empty':
-                return !$this->checkIsEmpty($propertyCondition, $value);
+                return !$this->checkIsEmpty($value);
             case 'content_length_equals':
                 return $this->checkLength($propertyCondition, $value, '===');
             case 'content_length_does_not_equal':
@@ -780,9 +760,7 @@ class FormLogicConditionChecker
     private function checkboxConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         // Treat null or missing values as false
-        if ($value === null) {
-            $value = false;
-        }
+        $value ??= false;
 
         switch ($propertyCondition['operator']) {
             case 'is_checked':
@@ -807,9 +785,9 @@ class FormLogicConditionChecker
             case 'does_not_equal':
                 return !$this->checkEquals($propertyCondition, $value);
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'is_not_empty':
-                return !$this->checkIsEmpty($propertyCondition, $value);
+                return !$this->checkIsEmpty($value);
             case 'exists_in_submissions':
                 return $this->checkExistsInSubmissions($propertyCondition, $value);
             case 'does_not_exist_in_submissions':
@@ -822,8 +800,8 @@ class FormLogicConditionChecker
     private function dateConditionMet(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
     {
         if (in_array($propertyCondition['operator'], ['equals', 'before', 'after', 'on_or_before', 'on_or_after'], true)) {
-            $field = $this->dateFields[$propertyCondition['property_meta']['id'] ?? ''] ?? null;
-            $withTime = $field !== null ? (bool) ($field['with_time'] ?? false) : (bool) ($propertyCondition['property_meta']['with_time'] ?? true);
+            $meta = $propertyCondition['property_meta'];
+            $withTime = $this->form?->dateFieldIncludesTime($meta['id'] ?? '') ?? (bool) ($meta['with_time'] ?? true);
             $left = FormDateValue::comparisonValue($value, $withTime);
             $right = FormDateValue::comparisonValue($propertyCondition['value'] ?? null, $withTime);
             if ($left === null || $right === null) {
@@ -848,19 +826,19 @@ class FormLogicConditionChecker
             case 'within_next_x_days':
                 return $this->checkWithinNextXDays($propertyCondition, $value);
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'past_week':
-                return $this->checkPastWeek($propertyCondition, $value);
+                return $this->checkPastWeek($value);
             case 'past_month':
-                return $this->checkPastMonth($propertyCondition, $value);
+                return $this->checkPastMonth($value);
             case 'past_year':
-                return $this->checkPastYear($propertyCondition, $value);
+                return $this->checkPastYear($value);
             case 'next_week':
-                return $this->checkNextWeek($propertyCondition, $value);
+                return $this->checkNextWeek($value);
             case 'next_month':
-                return $this->checkNextMonth($propertyCondition, $value);
+                return $this->checkNextMonth($value);
             case 'next_year':
-                return $this->checkNextYear($propertyCondition, $value);
+                return $this->checkNextYear($value);
             case 'exists_in_submissions':
                 return $this->checkExistsInSubmissions($propertyCondition, $value);
             case 'does_not_exist_in_submissions':
@@ -878,9 +856,9 @@ class FormLogicConditionChecker
             case 'does_not_contain':
                 return !$this->checkListContains($propertyCondition, $value);
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'is_not_empty':
-                return !$this->checkIsEmpty($propertyCondition, $value);
+                return !$this->checkIsEmpty($value);
             case 'exists_in_submissions':
                 return $this->checkExistsInSubmissions($propertyCondition, $value);
             case 'does_not_exist_in_submissions':
@@ -894,9 +872,9 @@ class FormLogicConditionChecker
     {
         switch ($propertyCondition['operator']) {
             case 'is_empty':
-                return $this->checkIsEmpty($propertyCondition, $value);
+                return $this->checkIsEmpty($value);
             case 'is_not_empty':
-                return !$this->checkIsEmpty($propertyCondition, $value);
+                return !$this->checkIsEmpty($value);
         }
 
         return false;
@@ -926,16 +904,16 @@ class FormLogicConditionChecker
     {
         switch ($propertyCondition['operator']) {
             case 'paid':
-                return $this->checkPaid($propertyCondition, $value);
+                return $this->checkPaid($value);
             case 'not_paid':
-                return !$this->checkPaid($propertyCondition, $value);
+                return !$this->checkPaid($value);
         }
 
         return false;
     }
 
-    private function checkPaid(array $propertyCondition, string|int|float|bool|array|Stringable|null $value): bool
+    private function checkPaid(string|int|float|bool|array|Stringable|null $value): bool
     {
-        return ($value) ? str_starts_with($value, 'pi_') : false;
+        return $value && str_starts_with($value, 'pi_');
     }
 }

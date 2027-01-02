@@ -47,6 +47,14 @@
               <p class="mt-1 text-sm text-neutral-600">
                 {{ isGracePeriod ? 'Renew now to avoid losing enterprise features.' : 'Your Enterprise license is active and all licensed features are enabled.' }}
               </p>
+              <UButton
+                v-if="user?.admin"
+                label="White label settings"
+                variant="link"
+                trailing-icon="i-heroicons-arrow-right"
+                class="mt-2 p-0"
+                @click="emit('white-label')"
+              />
             </div>
           </div>
         </div>
@@ -60,6 +68,21 @@
         >
           Manage Subscription
         </UButton>
+        <UButton
+          v-if="user?.admin && !confirmRemoval"
+          label="Remove license"
+          variant="outline"
+          color="neutral"
+          @click="confirmRemoval = true"
+        />
+      </div>
+      <div v-if="confirmRemoval" class="rounded-lg border border-default p-4 space-y-3">
+        <h4 class="text-sm font-semibold">Remove this license?</h4>
+        <p class="text-sm text-muted">Enterprise features will be disabled for all workspaces. Your saved settings and subscription will be kept.</p>
+        <div class="flex gap-2">
+          <UButton label="Remove" color="error" :loading="removing" @click="removeLicense" />
+          <UButton label="Cancel" color="neutral" variant="outline" :disabled="removing" @click="confirmRemoval = false" />
+        </div>
       </div>
     </div>
 
@@ -110,10 +133,26 @@
 import { licenseApi } from '~/api'
 import { useInstanceLicense } from '~/composables/useInstanceLicense'
 
+const emit = defineEmits(['white-label'])
 const crisp = useCrisp()
 const alert = useAlert()
 const { invalidateFlags } = useFeatureFlags()
-const { invalidateUser } = useAuth()
+const { invalidateUser, user: userQuery } = useAuth()
+const { data: user } = userQuery()
+const removing = ref(false)
+const confirmRemoval = ref(false)
+
+function removeLicense() {
+  removing.value = true
+  licenseApi.deactivate().then(() => invalidateFlags()).then(() => invalidateUser())
+    .then(() => {
+      confirmRemoval.value = false
+      alert.success('License removed from this instance.')
+    })
+    .catch(() => alert.error('Could not update the license status. Reload the page to check.'))
+    .finally(() => { removing.value = false })
+}
+
 const { openSubscriptionModal } = useAppModals()
 
 const {
@@ -163,7 +202,7 @@ const inactiveDescription = computed(() => {
   if (hasLicense.value) {
     return 'Enterprise features are currently disabled. Activate a valid license key to restore access.'
   }
-  return 'Enter your license key below to enable Enterprise features for this self-hosted instance.'
+  return 'Enter your key to unlock Enterprise features, including white labeling for your app and emails, SSO and audit logs.'
 })
 
 const openPortal = () => {

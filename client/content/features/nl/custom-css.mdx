@@ -1,0 +1,108 @@
+---
+title: Aangepaste CSS
+description: Pas hoeken van knoppen, lettertypen en tussenruimte aan. Voeg CSS toe in OpnForm zodat de regels ook binnen het iframe op je website gelden.
+seo:
+  title: De opmaak van een formulier aanpassen met CSS
+category: Ontwerp en huisstijl
+order: 340
+benefit: Bepaal zelf hoe elk detail eruitziet.
+availability: OpnForm Cloud · Business-abonnement
+demo:
+  scene: sneaker
+  mark: circle
+  brand: Pace Design
+  event: Schoenen passen
+  icon: i-heroicons-paint-brush
+  variant: change
+  toggle: Eigen stijl toepassen
+  label: Pasafspraak
+  before: Standaardknoppen
+  after: Knop in huisstijl
+  detail: De knop past bij de schoenencollectie.
+  fallback: Het formulier gebruikt de standaardknop.
+---
+
+::feature-setup
+---
+title: Pas de knop aan met CSS
+guide: https://help.opnform.com/en/article/can-i-style-my-form-with-some-css-code-1v3dlr9/
+steps:
+  - title: Kies een thema
+    text: Stel de kleuren van de collectie in via het thema. Kies een detail zoals de afgeronde hoeken van de knop.
+    panel:
+      kind: input
+      title: Kies een thema
+      icon: i-heroicons-paint-brush
+      label: Aanpassing
+      value: Hoeken van de knop
+      action: Eigen CSS openen
+  - title: Pas de regel toe
+    text: Sla de regel op in de aangepaste CSS. Beperk die tot de knop en houd de focusrand zichtbaar.
+    panel:
+      kind: fields
+      title: Knopstijl
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Radius
+          - 12 px
+        - - Omtrek
+          - Zichtbaar
+  - title: Controleer elke toestand
+    text: Open de pagina op telefoon en computer. Gebruik het toetsenbord en controleer de foutmelding bij een leeg verplicht veld.
+    panel:
+      kind: checks
+      title: Controleer elke toestand
+      icon: i-heroicons-check
+      value: Pasafspraak
+      rows:
+        - - Focus
+          - Zichtbaar
+        - - Fouten
+          - Leesbaar
+---
+::
+
+::feature-example
+---
+title: Dezelfde knop voor de hele collectie
+snippet:
+  label: CSS
+  code: true
+  text: |-
+    button[type="submit"].btn {
+      border-radius: 12px;
+    }
+---
+Op de productpagina van een schoenenatelier kunnen klanten een pasafspraak aanvragen. De kleur klopt al, maar de andere knoppen op de site hebben ronde hoeken.
+
+Probeer een hoekstraal van 12 px op de verzendknop. Inspecteer de gepubliceerde knop om de selector te controleren. Druk op Tab en kijk of de focusrand zichtbaar blijft.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: form-customization
+    reason: Stel eerst de kleuren en het lettertype in via het thema.
+  - slug: custom-code
+    reason: Gebruik zo nodig een script om het gedrag aan te passen.
+---
+::
+
+::feature-platform
+Begin met het thema van OpnForm en voeg telkens één CSS-regel toe. Test de verzendknop met de muis, het toetsenbord en je telefoon voordat je iets anders wijzigt.
+::
+
+::feature-questions
+---
+items:
+  - question: Heb ik een script nodig voor CSS?
+    answer: Nee. Plak de stijlen in de CSS-editor. Gebruik het codegedeelte voor extra ondersteunde functies.
+  - question: Gelden de stijlen van mijn website in het iframe?
+    answer: Een iframe heeft een eigen document. Pas het thema of de CSS op het formulier toe en gebruik de stijl van je site eromheen.
+  - question: Kan ik een antwoord verplicht maken met CSS?
+    answer: Gebruik zichtbaarheid en logica voor verplichte velden. CSS verandert alleen het uiterlijk.
+  - question: Hoe test ik de stijl in het iframe?
+    answer: Publiceer de wijziging en open de directe link en je website. Verandert alleen de website, verplaats de regel naar de eigen CSS van het formulier.
+---
+::

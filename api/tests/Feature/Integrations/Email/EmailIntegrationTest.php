@@ -279,7 +279,6 @@ test('free user cannot update integration to other email addresses', function ()
     expect($errorMessage)->toContain('Please upgrade to the Pro plan to send to other email addresses.');
 });
 
-
 test('free user can create with email appearance settings but email notification does not use them', function (): void {
     $user = $this->actingAsUser();
     $workspace = $this->createUserWorkspace($user);

@@ -1,0 +1,101 @@
+---
+title: Creador de formularios de código abierto
+description: El núcleo de OpnForm está en GitHub bajo AGPLv3. Crea una encuesta y exporta las respuestas a CSV en OpnForm Cloud o en tu propio servidor.
+seo:
+  title: Editor de formularios de código abierto con API
+category: Código abierto y alojamiento
+order: 405
+benefit: Revisa el código y ejecuta tu propia instancia.
+availability: Núcleo de código abierto · AGPLv3
+demo:
+  scene: bridge
+  mark: bridge
+  brand: Common Works
+  event: Proyecto vecinal
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Ejecutar la versión de código abierto
+  label: Encuesta del barrio
+  before: Código en GitHub
+  after: Formulario en local
+  detail: La respuesta de prueba llega a tu instalación.
+  fallback: Puedes leer el código antes de instalarlo.
+---
+
+::feature-setup
+---
+title: Prueba la edición Community de OpnForm
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Consulta el código
+    text: Abre el repositorio de OpnForm. Comprueba qué funciones de tu encuesta cubre la licencia del núcleo y cuáles pertenecen a Enterprise.
+    panel:
+      kind: input
+      title: Consulta el código
+      icon: i-heroicons-code-bracket-square
+      label: Proyecto
+      value: OpnForm
+      action: Ver código fuente
+  - title: Monta una instancia de prueba
+    text: Sigue la guía de Docker en un entorno de prueba. Configura las URL, la base de datos, el almacenamiento y el correo.
+    panel:
+      kind: table
+      title: Instalación
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Edición
+          - Community
+        - - Alojamiento
+          - Tu servidor
+  - title: Envía una respuesta
+    text: Publica una encuesta corta. Envía un archivo y una respuesta, localiza ambos y prueba la exportación.
+    panel:
+      kind: checks
+      title: Envía una respuesta
+      icon: i-heroicons-check
+      value: Encuesta de prueba
+      rows:
+        - - Respuesta
+          - Guardado
+        - - CSV
+          - Exportado
+---
+::
+
+::feature-example
+---
+title: Una encuesta vecinal antes de elegir alojamiento
+---
+Common Works consulta al vecindario sobre una nueva pasarela. Antes de decidir el alojamiento, los voluntarios quieren seguir una respuesta desde el formulario hasta la exportación.
+
+Revisa el código público, instala Community en un servidor de prueba y envía un comentario. Búscalo en el panel y en el CSV. Compara el trabajo de mantener el servidor con el servicio gestionado.
+::
+
+::feature-related
+---
+title: Elige dónde alojar tus formularios
+items:
+  - slug: self-hosted-form-builder
+    reason: Publica la encuesta en tu servidor.
+  - slug: s3-file-storage
+    reason: Elige dónde guardar los archivos adjuntos.
+---
+::
+
+::feature-platform
+Para evaluar OpnForm, reproduce uno de tus formularios con datos de prueba. Comprueba una pregunta condicional, descarga las respuestas en CSV y prueba una integración de tu equipo. También puedes consultar el [código fuente](https://github.com/OpnForm/OpnForm).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo usar OpnForm sin gestionar un servidor?
+    answer: Sí. OpnForm Cloud se encarga del alojamiento. Puedes consultar el código en el repositorio público.
+  - question: ¿Todo el repositorio forma parte de Community?
+    answer: El núcleo es de código abierto bajo AGPLv3. Las funciones Enterprise tienen una licencia independiente.
+  - question: ¿Dónde aviso de un fallo en el núcleo?
+    answer: Abre una incidencia en GitHub con los pasos para reproducirla, un formulario mínimo y datos ficticios.
+  - question: ¿Cómo comparo Community y Cloud?
+    answer: Prueba tu formulario habitual en ambas. Compara los campos, los editores y las integraciones, y suma el tiempo de actualizaciones y copias de seguridad.
+---
+::

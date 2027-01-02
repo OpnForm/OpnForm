@@ -1,0 +1,102 @@
+---
+title: Albato integration
+description: Send new inquiries to Albato and map the name, email and project details into a CRM. Choose how your destination handles a returning contact.
+seo:
+  title: Create CRM contacts from forms with Albato
+category: Integrations
+order: 1040
+benefit: Create a contact from a new inquiry.
+availability: Albato account required
+demo:
+  scene: sofa
+  mark: gallery
+  brand: Room Index
+  event: Design consultations
+  icon: i-heroicons-squares-plus
+  variant: notification
+  toggle: Enable the automation
+  label: Consultation request
+  before: New form response
+  after: CRM contact created
+  detail: The preferred room and budget follow the contact.
+  fallback: The consultant still needs to create a contact.
+---
+
+::feature-setup
+---
+title: Send a showroom inquiry to a CRM
+steps:
+  - title: Start the automation
+    text: In Albato, choose OpnForm as the source, connect your account and select the submission trigger for the consultation form.
+    panel:
+      kind: input
+      title: Start the automation
+      icon: i-heroicons-squares-plus
+      label: Source
+      value: Design consultations
+      action: Add trigger
+  - title: Match the fields
+    text: Capture a sample request. Choose a contact action in your CRM and map name, email and room preferences into the appropriate fields.
+    panel:
+      kind: mapping
+      title: Contact details
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Email
+          - Contact
+        - - Room
+          - Notes
+  - title: Inspect the contact
+    text: Run the automation once and check the new contact and notes. Decide how your CRM should handle an email that already exists before enabling it.
+    panel:
+      kind: summary
+      title: Inspect the contact
+      icon: i-heroicons-document-text
+      value: Contact check
+      rows:
+        - - Room
+          - Living room
+        - - Records
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Give a designer context for the first call
+---
+A showroom visitor asks for help furnishing a living room. Before calling back, the designer wants to see the room and budget alongside the customer’s email in the CRM.
+
+In Albato, map the email to the contact and the room and budget to the notes. Submit a second request with the same test email. Check whether the CRM action updates the contact or adds a second one.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: pabbly
+    reason: Map the same consultation fields in a Pabbly Connect workflow.
+  - slug: email-fields
+    reason: Ask for an address the designer can use to arrange a visit.
+---
+::
+
+::feature-platform
+A design studio can keep an email address on the contact and store room preferences in a note. Test a second inquiry from the same address to check what the designer will see.
+
+[Connect Albato](/integrations/albato).
+::
+
+::feature-questions
+---
+items:
+  - question: Where do I connect the destination app?
+    answer: Choose and authorize the destination in Albato. Its available actions determine which records you can create or update.
+  - question: Can I test with an existing contact?
+    answer: Use a test contact to check whether the selected action updates a match or creates another record. Adjust the CRM action to fit the result you need.
+  - question: What if the contact appears but a field is empty?
+    answer: Compare the sample in Albato with the receiving app’s field type. Update the mapping and test one complete response and one without the optional detail.
+  - question: Which fields should I map first?
+    answer: Start with the destination’s required values and the field used to find an existing contact. Add optional details one at a time, then test a form that leaves them blank.
+---
+::

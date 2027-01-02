@@ -1,0 +1,100 @@
+---
+title: Incorporação com fundo transparente
+description: Deixe a cor ou a imagem do site aparecer atrás do formulário. Verifique o contraste dos textos, dos campos e das mensagens de erro.
+seo:
+  title: Incorpore um formulário com fundo transparente
+category: Compartilhamento e incorporação
+order: 735
+benefit: Integre o formulário ao visual do site.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: rooftop
+  mark: sun
+  brand: Terra Roof
+  event: Reserva de mesa
+  icon: i-heroicons-square-2-stack
+  variant: change
+  toggle: Usar fundo transparente
+  label: Formulário incorporado
+  before: Retângulo branco
+  after: Fundo da página visível
+  detail: O fundo da página continua atrás do formulário.
+  fallback: Um bloco branco separa o formulário da página.
+---
+
+::feature-setup
+---
+title: Mantenha o fundo da sua página
+steps:
+  - title: Abra o design
+    text: Abra as opções de design no editor. Localize o fundo do site que deve aparecer atrás dos campos.
+    panel:
+      kind: input
+      title: Design do formulário
+      icon: i-heroicons-square-2-stack
+      label: Posicionamento
+      value: Página do terraço
+      action: Abrir design
+  - title: Ative a transparência
+    text: Ative o fundo transparente e publique. A opção vale para o formulário incorporado.
+    panel:
+      kind: table
+      title: Fundo
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formulário
+          - Transparente
+        - - Página
+          - Creme
+  - title: Teste no site
+    text: Abra o site com o formulário. Deixe um campo obrigatório vazio e confira o contraste dos rótulos, do botão e da mensagem de erro.
+    panel:
+      kind: checks
+      title: Teste no site
+      icon: i-heroicons-check
+      value: Pedido de mesa
+      rows:
+        - - Etiquetas
+          - Legível
+        - - Fundo
+          - Combina
+---
+::
+
+::feature-example
+---
+title: Um formulário com a cara do terraço
+---
+A página de reservas da Terra Roof tem fundo creme. Um retângulo branco separa o formulário do restante da página.
+
+Ative o fundo transparente. Digite um nome longo e deixe um campo obrigatório vazio. Confira se dá para ler os rótulos e a mensagem de erro no fundo real do site.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: embed-forms
+    reason: Posicione o formulário junto ao cardápio.
+  - slug: popup-forms
+    reason: Abra a reserva em uma janela se faltar espaço.
+---
+::
+
+::feature-platform
+Um festival pode usar o mesmo formulário de voluntários na página de cada local. Teste no fundo mais claro e no mais escuro antes de escolher a cor do texto.
+::
+
+::feature-questions
+---
+items:
+  - question: Muda o fundo do meu site?
+    answer: Não. O formulário deixa aparecer o fundo da página. Escolha a cor no próprio site.
+  - question: A marca também desaparece?
+    answer: Controle a marca à parte nas opções de design.
+  - question: Como manter o texto legível sobre uma foto?
+    answer: Use uma área com poucos detalhes ou um painel de cor sólida. Revise rótulos, exemplos e erros.
+  - question: Por que ainda aparece uma área branca?
+    answer: Confira o bloco que contém o formulário. O site pode aplicar um fundo próprio atrás do formulário transparente.
+---
+::

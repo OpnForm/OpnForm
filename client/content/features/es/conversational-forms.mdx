@@ -1,0 +1,101 @@
+---
+title: Una pregunta a la vez
+description: Muestra una pregunta por pantalla para una encuesta, un pedido o una reserva. Adapta las siguientes preguntas a las respuestas anteriores.
+seo:
+  title: Formularios conversacionales con una pregunta por pantalla
+category: Creación de formularios
+order: 125
+benefit: Guía a cada persona de una pregunta a otra.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: kayak
+  mark: tide
+  brand: Paddle Bay
+  event: Alquiler de kayaks
+  icon: i-heroicons-rectangle-group
+  variant: change
+  toggle: Mostrar una pregunta cada vez
+  label: Reserva
+  before: Todos los campos juntos
+  after: 1 · Elige una ruta
+  detail: ¿Cuántas personas van a remar?
+  fallback: Se ve el formulario entero a la vez.
+---
+
+::feature-setup
+---
+title: Muestra una pregunta por pantalla
+guide: https://help.opnform.com/en/article/how-to-create-a-typeformstyle-onequestionatatime-form-focused-mode-1d5r5x/
+steps:
+  - title: Elige el modo enfocado
+    text: En las opciones de diseño, elige el modo que muestra una pregunta cada vez.
+    panel:
+      kind: input
+      title: Elige el modo enfocado
+      icon: i-heroicons-rectangle-group
+      label: Presentación
+      value: Una pregunta por vez
+      action: Aplicar diseño
+  - title: Lee cada pregunta por separado
+    text: Lee cada pregunta sin mirar la anterior. Añade una ayuda si cuesta entender una opción.
+    panel:
+      kind: table
+      title: Pregunta 1
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Instrucción
+          - Elige una ruta
+        - - Respuesta
+          - Vuelta a la bahía
+  - title: Prueba el recorrido
+    text: Prueba los botones en el móvil. Vuelve atrás y cambia la primera respuesta.
+    panel:
+      kind: summary
+      title: Prueba el recorrido
+      icon: i-heroicons-document-text
+      value: Siguiente pregunta
+      rows:
+        - - Tamaño del grupo
+          - 2 remeros
+        - - Progreso
+          - Paso 2
+---
+::
+
+::feature-example
+---
+title: Reservar un kayak en el muelle
+---
+Quienes alquilan un kayak consultan el mapa y reservan desde el móvil. En una lista larga es fácil pasar por alto la pregunta sobre la experiencia.
+
+Paddle Bay empieza por la ruta. Después pregunta cuántas personas van a remar y qué experiencia tienen. Cada pregunta ocupa su propia pantalla.
+::
+
+::feature-related
+---
+title: Mantén un diseño coherente
+items:
+  - slug: classic-forms
+    reason: Muestra toda la reserva en una sola página.
+  - slug: progress-bar
+    reason: Indica el progreso durante la inscripción.
+---
+::
+
+::feature-platform
+Para recomendar un producto, empieza con «¿Lo usarás dentro o fuera de casa?». En OpnForm, muestra la pregunta sobre resistencia a la lluvia solo a quien elija exterior.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Puedo mostrar varios campos juntos?
+    answer: Usa el modo clásico con saltos de página para mostrar grupos de preguntas.
+  - question: ¿Funciona la lógica condicional?
+    answer: Sí. Define las reglas en los campos y prueba cada recorrido con una respuesta distinta.
+  - question: ¿Tengo que rehacer las preguntas?
+    answer: No. Cambia la presentación en el editor y revisa la secuencia y las preguntas que se omiten.
+  - question: ¿Cuándo conviene el modo clásico?
+    answer: Cuando necesitas comparar datos, por ejemplo las fechas de ida y vuelta. Una pregunta por pantalla va bien para decisiones independientes.
+---
+::

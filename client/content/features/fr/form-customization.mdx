@@ -1,0 +1,100 @@
+---
+title: Thèmes et couleurs
+description: Vos boutons restent-ils lisibles sur fond sombre ? Choisissez un thème et une couleur d’accent, puis vérifiez le texte et les choix dans les deux modes.
+seo:
+  title: Personnaliser les couleurs et le thème d’un formulaire
+category: Design et marque
+order: 310
+benefit: Reprenez les couleurs et le style de votre marque.
+availability: Thèmes gratuits · Personnalisation avancée sur les offres payantes
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Séance de lancement
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Appliquer le thème de la boutique
+  label: Thème du formulaire
+  before: Thème par défaut
+  after: Noir · Orange
+  detail: Les boutons et les choix sélectionnés prennent la couleur d’accent.
+  fallback: L’invitation utilise les couleurs par défaut.
+---
+
+::feature-setup
+---
+title: Retrouver les couleurs d’une soirée d’écoute
+steps:
+  - title: Choisir un thème
+    text: Ouvrez les paramètres de design. Sélectionnez un thème proche de votre site et affichez un aperçu avec de vraies questions.
+    panel:
+      kind: input
+      title: Choisir un thème
+      icon: i-heroicons-swatch
+      label: Thème
+      value: Séance de lancement
+      action: Voir l’aperçu
+  - title: Régler les couleurs
+    text: Choisissez un fond clair ou sombre. Appliquez la couleur du visuel de la soirée aux éléments qui indiquent une action ou une sélection.
+    panel:
+      kind: fields
+      title: Couleurs
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mode
+          - Sombre
+        - - Accent
+          - Orange
+  - title: Comparer deux écrans
+    text: Ouvrez la page sur ordinateur et sur téléphone. Vérifiez le contraste du bouton, d’un choix sélectionné et d’une erreur de saisie.
+    panel:
+      kind: checks
+      title: Comparer deux écrans
+      icon: i-heroicons-check
+      value: Contraste
+      rows:
+        - - Boutons
+          - Visibles
+        - - Erreurs
+          - Lisibles
+---
+::
+
+::feature-example
+---
+title: Reconnaître la soirée dès l’inscription
+---
+Side B publie une affiche orange sur fond sombre pour ses soirées d’écoute. Les invités ouvrent le formulaire depuis cette affiche.
+
+L’organisateur reprend le fond sombre et l’orange pour le bouton. Il teste la sélection d’une séance pour vérifier qu’elle se distingue des créneaux encore disponibles.
+::
+
+::feature-related
+---
+title: Harmoniser la présentation
+items:
+  - slug: logos-and-covers
+    reason: Ajouter le logo et l’affiche de l’événement.
+  - slug: multilingual-forms
+    reason: Adapter la langue et le sens d’écriture des contrôles.
+---
+::
+
+::feature-platform
+Pour une billetterie, comparez une place sélectionnée, une option indisponible et le bouton de paiement sur le même fond. Chaque état doit rester identifiable, même sur un petit écran.
+::
+
+::feature-questions
+---
+items:
+  - question: Le formulaire peut-il suivre le mode clair ou sombre de l’appareil ?
+    answer: Oui, lorsque le réglage de thème le propose. Sélectionnez l’apparence du système et passez votre appareil du mode clair au mode sombre pour vérifier le résultat.
+  - question: Faut-il du CSS pour appliquer ma couleur de marque ?
+    answer: Commencez par la couleur d’accent dans l’éditeur. Pour un élément plus précis, utilisez le CSS personnalisé si votre offre le permet.
+  - question: Comment vérifier les couleurs avant de publier ?
+    answer: Sélectionnez une option, puis placez le curseur dans un champ et provoquez une erreur de validation. Contrôlez la lisibilité des libellés et des boutons dans chaque état.
+  - question: Mon logo reste-t-il visible en mode sombre ?
+    answer: Testez les deux apparences avec votre vrai logo. Si les parties foncées se confondent avec l’arrière-plan, utilisez une variante du logo qui reste lisible sur les deux fonds.
+---
+::

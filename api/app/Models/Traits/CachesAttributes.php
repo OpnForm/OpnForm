@@ -30,9 +30,7 @@ trait CachesAttributes
     public function remember(string $attribute, ?int $ttl, Closure $callback): mixed
     {
         if ($ttl === 0 || ! $this->exists) {
-            if (! isset($this->attributeCache[$attribute])) {
-                $this->attributeCache[$attribute] = value($callback);
-            }
+            $this->attributeCache[$attribute] ??= value($callback);
 
             return $this->attributeCache[$attribute];
         }
@@ -69,7 +67,7 @@ trait CachesAttributes
         $result = true;
 
         foreach ($this->cachableAttributes ?? [] as $attribute) {
-            $result = $this->forget($attribute) ? $result : false;
+            $result = $this->forget($attribute) && $result;
         }
 
         return $result;

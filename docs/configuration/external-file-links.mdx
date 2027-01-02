@@ -39,11 +39,16 @@ the message:
 3. Enable **Include submission data**.
 4. Enable **Display uploaded images inline**.
 
-The setting is disabled by default. GIF, JPEG, and PNG files up to 6 MB each
-appear vertically in the email and remain clickable through their secure file
-links. Images that are too large or incompatible stay available as readable
-file links without blocking the notification. Other uploaded file types also
-appear with their filename instead of exposing the raw API URL.
+This setting is off by default. OpnForm shows JPEG and PNG previews up to
+1,200 pixels on the longest side and 300 KB each. GIFs appear inline if they
+already fit both limits. Click a preview or filename to open the original
+through its secure link.
+
+OpnForm prioritizes your selected PDF attachments. It uses file links alone
+when it can't create a preview or when previews would push the encoded email
+over 8 MB. If the provider explicitly rejects the email for its size, OpnForm
+retries once without the previews and keeps the attached PDFs. You can check
+the integration history for any remaining size errors.
 
 <Warning>
     An image embedded in an email remains available in the recipient's mailbox.

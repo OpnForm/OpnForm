@@ -1,0 +1,98 @@
+---
+title: Registro de direcciones IP
+description: Registra la IP en una solicitud de soporte. Compárala con la hora, el lugar y la red indicada para investigar un problema de conexión.
+seo:
+  title: Registrar la dirección IP al enviar un formulario
+category: Respuestas
+order: 880
+benefit: Guarda la dirección IP con cada respuesta.
+availability: OpnForm Cloud · Plan Business
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Incidencias de red
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: Registrar direcciones IP
+  label: Aviso de red
+  before: Sin IP guardada
+  after: 192.0.2.14
+  detail: La dirección aparece junto al aviso.
+  fallback: Solo se conoce la sala indicada.
+---
+
+::feature-setup
+---
+title: Añade contexto a un aviso de red
+steps:
+  - title: Define el motivo
+    text: Define qué incidencia vas a investigar. Explica al principio qué recogerás y quién podrá consultarlo.
+    panel:
+      kind: input
+      title: Define el motivo
+      icon: i-heroicons-globe-alt
+      label: Tipo de problema
+      value: Wi-Fi del campus
+      action: Añadir pregunta
+  - title: Activa la recopilación
+    text: Activa el registro de IP en los ajustes de envío. Revisa el aviso antes de publicar.
+    panel:
+      kind: table
+      title: Datos de la respuesta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Número del aula
+          - Solicitado
+        - - Dirección IP
+          - Registrado
+  - title: Comprueba una respuesta
+    text: Envía una prueba. Comprueba con soporte la dirección registrada y el plazo de conservación.
+    panel:
+      kind: summary
+      title: Comprueba una respuesta
+      icon: i-heroicons-document-text
+      value: Revisión del aviso
+      rows:
+        - - Habitación
+          - B12
+        - - Dirección IP
+          - Presente
+---
+::
+
+::feature-example
+---
+title: ¿Qué red del campus necesita atención?
+---
+Varios estudiantes notifican fallos de wifi en el aula B12. Unos usan la red de invitados y otros la del campus. Soporte necesita contrastar los avisos con los registros de red.
+
+Explica para qué se recoge la IP. En un aviso de prueba, compara aula, hora y dirección con el registro correspondiente. Varias personas pueden compartir una IP, así que pregunta también por la red.
+::
+
+::feature-related
+---
+title: Trabaja con las respuestas
+items:
+  - slug: submission-retention
+    reason: Limita la conservación de los partes.
+  - slug: submission-management
+    reason: Consulta la habitación y la hora junto al informe.
+---
+::
+
+::feature-platform
+Un alumno puede avisar de un fallo de wifi usando datos móviles. La IP corresponde a la conexión del envío. Pide también el nombre de la red afectada para asignar el caso.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Una IP identifica a una persona?
+    answer: No. Varias personas pueden compartir red o proxy y la dirección puede cambiar. Contrástala con los datos del aviso.
+  - question: ¿Cómo distingo dos avisos de la misma red?
+    answer: Asigna una referencia única a cada respuesta. Conserva ambas y compara las salas y las horas antes de agruparlas en una incidencia.
+  - question: ¿Lo activo en todas las encuestas?
+    answer: Solo cuando haga falta. Explica el motivo y define quién puede consultar los datos.
+---
+::

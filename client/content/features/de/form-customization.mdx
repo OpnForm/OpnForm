@@ -1,0 +1,100 @@
+---
+title: Designs und Farben
+description: Sind die Schaltflächen auf dunklem Hintergrund gut lesbar? Wähle Design und Akzentfarbe und prüfe Text und Auswahl im hellen und dunklen Modus.
+seo:
+  title: Farben und Design eines Formulars anpassen
+category: Design und Branding
+order: 310
+benefit: Passe das Formular an dein Markendesign an.
+availability: Kostenlose Designs · Erweitertes Branding in kostenpflichtigen Tarifen
+demo:
+  scene: vinyl
+  mark: festival
+  brand: Side B
+  event: Plattenabend
+  icon: i-heroicons-swatch
+  variant: change
+  toggle: Shop-Design übernehmen
+  label: Formulardesign
+  before: Standarddesign
+  after: Dunkel · Mandarine
+  detail: Buttons und Auswahl tragen die Akzentfarbe.
+  fallback: Die Einladung zeigt die Standardfarben.
+---
+
+::feature-setup
+---
+title: Das Design des Plattenladens übernehmen
+steps:
+  - title: Thema auswählen
+    text: Teste im Designbereich ein Thema mit den echten Fragen zur Veranstaltung.
+    panel:
+      kind: input
+      title: Thema auswählen
+      icon: i-heroicons-swatch
+      label: Design
+      value: Plattenabend
+      action: Vorschau des Designs
+  - title: Farben anpassen
+    text: Wähle Akzentfarbe und hellen, dunklen oder automatischen Modus. Prüfe Schaltflächen, Auswahl und Tastaturfokus.
+    panel:
+      kind: fields
+      title: Aussehen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Modus
+          - Dunkel
+        - - Akzentfarbe
+          - Orange
+  - title: Ansichten vergleichen
+    text: Teste die Ansicht am Handy und am Rechner. Lass ein Pflichtfeld leer und prüfe, ob der Fehler gut zu lesen ist.
+    panel:
+      kind: checks
+      title: Ansichten vergleichen
+      icon: i-heroicons-check
+      value: Design-Überprüfung
+      rows:
+        - - Schaltflächen
+          - Sichtbar
+        - - Fehler
+          - Gut lesbar
+---
+::
+
+::feature-example
+---
+title: Vom Plattencover zur Anmeldung
+---
+Ein Plattenladen lädt mit einem dunkelblauen Cover und einem orangefarbenen Etikett zum Hörabend ein. Ein Klick auf das Motiv öffnet die Anmeldung.
+
+Wähle ein dunkles Design mit einem orangefarbenen Akzent. Wähle eine Uhrzeit und lass ein Pflichtfeld leer. Sind die Auswahl und die Fehlermeldung gut zu lesen?
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: logos-and-covers
+    reason: Zeige das Plattencover über der Einladung.
+  - slug: multilingual-forms
+    reason: Passe Sprache und Leserichtung ans Publikum an.
+---
+::
+
+::feature-platform
+Prüfe beim Ticketverkauf auf demselben Hintergrund einen gewählten Platz, einen gesperrten Platz und den Bezahlbutton. Alle drei sollten auf den ersten Blick unterscheidbar sein.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann das Formular dem Gerätemodus folgen?
+    answer: Wähle die Systemdarstellung, falls verfügbar, und prüfe den hellen und dunklen Modus.
+  - question: Brauche ich CSS für meine Markenfarbe?
+    answer: Nein. Nutze zuerst die Akzentfarbe. Für gezielte Anpassungen gibt es eigenes CSS.
+  - question: Wie prüfe ich die Farben?
+    answer: Wähle eine Option, setze den Fokus auf ein Feld und löse einen Fehler aus. Bleiben Beschriftungen und Schaltflächen lesbar?
+  - question: Bleibt mein Logo im dunklen Modus sichtbar?
+    answer: Prüfe beide Hintergründe. Wenn dunkle Buchstaben verschwinden, versuche eine helle Kontur oder einen einfarbigen Hintergrund.
+---
+::

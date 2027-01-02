@@ -2,8 +2,10 @@
 
 namespace App\Integrations\Handlers;
 
+use App\Service\Integrations\Email\EmailSizeException;
 use App\Service\Integrations\EmailDeliveryTracker;
 use App\Models\Integration\FormIntegrationsEvent;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use App\Notifications\Forms\FormEmailNotification;
@@ -46,11 +48,11 @@ trait TracksEmailIntegration
             } catch (\Throwable $trackingException) {
                 // A database outage after a possible send must not replay the notification job.
                 \Illuminate\Support\Facades\Log::error('Could not persist interrupted email outcome', [
-                    'tracking_id' => $this->emailTrackingId, 'exception_type' => get_class($trackingException),
+                    'tracking_id' => $this->emailTrackingId, 'exception_type' => $trackingException::class,
                 ]);
             }
             \Illuminate\Support\Facades\Log::error('Email integration processing failed', [
-                'tracking_id' => $this->emailTrackingId, 'exception_type' => get_class($e),
+                'tracking_id' => $this->emailTrackingId, 'exception_type' => $e::class,
             ]);
         }
         try {
@@ -63,7 +65,7 @@ trait TracksEmailIntegration
             // Reading delivery history must not replay an ordinary notification or stop other integrations.
             \Illuminate\Support\Facades\Log::error('Could not read final email outcome', [
                 'tracking_id' => $this->emailTrackingId,
-                'exception_type' => get_class($exception),
+                'exception_type' => $exception::class,
             ]);
 
             return $integrationEvent;
@@ -80,24 +82,47 @@ trait TracksEmailIntegration
     private function sendTrackedEmails(array $addresses): void
     {
         $tracker = app(EmailDeliveryTracker::class);
+        $template = new FormEmailNotification($this->event, $this->integrationData);
         foreach ($tracker->prepare($this->emailTrackingId, $addresses) as $recipientId => $recipient) {
             if ($recipient['status'] === 'invalid') {
                 continue;
             }
             $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'sending']);
             try {
-                $notification = new FormEmailNotification($this->event, $this->integrationData);
-                $notification->emailTracking = ['event' => $this->emailTrackingId, 'recipient' => $recipientId];
+                $notification = $template->forRecipient($this->emailTrackingId, $recipientId);
                 $this->emailSendAttempted = true;
-                Notification::route('mail', $recipient['address'])->notify($notification);
+                $this->notifyRecipient(Notification::route('mail', $recipient['address']), $notification, $tracker, $recipientId);
                 // If NotificationSending vetoed the send there is no NotificationSent event.
                 $record = \App\Models\Integration\FormIntegrationsEvent::where('tracking_id', $this->emailTrackingId)->first();
-                if (data_get($record?->data, "email.recipients.$recipientId.status") === 'sending') {
+                if (data_get($record?->data, "email.recipients.{$recipientId}.status") === 'sending') {
                     $tracker->recipient($this->emailTrackingId, $recipientId, ['status' => 'blocked', 'reason' => 'The application cancelled the notification.']);
                 }
             } catch (\Throwable $e) {
                 $tracker->failure($this->emailTrackingId, $recipientId, $e);
+                unset($e);
             }
+        }
+    }
+
+    private function notifyRecipient(
+        AnonymousNotifiable $notifiable,
+        FormEmailNotification $notification,
+        EmailDeliveryTracker $tracker,
+        string $recipientId,
+    ): void {
+        try {
+            $notifiable->notify($notification);
+        } catch (\Throwable $e) {
+            if (!EmailSizeException::isProviderRejection($e)
+                || !($retry = $notification->withoutPreviews())
+                || !$tracker->startImageFallback($this->emailTrackingId, $recipientId)) {
+                throw $e;
+            }
+
+            // Release the rejected message before the single retry for this recipient.
+            unset($e);
+            gc_collect_cycles();
+            $notifiable->notify($retry);
         }
     }
 }

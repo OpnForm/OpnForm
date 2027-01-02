@@ -1,0 +1,102 @@
+---
+title: Pabbly Connect integration
+description: Create a row or a task in another app when someone submits a form. Map the answers in Pabbly Connect and check the destination with a sample order.
+seo:
+  title: Connect form submissions to Pabbly Connect workflows
+category: Integrations
+order: 1045
+benefit: Automate the handoff to your next app.
+availability: Pabbly Connect account required
+demo:
+  scene: loom
+  mark: petal
+  brand: Thread House
+  event: Rug inquiries
+  icon: i-heroicons-link
+  variant: notification
+  toggle: Enable the workflow
+  label: Custom rug request
+  before: New inquiry
+  after: Order sheet updated
+  detail: The size and weave are ready for a quote.
+  fallback: The studio copies the measurements into the tracker.
+---
+
+::feature-setup
+---
+title: Pass a rug request to an order tracker
+steps:
+  - title: Select the trigger
+    text: Create a workflow in Pabbly Connect with OpnForm as the source. Connect the form account and select the custom rug request.
+    panel:
+      kind: input
+      title: Select the trigger
+      icon: i-heroicons-link
+      label: Source
+      value: Rug requests
+      action: Add trigger
+  - title: Capture a sample
+    text: Send an example order with dimensions and weave. Map those answers to the tracker’s columns and keep the measurement unit with the values.
+    panel:
+      kind: fields
+      title: Rug details
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Width
+          - 180 cm
+        - - Weave
+          - Flat
+  - title: Check the order
+    text: Run the action and compare the created entry with the submission. Test another width before enabling the workflow for new requests.
+    panel:
+      kind: summary
+      title: Check the order
+      icon: i-heroicons-document-text
+      value: Tracker row
+      rows:
+        - - Width
+          - 180 cm
+        - - Weave
+          - Flat
+---
+::
+
+::feature-example
+---
+title: Collect dimensions once for a custom rug
+---
+A weaving studio gets a request for a flat-woven rug 180 cm wide. The person checking the wool supply works from a shared order sheet.
+
+Map the width and weave to separate columns in Pabbly Connect. Send a test request and open the new row. The width column should contain 180 and its heading should specify centimeters.
+::
+
+::feature-related
+---
+title: Connect the rest of your workflow
+items:
+  - slug: number-fields
+    reason: Keep dimensions in a unit the workshop can calculate with.
+  - slug: albato
+    reason: Use Albato when the studio already manages its customer records there.
+---
+::
+
+::feature-platform
+For custom rugs, put width and length in separate columns and include the unit. A test order of 80 by 120 cm makes a reversed mapping easy to spot.
+
+[Connect Pabbly Connect](/integrations/pabbly).
+::
+
+::feature-questions
+---
+items:
+  - question: Can I send the same response to several apps?
+    answer: Choose the additional actions available in your Pabbly Connect account. Check each resulting record because apps may expect different value formats.
+  - question: Where do I change the destination columns?
+    answer: Edit the mapping on the destination step in Pabbly Connect. Capture a fresh sample after changing the form questions.
+  - question: How do I avoid mixing centimeters and inches?
+    answer: Make the unit explicit in the form and send it to the tracker along with the number. If you convert units in the workflow, compare the result with a known measurement.
+  - question: How do I check the workflow before accepting real orders?
+    answer: Submit two sample orders with different measurements. Check the destination row for each, including units and the order reference. Make sure a blank optional note does not stop the next step.
+---
+::

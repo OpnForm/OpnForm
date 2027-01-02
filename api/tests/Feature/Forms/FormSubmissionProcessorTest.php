@@ -238,7 +238,6 @@ it('returns no redirect for non-pro users', function (): void {
     ]);
 });
 
-
 describe('Clear Empty Fields On Update', function (): void {
     it('sends empty values when editing submission via unique URL', function (): void {
         $user = $this->actingAsBusinessUser();

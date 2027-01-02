@@ -1,0 +1,101 @@
+---
+title: Stripe payment forms
+description: Sell day passes, take a workshop fee or calculate a price from a quantity. Connect Stripe to OpnForm Cloud and review the total before customers pay.
+seo:
+  title: Stripe payment forms with fixed or calculated prices
+category: Form Fields
+order: 510
+benefit: Collect a fixed or calculated amount with Stripe.
+availability: Stripe account required
+demo:
+  scene: courtyard
+  mark: gallery
+  brand: Casa Azul
+  event: Pool day pass
+  icon: i-heroicons-credit-card
+  variant: change
+  toggle: Collect a payment
+  label: Two day passes
+  before: Request only
+  after: €40 via Stripe
+  detail: 2 passes × €20 · Payment step
+  fallback: Staff collect payment after registration.
+---
+
+::feature-setup
+---
+title: Connect a price to a form
+guide: https://help.opnform.com/en/article/how-to-collect-payment-svig30/
+steps:
+  - title: Connect Stripe
+    text: On OpnForm Cloud, connect the Stripe account that should receive payments. Confirm the intended account before you continue.
+    panel:
+      kind: input
+      title: Connect Stripe
+      icon: i-heroicons-credit-card
+      label: Payment provider
+      value: Stripe
+      action: Connect
+  - title: Choose the amount
+    text: Add a payment field and set the currency and price. For a quantity-based total, check the calculation with sample quantities.
+    panel:
+      kind: fields
+      title: Day passes
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Unit price
+          - €20
+        - - Quantity
+          - "2"
+  - title: Check the payment flow
+    text: Run a test using Stripe’s supported test setup. Compare the amount with the booking and check what the guest sees after payment.
+    panel:
+      kind: summary
+      title: Check the payment flow
+      icon: i-heroicons-document-text
+      value: Test checkout
+      rows:
+        - - Currency
+          - EUR
+        - - Total
+          - €40
+---
+::
+
+::feature-example
+---
+title: A day pass paid for at registration
+---
+A guesthouse sells pool passes for €20 each. Reception used to match each bank transfer to an email request.
+
+A guest chooses two passes and sees €40 at checkout. Before issuing the passes, open the booking and check both the quantity and the Stripe payment status.
+::
+
+::feature-related
+---
+title: Make the next question count
+items:
+  - slug: form-calculations
+    reason: Calculate a total from the number of passes in the order.
+  - slug: confirmation-emails
+    reason: Send the swimmer an email with the day pass details.
+---
+::
+
+::feature-platform
+A workshop charges €30 per group, whether two people attend or four. Use a fixed amount and collect group size separately for the instructor. Try both sizes and check that the amount at checkout stays at €30.
+
+[Set up Stripe payments](/integrations/stripe).
+::
+
+::feature-questions
+---
+items:
+  - question: How do I choose between a fixed and a calculated amount?
+    answer: Use a fixed price for a single membership fee. Use a calculation when the number of people or items changes the amount. Show the unit price beside the quantity.
+  - question: Do I need Stripe?
+    answer: This payment field uses a connected Stripe account on OpnForm Cloud. Check Stripe availability and fees for the account you plan to use.
+  - question: What should I check before accepting payments?
+    answer: Check the currency and try one pass, two passes and an empty quantity. At €20 per pass, the first two totals should be €20 and €40. Make quantity required so an empty order cannot go through.
+---
+::

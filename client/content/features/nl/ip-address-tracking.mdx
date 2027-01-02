@@ -1,0 +1,98 @@
+---
+title: IP-adressen vastleggen
+description: Leg het IP-adres vast bij een hulpvraag. Vergelijk bij een verbindingsprobleem het adres met tijdstip, locatie en het opgegeven netwerk.
+seo:
+  title: Een IP-adres bij een formulierreactie opslaan
+category: Reacties
+order: 880
+benefit: Bewaar het IP-adres bij elke reactie.
+availability: OpnForm Cloud · Business-abonnement
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Netwerkstoringen
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: IP-adressen vastleggen
+  label: Melding
+  before: Geen IP opgeslagen
+  after: 192.0.2.14
+  detail: Het adres staat bij de melding.
+  fallback: Alleen de ruimte is bekend.
+---
+
+::feature-setup
+---
+title: Voeg het IP-adres toe aan een storingsmelding
+steps:
+  - title: Bepaal het doel
+    text: Bepaal welke storing je onderzoekt. Leg vooraf uit wat je vastlegt en wie het mag zien.
+    panel:
+      kind: input
+      title: Bepaal het doel
+      icon: i-heroicons-globe-alt
+      label: Type probleem
+      value: Campuswifi
+      action: Vraag toevoegen
+  - title: Zet de registratie aan
+    text: Zet IP-registratie aan bij de verzendinstellingen. Lees de toelichting voor publicatie na.
+    panel:
+      kind: table
+      title: Ingezonden gegevens
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Lokaalnummer
+          - Gevraagd
+        - - IP-adres
+          - Geregistreerd
+  - title: Controleer een melding
+    text: Verstuur een proefmelding. Controleer met de helpdesk het bewaarde adres en de bewaartermijn.
+    panel:
+      kind: summary
+      title: Controleer een melding
+      icon: i-heroicons-document-text
+      value: Melding controleren
+      rows:
+        - - Ruimte
+          - B12
+        - - IP-adres
+          - Aanwezig
+---
+::
+
+::feature-example
+---
+title: Welk netwerk op de campus geeft problemen?
+---
+Studenten melden wifiproblemen in lokaal B12. Sommigen zitten op het gastnetwerk en anderen op het campusnetwerk. De helpdesk wil de meldingen naast de netwerklogboeken leggen.
+
+Leg uit waarom je het adres opslaat. Vergelijk bij een proefmelding het lokaal, tijdstip en adres met het logboek. Vraag ook naar het gebruikte netwerk, want meerdere mensen kunnen hetzelfde adres delen.
+::
+
+::feature-related
+---
+title: Antwoorden verwerken
+items:
+  - slug: submission-retention
+    reason: Beperk de bewaartijd van meldingen.
+  - slug: submission-management
+    reason: Bekijk de kamer en het tijdstip bij de melding.
+---
+::
+
+::feature-platform
+Een student kan een wifi-storing via mobiele data melden. Het IP-adres hoort bij de verbinding tijdens het versturen. Vraag daarom naar de naam van het getroffen netwerk voor je de melding doorzet.
+::
+
+::feature-questions
+---
+items:
+  - question: Identificeert een IP-adres een persoon?
+    answer: Nee. Mensen kunnen een netwerk of proxy delen en het adres kan veranderen. Vergelijk het met de melding.
+  - question: Hoe onderscheid ik twee meldingen op hetzelfde netwerk?
+    answer: Geef elke inzending een eigen kenmerk. Bewaar beide meldingen en vergelijk lokalen en tijden voordat je ze onder één incident schaart.
+  - question: Zet ik dit voor elke enquête aan?
+    answer: Alleen als het nodig is. Leg het doel uit en bepaal wie de gegevens mag zien.
+---
+::

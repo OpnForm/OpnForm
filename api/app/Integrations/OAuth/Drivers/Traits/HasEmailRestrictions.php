@@ -15,7 +15,7 @@ trait HasEmailRestrictions
      */
     public function setEmailRestrictions(array $emails): self
     {
-        $this->allowedEmails = array_map('strtolower', $emails);
+        $this->allowedEmails = array_map(strtolower(...), $emails);
         return $this;
     }
 

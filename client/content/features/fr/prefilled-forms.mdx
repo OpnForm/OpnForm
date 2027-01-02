@@ -1,0 +1,104 @@
+---
+title: Formulaires préremplis
+description: Utilisez le même formulaire pour plusieurs visites. Créez un lien par parcours pour que la bonne visite soit déjà sélectionnée à l’ouverture.
+seo:
+  title: Préremplir les champs d’un formulaire avec un lien
+category: Logique et validation
+order: 220
+benefit: Évitez de redemander les informations déjà connues.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: florence
+  mark: bridge
+  brand: Arno Walks
+  event: Visite de Florence
+  icon: i-heroicons-pencil-square
+  variant: field
+  toggle: Préremplir le parcours
+  label: Parcours
+  before: Choisir une visite
+  after: Florence · Vieille ville
+  detail: Il reste à choisir une date et à indiquer ses coordonnées.
+  fallback: Le visiteur doit retrouver le bon parcours.
+---
+
+::feature-setup
+---
+title: Préparer un lien par visite
+steps:
+  - title: Repérer le champ à remplir
+    text: Créez la question « Visite souhaitée » et ajoutez les circuits proposés. Vérifiez que les libellés sont faciles à distinguer.
+    panel:
+      kind: input
+      title: Repérer le champ à remplir
+      icon: i-heroicons-pencil-square
+      label: Champ cible
+      value: Nom de la visite
+      action: Définir une valeur par défaut
+  - title: Générer le lien
+    text: Dans les options de partage, choisissez le champ à préremplir et sélectionnez « Vieille ville ». Copiez le lien obtenu pour cette visite.
+    panel:
+      kind: fields
+      title: Visite de Florence
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Visite
+          - Vieille ville
+        - - Source
+          - Lien partagé
+  - title: Ouvrir une nouvelle session
+    text: Ouvrez le lien dans une fenêtre privée. Vérifiez le circuit sélectionné et envoyez une demande pour contrôler la valeur reçue.
+    panel:
+      kind: summary
+      title: Ouvrir une nouvelle session
+      icon: i-heroicons-document-text
+      value: Demande de visite
+      rows:
+        - - Ville
+          - Florence
+        - - Visite
+          - Vieille ville
+---
+::
+
+::feature-example
+---
+title: Une page par circuit, un seul formulaire
+snippet:
+  label: Exemple de paramètres d’URL
+  text: ?tour_id=Old+Town
+  code: true
+---
+Arno Walks propose plusieurs visites de Florence. Après avoir lu la page de la vieille ville, le visiteur a déjà choisi son circuit.
+
+Ajoutez ces paramètres au lien du formulaire. Remplacez `tour_id` par l’ID de votre champ texte et `Old+Town` par le nom de la visite encodé pour l’URL. Ouvrez le lien dans un nouvel onglet pour vérifier le résultat.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: hidden-fields
+    reason: Conserver une référence de campagne en arrière-plan.
+  - slug: auto-submit-links
+    reason: Enregistrer un choix simple à l’ouverture d’un lien préparé.
+---
+::
+
+::feature-platform
+À la fin d’une conférence, projetez un lien d’évaluation propre à chaque session. Laissez le titre de la session visible pour que le public puisse vérifier ce qu’il évalue.
+::
+
+::feature-questions
+---
+items:
+  - question: Une personne peut-elle modifier une réponse préremplie ?
+    answer: Oui, si le champ est modifiable. Traitez cette réponse comme une valeur de départ et vérifiez séparément les informations importantes.
+  - question: Quelles informations éviter dans le lien ?
+    answer: Évitez les données personnelles ou confidentielles. Une URL peut être copiée, enregistrée dans des journaux ou conservée dans l’historique du navigateur.
+  - question: Puis-je créer un lien différent pour chaque visite ?
+    answer: Oui. Gardez le même formulaire et générez un lien avec le parcours souhaité pour chaque visite. Ouvrez chaque lien avant de l’imprimer ou de le partager.
+  - question: Dois-je construire l’adresse à la main ?
+    answer: Dans les options de partage, ouvrez le préremplissage par URL. Renseignez les champs souhaités, copiez le lien généré et vérifiez les valeurs dans une nouvelle session.
+---
+::

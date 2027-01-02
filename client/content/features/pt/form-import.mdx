@@ -1,0 +1,98 @@
+---
+title: Importar formulários
+description: Importe as perguntas do Google Forms, Typeform, Tally ou Fillout. Revise os campos no OpnForm e salve uma cópia das respostas antigas.
+seo:
+  title: Importe formulários do Google Forms, Typeform, Tally ou Fillout
+category: Criação de formulários
+order: 130
+benefit: Mude de ferramenta sem redigitar as perguntas.
+availability: Plataformas de formulários compatíveis
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Corrida de rua
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Importar formulário
+  label: Inscrição
+  before: Formulário externo
+  after: Rascunho editável
+  detail: Nome · Distância · Tamanho da camiseta
+  fallback: A inscrição ainda está na outra plataforma.
+---
+
+::feature-setup
+---
+title: Transfira um formulário para o OpnForm
+steps:
+  - title: Escolha a origem
+    text: Para Google Forms, conecte o Google e use o link de edição. Para Typeform, Tally ou Fillout, cole o link público.
+    panel:
+      kind: input
+      title: Escolha a origem
+      icon: i-heroicons-arrow-down-on-square
+      label: Importar de
+      value: Google Forms
+      action: Iniciar importação
+  - title: Confira o rascunho
+    text: Confira a ordem, as opções e os avisos de conversão. Recrie o que faltar no editor.
+    panel:
+      kind: mapping
+      title: Campos importados
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Distância
+          - Escolha única
+        - - Tamanho da camisa
+          - Selecionar
+  - title: Teste o novo link
+    text: Envie um teste e confira as notificações antes de trocar o link ou a incorporação.
+    panel:
+      kind: summary
+      title: Teste o novo link
+      icon: i-heroicons-document-text
+      value: Inscrição para a corrida
+      rows:
+        - - Distância
+          - 10 km
+        - - Tamanho da camisa
+          - M
+---
+::
+
+::feature-example
+---
+title: Inscrições para a corrida em outra plataforma
+---
+Um clube de corrida montou a inscrição do ano passado em outra ferramenta. Para a próxima prova, quer atualizar o percurso e as distâncias.
+
+A equipe importa os campos compatíveis, revisa as opções e faz uma inscrição de teste. Depois troca o link no site do clube.
+::
+
+::feature-related
+---
+title: Continue criando seu formulário
+items:
+  - slug: no-code-form-builder
+    reason: Adicione uma pergunta sobre a corrida após a importação.
+  - slug: conditional-logic
+    reason: Mostre as perguntas certas para cada distância.
+---
+::
+
+::feature-platform
+Ao migrar uma pesquisa de clientes, envie os mesmos três casos de teste nas duas versões. Compare as perguntas seguintes e confira se a exportação inclui as colunas de que seu relatório precisa.
+::
+
+::feature-questions
+---
+items:
+  - question: O histórico de respostas é importado?
+    answer: A importação recria o formulário. Exporte o histórico separadamente no serviço anterior.
+  - question: Todos os ajustes ficam iguais?
+    answer: Compare campos, caminhos e integrações com o original. Cada plataforma oferece opções diferentes.
+  - question: Como evitar perder respostas na troca?
+    answer: Marque uma data, atualize links e incorporações e confira se ainda chegam respostas ao serviço antigo. Guarde a exportação com as datas.
+---
+::

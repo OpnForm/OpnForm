@@ -226,7 +226,7 @@ class GoogleFormsImporter extends AbstractImporter
 
         if ($labels !== []) {
             $property[$opnType]['options'] = array_map(
-                fn ($label): array => ['id' => $this->generateFieldId(), 'name' => $label],
+                fn (string $label): array => ['id' => $this->generateFieldId(), 'name' => $label],
                 $labels
             );
         }
@@ -293,10 +293,10 @@ class GoogleFormsImporter extends AbstractImporter
 
         $columns = $grid['columns']['options'] ?? [];
         $columnLabels = array_map(
-            fn ($col): string => $this->sanitizeText($col['value'] ?? '', 255),
+            fn (mixed $col): string => $this->sanitizeText($col['value'] ?? '', 255),
             $columns
         );
-        $columnLabels = array_filter($columnLabels, fn ($s): bool => $s !== '');
+        $columnLabels = array_filter($columnLabels, fn (string $s): bool => $s !== '');
 
         $rowLabels = [];
         foreach ($questions as $q) {

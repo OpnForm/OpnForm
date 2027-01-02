@@ -1,0 +1,99 @@
+---
+title: Codice personalizzato
+description: Carica un widget o uno script su un modulo con dominio personalizzato registrato. Usa l’SDK JavaScript per agire sulla pagina che lo contiene.
+seo:
+  title: Aggiungi JavaScript personalizzato a un modulo
+category: Condivisione e incorporamento
+order: 765
+benefit: Aggiungi uno script al modulo pubblicato.
+availability: OpnForm Cloud · Pro con dominio personalizzato registrato
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Candidature artistiche
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Carica il codice personalizzato
+  label: Pagina di candidatura
+  before: Pagina standard
+  after: Widget caricato
+  detail: Il fuso orario appare accanto al modulo.
+  fallback: Gli artisti hanno solo il programma stampato.
+---
+
+::feature-setup
+---
+title: Mostra il fuso orario nella domanda
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Controlla il dominio
+    text: Assegna al modulo un dominio personalizzato registrato. Verifica che lo spazio consenta codice a livello di modulo.
+    panel:
+      kind: input
+      title: Controlla il dominio
+      icon: i-heroicons-code-bracket
+      label: Dominio del modulo
+      value: apply.pulselive.example
+      action: Imposta dominio
+  - title: Inserisci il codice
+    text: Aggiungi lo script verificato nella sezione del codice personalizzato e salva. Lascia gli orari anche in testo.
+    panel:
+      kind: table
+      title: Codice personalizzato
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Ambito
+          - Questo modulo
+        - - Posizione
+          - Intestazione della pagina
+  - title: Prova entrambi i casi
+    text: Apri il link sul tuo dominio. Confronta il risultato con un’ora locale nota e prova la candidatura senza script.
+    panel:
+      kind: checks
+      title: Prova entrambi i casi
+      icon: i-heroicons-check
+      value: Prova di candidatura
+      rows:
+        - - Orario locale
+          - Corretto
+        - - Invia
+          - Funziona
+---
+::
+
+::feature-example
+---
+title: L’orario dell’esibizione nel giusto fuso
+---
+Un festival riceve candidature da più paesi. Prima di scegliere una prova, gli artisti vogliono conoscerne l’orario nel proprio fuso.
+
+Pulse Live aggiunge un convertitore al modulo sul proprio dominio. Controlla un orario noto in due fusi. Mantieni l’ora locale nelle domande nel caso in cui lo script non si carichi.
+::
+
+::feature-related
+---
+title: Prepara la pubblicazione
+items:
+  - slug: custom-css
+    reason: Adatta lo stile del convertitore e dei campi al sito del festival.
+  - slug: javascript-sdk
+    reason: Fai reagire la pagina all’invio della candidatura.
+---
+::
+
+::feature-platform
+Prova il widget di assistenza in una copia del modulo. Verifica che il pulsante di invio resti accessibile e che la richiesta parta anche se il widget non si carica.
+::
+
+::feature-questions
+---
+items:
+  - question: Metto il codice sul sito o nel modulo?
+    answer: Gestisci la pagina dal sito e le azioni interne dal codice del modulo. Prova link e incorporamento.
+  - question: Serve codice per cambiare un pulsante?
+    answer: Prova prima tema e opzioni del pulsante. Per stili specifici usa l’editor CSS su un piano compatibile.
+  - question: Serve un dominio proprio sul cloud?
+    answer: Sì. Dal piano Pro assegna al modulo un dominio personalizzato registrato. Codice per l’intero spazio e hosting autonomo hanno requisiti diversi.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Respostas ilimitadas
+description: Mantenha uma caixa de sugestões aberta o ano todo no OpnForm Cloud. Se uma oficina tiver poucas vagas, limite apenas as inscrições nessa oficina.
+seo:
+  title: Crie formulários grátis com respostas ilimitadas
+category: Respostas
+order: 825
+benefit: Colete respostas sem limite mensal.
+availability: Nuvem e hospedagem própria · Aplicam-se os termos de uso
+demo:
+  scene: plaza
+  mark: bridge
+  brand: Town Hall
+  event: Opinião da comunidade
+  icon: i-heroicons-inbox-stack
+  variant: change
+  toggle: Deixar o limite em branco
+  label: Sugestões
+  before: Limite de 100 respostas
+  after: Recebendo mais respostas
+  detail: Os moradores podem continuar enviando ideias.
+  fallback: O formulário fecha após 100 ideias.
+---
+
+::feature-setup
+---
+title: Mantenha uma caixa de sugestões aberta
+steps:
+  - title: Crie o formulário
+    text: Peça uma sugestão para a praça e deixe um campo opcional para detalhes. Confira os limites de anexos, se houver.
+    panel:
+      kind: input
+      title: Crie o formulário
+      icon: i-heroicons-inbox-stack
+      label: Pergunta
+      value: O que você mudaria?
+      action: Criar formulário
+  - title: Confira os limites
+    text: Deixe o limite de respostas vazio e retire prazos desnecessários. Publique o formulário.
+    panel:
+      kind: table
+      title: Opções de resposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Limite
+          - Nenhum
+        - - Prazo
+          - Nenhum
+  - title: Planeje a análise
+    text: Envie uma ideia e procure no painel. Defina quem revisa as propostas e quando exportar ou excluir os dados.
+    panel:
+      kind: checks
+      title: Planeje a análise
+      icon: i-heroicons-check
+      value: Caixa de sugestões
+      rows:
+        - - Ideia
+          - Recebido
+        - - Formulário
+          - Ainda aberto
+---
+::
+
+::feature-example
+---
+title: Novas ideias depois da reunião
+---
+A prefeitura pede sugestões para a praça. Uma associação pode divulgar o link dias depois da reunião e é difícil prever quantas respostas vão chegar.
+
+Deixe o limite e o prazo em branco. Distribua os dias de revisão entre a equipe. Se a consulta tiver uma data de encerramento, defina o prazo à parte sem estimar a participação.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: submission-limits
+    reason: Estabeleça um limite para um evento com vagas.
+  - slug: submission-retention
+    reason: Escolha por quanto tempo guardar as sugestões.
+---
+::
+
+::feature-platform
+Mantenha a pesquisa de bairro aberta durante várias campanhas. Use um campo de origem ou uma identificação de campanha para comparar as respostas do folheto e do boletim.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso encerrar ao atingir um número?
+    answer: Sim. Defina um limite em formulários com vagas. Deixe em branco para feedback contínuo.
+  - question: Os outros limites do plano deixam de valer?
+    answer: Não. Continuam valendo tamanho de arquivo, acesso a recursos pagos e condições de uso.
+  - question: Como revisar muitas sugestões?
+    answer: Filtre os pedidos atuais, consulte os resumos para ver repetições e exporte um CSV para outras análises.
+  - question: O que preparar para muitos envios?
+    answer: Confira anexos, volume de avisos e limites dos serviços conectados. Defina quem vai ler e com que frequência exportar.
+---
+::

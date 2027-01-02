@@ -1,0 +1,100 @@
+---
+title: Lavoro di squadra
+description: Invita un collega a esaminare le richieste e un altro a modificare le domande. Separa i progetti dei clienti in aree di lavoro diverse.
+seo:
+  title: Crea moduli in team e gestisci gli accessi
+category: Creazione di moduli
+order: 160
+benefit: Decidi chi può modificare i moduli del team.
+availability: OpnForm Cloud · Inviti con Pro, ruoli con Business
+demo:
+  scene: collective
+  mark: bridge
+  brand: Paper Union
+  event: Team dello studio
+  icon: i-heroicons-users
+  variant: change
+  toggle: Invita un collega
+  label: Spazio di lavoro
+  before: Solo il titolare
+  after: Invito inviato
+  detail: Il team può esaminare le richieste insieme.
+  fallback: Solo i membri attuali vedono le richieste.
+---
+
+::feature-setup
+---
+title: Condividi le richieste con il team
+steps:
+  - title: Scegli lo spazio di lavoro
+    text: Scegli lo spazio del cliente. Se i gruppi richiedono accessi diversi, separali in spazi distinti.
+    panel:
+      kind: input
+      title: Scegli lo spazio di lavoro
+      icon: i-heroicons-users
+      label: Spazio di lavoro
+      value: Paper Union
+      action: Visualizza i membri
+  - title: Invia un invito
+    text: Invita il coordinatore via email. Nei piani con ruoli, assegna la sola lettura a chi deve consultare le risposte.
+    panel:
+      kind: table
+      title: Invito
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Membro
+          - Sam
+        - - Stato
+          - In attesa
+  - title: Verifica l’accesso
+    text: Chiedigli di aprire una richiesta di prova. Decidete chi risponde e chi può cambiare le domande.
+    panel:
+      kind: checks
+      title: Verifica l’accesso
+      icon: i-heroicons-check
+      value: Controllo del team
+      rows:
+        - - Membro
+          - Iscritto
+        - - Richiesta
+          - Visibile
+---
+::
+
+::feature-example
+---
+title: Tutti i progetti dello studio in un unico posto
+---
+Da Paper Union una designer scrive le domande e un coordinatore esamina le richieste. A entrambi servono le ultime risposte prima di incontrare il cliente.
+
+Lo studio invita il coordinatore nello spazio del cliente con accesso in sola lettura. Lui prepara la riunione mentre la designer aggiorna le domande.
+::
+
+::feature-related
+---
+title: Segui ogni richiesta
+items:
+  - slug: submission-management
+    reason: Consulta le richieste di progetto nella tabella.
+  - slug: email-notifications
+    reason: Avvisa il designer incaricato di ogni nuova richiesta.
+---
+::
+
+::feature-platform
+Per una selezione del personale raccogli le candidature in uno spazio di lavoro dedicato. Dai accesso in lettura a chi le valuta e lascia la modifica delle domande e degli avvisi a chi coordina la selezione.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso limitare le modifiche di un collega?
+    answer: Sì. Business ed Enterprise offrono un ruolo di sola lettura per consultare le risposte senza cambiare le domande.
+  - question: L’invito vale per tutti i miei spazi?
+    answer: Invita la persona nello spazio necessario. Verifica a parte i membri di ogni spazio.
+  - question: Uso tag o spazi separati?
+    answer: Usa i tag per i progetti dello stesso gruppo. Se i clienti devono accedere a moduli e risposte diversi, separa gli spazi.
+  - question: Quale ruolo assegno a chi controlla?
+    answer: Per consultare le risposte basta la lettura. Riserva le modifiche a chi gestisce domande e impostazioni.
+---
+::

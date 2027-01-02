@@ -1,0 +1,98 @@
+---
+title: No-code form builder
+description: Need volunteers for an event? Add a shift selector and a required email field, share the signup link and check the roster in your responses table.
+seo:
+  title: No-code form builder for signups and requests
+category: Form Creation
+order: 105
+benefit: Build and publish a form without writing code.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Harvest day
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Add a question
+  label: Volunteer form
+  before: Contact form
+  after: Which shift works?
+  detail: Morning · Afternoon
+  fallback: Volunteers type their availability in the Message field.
+---
+
+::feature-setup
+---
+title: Go from an idea to a live form
+steps:
+  - title: Adapt a contact form
+    text: Choose Classic, then Contact form. Change the title to Harvest day and replace the welcome text with a short invitation to volunteer.
+    panel:
+      kind: input
+      title: Contact form
+      icon: i-heroicons-pencil-square
+      label: Form title
+      value: Harvest day
+      action: Create form
+  - title: Choose a shift
+    text: Keep Name and Email. Make Email required, remove Message and add a single-choice question with Morning and Afternoon as options.
+    panel:
+      kind: fields
+      title: Which shift works?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Choice 1
+          - Morning
+        - - Choice 2
+          - Afternoon
+  - title: Submit a test
+    text: Preview the questions, publish and submit a sample entry. Check the answers before distributing the link.
+    panel:
+      kind: summary
+      title: Submit a test
+      icon: i-heroicons-document-text
+      value: Volunteer response
+      rows:
+        - - Name
+          - Ari
+        - - Shift
+          - Morning
+---
+::
+
+::feature-example
+---
+title: A harvest day starts with one question
+---
+The orchard needs volunteers for two shifts. The organizer wants a count for the morning and another for the afternoon.
+
+Offer the two shifts as a single choice. Ask for a name and a way to get in touch, then sign up from your phone. Check that the shift appears next to the volunteer’s name.
+::
+
+::feature-related
+---
+title: Keep building your form
+items:
+  - slug: form-templates
+    reason: Adapt an event registration template to the harvest schedule.
+  - slug: form-import
+    reason: Bring over an existing harvest form and revise it in OpnForm.
+---
+::
+
+::feature-platform
+For a shift rota, add Morning and Afternoon as fixed choices. In OpnForm you can export the answers and count volunteers per shift without cleaning up variations like “AM” and “before lunch”.
+::
+
+::feature-questions
+---
+items:
+  - question: What happens when somebody sends the form?
+    answer: Each reply appears in Submissions. Turn on email notifications for the organizer or connect Google Sheets to share the signup list with the team.
+  - question: Can I change my form after publishing?
+    answer: Yes. Save the changes and test the public link again, especially after updating required fields or logic.
+  - question: Can I try the form before sending it to anyone?
+    answer: Yes. Preview the questions in the editor, then send a sample response through the published link before distributing it.
+---
+::

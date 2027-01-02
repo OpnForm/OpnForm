@@ -19,8 +19,6 @@ class GenerateAiForm implements ShouldQueue
 
     /**
      * Create a new job instance.
-     *
-     * @return void
      */
     public function __construct(public AiFormCompletion $completion)
     {
@@ -28,8 +26,6 @@ class GenerateAiForm implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {

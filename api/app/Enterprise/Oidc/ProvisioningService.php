@@ -3,6 +3,7 @@
 namespace App\Enterprise\Oidc;
 
 use App\Enterprise\Oidc\Exceptions\OidcAccountLinkRequiredException;
+use App\Enterprise\Oidc\Exceptions\OidcDomainVerificationRequiredException;
 use App\Enterprise\Oidc\Models\IdentityConnection;
 use App\Enterprise\Oidc\Models\UserIdentity;
 use App\Models\User;
@@ -84,6 +85,16 @@ class ProvisioningService
                         connectionId: $connection->id,
                         claims: $idTokenClaims,
                     );
+                }
+
+                // The domain may have changed during the exchange with the identity provider.
+                $verifiedAt = IdentityConnection::whereKey($connection->id)
+                    ->where('domain', $connection->domain)
+                    ->sharedLock()
+                    ->value('domain_verified_at');
+
+                if ($connection->domain_verified_at === null || $verifiedAt === null) {
+                    throw new OidcDomainVerificationRequiredException();
                 }
 
                 app(SelfHostedSeatLimitService::class)->assertCanCreateUser($email);

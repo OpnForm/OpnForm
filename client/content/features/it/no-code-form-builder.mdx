@@ -1,0 +1,98 @@
+---
+title: Creazione di moduli senza codice
+description: Cerchi volontari? Proponi i turni, chiedi un indirizzo email e condividi il link. Consulta le iscrizioni nella tabella delle risposte.
+seo:
+  title: Crea moduli online senza scrivere codice
+category: Creazione di moduli
+order: 105
+benefit: Pubblica un modulo senza scrivere codice.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: garden
+  mark: garden
+  brand: Grove Collective
+  event: Giornata di raccolta
+  icon: i-heroicons-pencil-square
+  variant: change
+  toggle: Aggiungi una domanda
+  label: Volontari
+  before: Modulo di contatto
+  after: Quale turno preferisci?
+  detail: Mattina · Pomeriggio
+  fallback: Ogni volontario scrive la propria disponibilità nel campo Message.
+---
+
+::feature-setup
+---
+title: Apri le iscrizioni senza programmare
+steps:
+  - title: Adatta un modulo di contatto
+    text: Scegli «Classico» e poi «Modulo di contatto». Cambia il titolo in «Giornata di raccolta» e sostituisci l’introduzione con un invito ai volontari.
+    panel:
+      kind: input
+      title: Modulo di contatto
+      icon: i-heroicons-pencil-square
+      label: Titolo del modulo
+      value: Giornata di raccolta
+      action: Crea modulo
+  - title: Proponi due turni
+    text: Mantieni Name ed Email. Rendi obbligatorio il campo Email, elimina Message e aggiungi una domanda a scelta singola con le opzioni Mattina e Pomeriggio.
+    panel:
+      kind: fields
+      title: Quale turno preferisci?
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Opzione 1
+          - Mattina
+        - - Opzione 2
+          - Pomeriggio
+  - title: Fai una prova
+    text: Controlla l’anteprima, pubblica e invia un’iscrizione di prova. Leggi la risposta prima di condividere il link.
+    panel:
+      kind: summary
+      title: Fai una prova
+      icon: i-heroicons-document-text
+      value: Risposta del volontario
+      rows:
+        - - Nome
+          - Ari
+        - - Turno
+          - Mattina
+---
+::
+
+::feature-example
+---
+title: Quanti volontari verranno al mattino?
+---
+Per la raccolta, chi gestisce il frutteto deve sapere quanti volontari arriveranno al mattino e quanti al pomeriggio.
+
+L’organizzatrice chiede il turno, il nome e un recapito. Prova il modulo sul telefono e manda il link ai vicini.
+::
+
+::feature-related
+---
+title: Continua a creare il modulo
+items:
+  - slug: form-templates
+    reason: Adatta un modello di iscrizione agli orari della raccolta.
+  - slug: form-import
+    reason: Importa il modulo della raccolta precedente e aggiornalo in OpnForm.
+---
+::
+
+::feature-platform
+Per preparare i turni offri due opzioni, “Mattina” e “Pomeriggio”. Esporta le risposte da OpnForm e conta i volontari per turno senza dover interpretare indicazioni come “prima di pranzo”.
+::
+
+::feature-questions
+---
+items:
+  - question: Dove trovo le risposte?
+    answer: Apri la tabella delle risposte. Avvisa l’organizzatore via email o condividi le iscrizioni in Google Sheets.
+  - question: Posso modificare dopo la pubblicazione?
+    answer: Sì. Salva e riprova il link pubblico, soprattutto se cambi regole o campi obbligatori.
+  - question: Come provo il modulo prima di condividerlo?
+    answer: Controlla le domande nell’anteprima e invia un’iscrizione dal link pubblicato.
+---
+::

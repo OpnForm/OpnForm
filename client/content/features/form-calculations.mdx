@@ -1,0 +1,110 @@
+---
+title: Form calculations
+description: Multiply a quantity by a price, add delivery or total a quiz score. Show the result in your form and reuse it in a confirmation or PDF.
+seo:
+  title: Form calculations for quotes, totals and quiz scores
+category: Logic & Validation
+order: 210
+benefit: Turn answers into a live total or score.
+availability: OpnForm Cloud · Free plan
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Team shirts
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Calculate the order total
+  label: 6 shirts × €15
+  before: Price per item only
+  after: €90 total
+  detail: The estimate changes when the quantity changes.
+  fallback: The buyer has to multiply the quantities.
+---
+
+::feature-setup
+---
+title: Calculate a total as answers change
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Add a numeric input
+    text: Create a quantity field and make the unit clear. Decide how an empty quantity should affect the estimate.
+    panel:
+      kind: input
+      title: Add a numeric input
+      icon: i-heroicons-calculator
+      label: Order quantity
+      value: Number of shirts
+      action: Add number
+  - title: Define a variable
+    text: In the formula editor, select the quantity field and multiply it by the unit price. Name the result so it is easy to reuse.
+    panel:
+      kind: fields
+      title: Order total
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantity
+          - "6"
+        - - Price
+          - €15
+  - title: Show the result
+    text: Show the result on the order form. Six shirts at €15 should cost €90. Change the quantity to two and confirm the estimate falls to €30.
+    panel:
+      kind: summary
+      title: Show the result
+      icon: i-heroicons-document-text
+      value: Order estimate
+      rows:
+        - - Items
+          - "6"
+        - - Total
+          - €90
+---
+::
+
+::feature-example
+---
+title: A team order with an optional discount
+snippet:
+  label: Order total in euros
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Quantity · Discount · Total
+---
+Cotton Club charges €15 per shirt and sometimes offers a discount on the whole order. Replace `{quantity}` and `{discount}` with your number fields using the formula editor. Enter the discount in euros.
+
+With no discount, six shirts cost €90 and five cost €75. IFBLANK uses zero when the discount is empty. Take €5 off the order for five shirts and check that the estimate drops to €70.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: ai-formula-assistant
+    reason: Draft the shirt pricing formula from a written rule.
+  - slug: payment-forms
+    reason: Use the verified total when taking payment for a team order.
+---
+::
+
+::feature-platform
+A print shop can quote a run of posters using quantity, unit price and a fixed setup fee. With 20 posters at €3 and a €10 setup fee, the estimate should read €70.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I use a result in a PDF?
+    answer: Yes. Insert the computed variable in a supported PDF template and preview it with sample answers.
+  - question: Does showing a price collect money?
+    answer: A calculation only displays an estimate. To collect money, configure a payment field and verify the charge separately. In a real checkout, use a discount that your business has approved.
+  - question: How do I check a formula before I share the order form?
+    answer: Try a single shirt, a larger order and an empty quantity. Work out the expected totals separately and compare each one with the preview.
+  - question: What happens when a number is missing?
+    answer: Decide what a blank means. A blank discount can default to zero with IFBLANK. For a missing quantity, ask the customer to enter it before relying on the total.
+---
+::

@@ -1,0 +1,100 @@
+---
+title: Logotipos e capas
+description: Coloque o logotipo acima das perguntas e use uma foto de capa para identificar o evento ou local. Confira o corte da imagem no celular.
+seo:
+  title: Adicione um logotipo e uma capa ao formulário
+category: Design e marca
+order: 320
+benefit: Mostre sua marca já na primeira tela.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: orchestra
+  mark: festival
+  brand: Allegro
+  event: Ensaio aberto
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Exibir capa da orquestra
+  label: Cabeçalho do convite
+  before: Só o título
+  after: Logo e foto do ensaio
+  detail: A orquestra aparece acima da primeira pergunta.
+  fallback: Só aparece o título do ensaio.
+---
+
+::feature-setup
+---
+title: Personalize o cabeçalho do convite
+steps:
+  - title: Escolha o logo
+    text: Envie um logotipo que fique claro mesmo em tamanho pequeno.
+    panel:
+      kind: input
+      title: Escolha o logo
+      icon: i-heroicons-photo
+      label: Marca
+      value: Allegro
+      action: Adicionar logo
+  - title: Adicione a capa
+    text: Escolha uma foto horizontal com espaço ao redor do tema. Se mostrar uma pergunta por tela, revise as opções de mídia de cada uma.
+    panel:
+      kind: table
+      title: Imagens do cabeçalho
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Logotipo
+          - Ativado
+        - - Capa
+          - Ensaio
+  - title: Confira o recorte
+    text: Teste em várias larguras. Confira o corte, o título e a primeira pergunta.
+    panel:
+      kind: checks
+      title: Confira o recorte
+      icon: i-heroicons-check
+      value: Visão do visitante
+      rows:
+        - - Logotipo
+          - Visível
+        - - Capa
+          - Cabe
+---
+::
+
+::feature-example
+---
+title: Um convite da orquestra
+---
+Uma orquestra convida o público para um ensaio aberto pelas newsletters de parceiros. Quem abre o convite precisa reconhecer o grupo.
+
+Inclua o logotipo da orquestra e uma foto horizontal do ensaio. Abra o convite no celular e veja se os músicos aparecem no recorte e se a primeira pergunta é fácil de encontrar.
+::
+
+::feature-related
+---
+title: Mantenha o mesmo estilo
+items:
+  - slug: form-customization
+    reason: Use as cores do cartaz da orquestra.
+  - slug: image-blocks
+    reason: Inclua um mapa dos assentos da sala.
+---
+::
+
+::feature-platform
+Se o local tem várias entradas, coloque o logo no topo e uma foto da porta certa junto à pergunta sobre a chegada. Indique o nome da entrada também por escrito.
+::
+
+::feature-questions
+---
+items:
+  - question: Logotipo ou capa?
+    answer: O logotipo identifica a organização. A capa mostra o contexto do evento. Use os dois se a primeira pergunta continuar fácil de encontrar.
+  - question: Posso colocar uma imagem mais abaixo?
+    answer: Sim. Insira um bloco de imagem ao lado da pergunta para mostrar um exemplo ou esquema.
+  - question: Onde colocar o assunto principal da capa?
+    answer: Perto do centro, com espaço nas bordas. Confira o corte no celular e em uma tela larga.
+  - question: E se o título ficar cortado no celular?
+    answer: Coloque nome, data e instruções no texto do formulário. Reserve a capa para a foto.
+---
+::

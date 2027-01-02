@@ -1,0 +1,102 @@
+---
+title: n8n-integratie
+description: Een klant bestelt 250 posters. Haal het formaat en aantal uit de reactie in n8n. Maak een taak voor de drukker of stuur de gegevens naar je eigen API.
+seo:
+  title: Een n8n-workflow starten vanuit een formulier
+category: Integraties
+order: 1030
+benefit: Start een n8n-workflow met formuliergegevens.
+availability: n8n-workflow vereist
+demo:
+  scene: press
+  mark: book
+  brand: Press Club
+  event: Drukwerk
+  icon: i-heroicons-share
+  variant: notification
+  toggle: Workflow koppelen
+  label: Nieuwe opdracht
+  before: Bestelling ontvangen
+  after: Workflow gestart
+  detail: Het bestand ligt klaar voor controle.
+  fallback: Het team moet de controle starten.
+---
+
+::feature-setup
+---
+title: Verwerk een drukopdracht met n8n
+steps:
+  - title: Voeg de trigger toe
+    text: Start een n8n-workflow met de OpnForm-trigger. Koppel je account en kies het drukwerkformulier.
+    panel:
+      kind: input
+      title: Voeg de trigger toe
+      icon: i-heroicons-share
+      label: OpnForm-trigger
+      value: Printopdrachten
+      action: Trigger toevoegen
+  - title: Maak de volgende stap
+    text: Zet het formaat en de oplage van een test in een taak. Wijs die toe aan de beoordelaar.
+    panel:
+      kind: fields
+      title: Controletaak
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Formaat
+          - A2
+        - - Exemplaren
+          - "250"
+  - title: Bekijk de uitvoering
+    text: Voer de workflow uit en vergelijk de gegevens met de taak. Activeer de workflow en stuur een nieuwe aanvraag.
+    panel:
+      kind: checks
+      title: Bekijk de uitvoering
+      icon: i-heroicons-check
+      value: Drukvoorbereiding
+      rows:
+        - - Workflow
+          - Voltooid
+        - - Taak
+          - Aangemaakt
+---
+::
+
+::feature-example
+---
+title: Een controle voor het drukken
+---
+Een ontwerper bestelt 250 posters op A2. De drukkerij wil elk bestand laten controleren door iemand met ervaring met dat formaat.
+
+Laat de inzending de workflow starten. Stuur A2 in n8n naar de postercontrole en neem de oplage op in de taak. Kijk of de uitvoering en de toegewezen taak allebei 250 exemplaren vermelden.
+::
+
+::feature-related
+---
+title: Automatiseer de vervolgstappen
+items:
+  - slug: webhooks
+    reason: Stuur de opdracht naar een intern HTTP-eindpunt.
+  - slug: activepieces
+    reason: Richt de controle zo nodig in Activepieces in.
+---
+::
+
+::feature-platform
+Zet papierformaat en oplage in de productietaak voor een drukopdracht. Zet de oplage in n8n om naar een getal voordat je er een wachtrij mee kiest.
+
+[n8n koppelen](/nl/integrations/n8n).
+::
+
+::feature-questions
+---
+items:
+  - question: Waar bewerk ik antwoorden?
+    answer: In de n8n-nodes na de OpnForm-trigger. Bekijk eerst de invoer van een test.
+  - question: Kan ik meerdere acties starten?
+    answer: Ja. Koppel de nodes en controleer het resultaat op elke bestemming.
+  - question: Moet ik OpnForm zelf hosten?
+    answer: Nee. Koppel n8n op een ondersteunde manier aan de OpnForm-installatie met je formulier.
+  - question: Waarom krijgt een node een lege waarde?
+    answer: Vergelijk de uitvoer van de trigger met de expressie in de node. Kijk of de vraag optioneel of verborgen was of een andere ID kreeg.
+---
+::

@@ -3,6 +3,12 @@
 return [
     'failed' => 'Adresse e-mail ou mot de passe incorrect.',
     'throttle' => 'Trop de tentatives de connexion. Réessayez dans :seconds secondes.',
+    'oidc_txt_missing' => 'L’enregistrement TXT est introuvable. Vérifiez le nom d’hôte et la valeur, puis attendez la propagation DNS avant de réessayer.',
+    'oidc_domain_changed' => 'Le domaine a changé. Actualisez la page et réessayez.',
+    'oidc_domain_verification_required' => 'Demandez à l’administrateur de votre espace de travail de vérifier le domaine SSO.',
+    'oidc_linked_subject' => 'Une nouvelle méthode de connexion SSO a été ajoutée à votre compte',
+    'oidc_linked_intro' => 'Vous pouvez désormais accéder à votre compte via la connexion unique (SSO) du domaine :domain.',
+    'oidc_linked_help' => 'Si vous n’avez pas ajouté cette méthode de connexion, contactez immédiatement le support.',
     'password_disabled' => 'La connexion par mot de passe est désactivée. Connectez-vous via OIDC.',
     'blocked' => 'Votre compte est bloqué. Contactez l’assistance.',
     'verification_throttle' => 'Trop de tentatives. Réessayez dans :seconds secondes.',

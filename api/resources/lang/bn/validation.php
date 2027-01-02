@@ -47,6 +47,7 @@ return [
     'image' => ':attribute অবশ্যই একটি ছবি হতে হবে।',
     'in' => 'নির্বাচিত :attribute অবৈধ।',
     'in_array' => ':attribute ক্ষেত্রটি :other এ বিদ্যমান নেই।',
+    'indisposable' => 'অস্থায়ী ইমেল ঠিকানা ব্যবহার করা যাবে না।',
     'integer' => ':attribute অবশ্যই একটি পূর্ণসংখ্যা হতে হবে।',
     'ip' => ':attribute অবশ্যই একটি বৈধ IP ঠিকানা হতে হবে।',
     'ipv4' => ':attribute অবশ্যই একটি বৈধ IPv4 ঠিকানা হতে হবে।',

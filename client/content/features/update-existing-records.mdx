@@ -1,0 +1,101 @@
+---
+title: Update existing records
+description: Use a boat ID, order number or asset tag to update a matching row. Send the full record each time. A new identifier creates a separate entry.
+seo:
+  title: Update an existing form response by a matching field
+category: Submissions
+order: 850
+benefit: Update a record without adding a duplicate.
+availability: OpnForm Cloud · Business plan
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Crew roster
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Match on boat ID
+  label: Boat R08
+  before: Two roster entries
+  after: One updated roster
+  detail: The latest crew size replaces the previous value.
+  fallback: A new entry creates another roster row.
+---
+
+::feature-setup
+---
+title: Maintain a roster with one row per boat
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Choose a stable key
+    text: Give every boat a distinct ID. Make that question required on the staff form so every update has a value to match.
+    panel:
+      kind: input
+      title: Choose a stable key
+      icon: i-heroicons-arrows-right-left
+      label: Match field
+      value: Boat ID
+      action: Require answer
+  - title: Set the update rule
+    text: Under Database Submission Action, choose Update existing record and select Boat ID. Include every answer you want to keep when you submit the new roster.
+    panel:
+      kind: mapping
+      title: Update settings
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Match
+          - Boat ID
+        - - Boat ID
+          - R08
+  - title: Submit a second lineup
+    text: Enter the same boat twice with different crew sizes. Check for one updated row. Then try another boat ID to confirm a new row appears.
+    panel:
+      kind: summary
+      title: Submit a second lineup
+      icon: i-heroicons-document-text
+      value: Boat R08
+      rows:
+        - - Crew size
+          - "8"
+        - - Records
+          - "1"
+---
+::
+
+::feature-example
+---
+title: One roster per racing boat
+---
+River Eight registers boat R08 with six rowers and the note “Bring spare oars”. Two more rowers join before the race.
+
+The coach sends R08 again with eight rowers and the same equipment note. Check that the table has one row for R08, a crew of eight and the reminder about the oars.
+::
+
+::feature-related
+---
+title: Work with the responses you collect
+items:
+  - slug: editable-submissions
+    reason: Let one coach revisit an existing entry with a personal edit link.
+  - slug: unique-submission-ids
+    reason: Give the desk a reference for each recorded submission.
+---
+::
+
+::feature-platform
+For equipment inspections, match on the asset tag. When a pump moves to another building, send its new location along with the maintenance date and service notes.
+::
+
+::feature-questions
+---
+items:
+  - question: What if several records share the same match value?
+    answer: The first matching record can be updated. Choose a stable, unique value and clean up duplicates before using the rule on a live roster.
+  - question: Is matching on a field an access control?
+    answer: No. Matching selects a record. Use a controlled workflow for staff and a private edit link when someone needs to change a specific personal response.
+  - question: What happens when the new value does not match any record?
+    answer: The form creates a new entry. Check for typing errors in the match field before using the resulting roster.
+  - question: What happens when the new submission leaves a field blank?
+    answer: A blank or omitted field can erase a previous answer. Even with Clear empty fields on update turned off, send all values you need to keep. Try the update on a sample record first.
+---
+::

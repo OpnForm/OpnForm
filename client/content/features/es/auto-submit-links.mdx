@@ -1,0 +1,100 @@
+---
+title: Enlaces de envío automático
+description: ¿Café o té para la reunión? Prepara un enlace por opción. Avisa de que abrirlo envía la respuesta y comprueba si el correo abre los enlaces automáticamente.
+seo:
+  title: Enviar un formulario rellenado al abrir un enlace
+category: Compartir e insertar
+order: 760
+benefit: Registra una respuesta al abrir un enlace.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: meeting
+  mark: bridge
+  brand: Breakfast Club
+  event: Reunión por la mañana
+  icon: i-heroicons-cursor-arrow-rays
+  variant: change
+  toggle: Enviar al abrir el enlace
+  label: Desayuno del equipo
+  before: Formulario rellenado
+  after: Café seleccionado
+  detail: El enlace envía la opción preparada al abrirse.
+  fallback: Hay que confirmar la respuesta elegida.
+---
+
+::feature-setup
+---
+title: Crea una encuesta de un clic
+steps:
+  - title: Prepara una opción
+    text: Crea una elección única. Prueba primero con una preferencia sin consecuencias, como un enlace con «Café» ya seleccionado.
+    panel:
+      kind: input
+      title: Prepara una opción
+      icon: i-heroicons-cursor-arrow-rays
+      label: Bebida para el desayuno
+      value: Café
+      action: Rellenar respuesta
+  - title: Activa el envío automático
+    text: Activa el envío automático en las opciones avanzadas de la URL. Avisa de que abrir el enlace registra la respuesta.
+    panel:
+      kind: table
+      title: Opciones de enlace
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Valor inicial
+          - Café
+        - - Envío automático
+          - Activado
+  - title: Prueba el enlace final
+    text: Prueba el canal real de envío. Revisa las aperturas repetidas y las vistas previas automáticas antes de compartir.
+    panel:
+      kind: checks
+      title: Prueba el enlace final
+      icon: i-heroicons-check
+      value: Respuesta de prueba
+      rows:
+        - - Bebida
+          - Café
+        - - Validación
+          - Completado
+---
+::
+
+::feature-example
+---
+title: Elegir el desayuno del equipo
+---
+El equipo prueba una encuesta de desayuno. El enlace «Votar por café» debe enviar la elección al abrirse.
+
+Envíatelo por el chat del equipo. Comprueba si hay una respuesta antes de pulsar y cuenta las filas tras abrirlo dos veces. Si las vistas previas o las repeticiones alteran el recuento, pide confirmación en el formulario.
+::
+
+::feature-related
+---
+title: Prepara la publicación
+items:
+  - slug: prefilled-forms
+    reason: Deja que cada persona revise su elección antes de enviarla.
+  - slug: custom-buttons
+    reason: Pide confirmación con un botón para decisiones importantes.
+---
+::
+
+::feature-platform
+Para una votación informal, prepara un enlace para café y otro para té. Prueba ambos en la aplicación de mensajería real. Si la vista previa automática puede registrar un voto, añade un paso de confirmación.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Una vista previa puede crear una respuesta involuntaria?
+    answer: Un sistema automático puede abrir el enlace antes que la persona. Exige un clic de envío si la decisión debe ser intencionada.
+  - question: ¿Se omiten los campos obligatorios?
+    answer: No. Se siguen aplicando las validaciones. Prueba un enlace incompleto para ver qué falta.
+  - question: ¿Incluyo datos privados del cliente?
+    answer: Evítalo. La URL puede quedar en mensajes, historial y registros. No uses la apertura como prueba de identidad.
+  - question: ¿Cuándo conviene un enlace prerrellenado normal?
+    answer: Cuando haya que revisar datos, dar permiso o confirmar un pedido. La persona puede corregirlos antes de enviar.
+---
+::

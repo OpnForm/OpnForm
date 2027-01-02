@@ -1,0 +1,100 @@
+---
+title: Datums- und Zeitfelder
+description: Frage nach einer Uhrzeit, einer Frist oder dem Mietzeitraum. Begrenze die erlaubten Daten und zeige das gewünschte Format an.
+seo:
+  title: Datum und Uhrzeit im Formular auswählen
+category: Formularfelder
+order: 530
+benefit: Ein Kalender für Termine und Buchungen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: skis
+  mark: summit
+  brand: Powder Line
+  event: Skiverleih
+  icon: i-heroicons-calendar-days
+  variant: field
+  toggle: Zeitraum erlauben
+  label: Mietzeitraum
+  before: 14. Februar
+  after: 14. bis 17. Februar
+  detail: Abholung um 09:00 Uhr · Ortszeit
+  fallback: Das Rückgabedatum fehlt.
+---
+
+::feature-setup
+---
+title: Einen Mietzeitraum erfassen
+steps:
+  - title: Datumsfeld wählen
+    text: Wähle für das Datumsfeld einen einzelnen Tag oder einen Zeitraum.
+    panel:
+      kind: input
+      title: Datumsfeld wählen
+      icon: i-heroicons-calendar-days
+      label: Mietdaten
+      value: Zeitraum
+      action: Anwenden
+  - title: Grenzen festlegen
+    text: Lege Format und erlaubte Tage fest. Prüfe bei einer Uhrzeit auch die Zeitzone.
+    panel:
+      kind: table
+      title: Mietzeitraum
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Vergangene Daten
+          - Aus
+        - - Zeitzone
+          - Paris
+  - title: Zeitraum testen
+    text: Teste den ersten und letzten zulässigen Tag und prüfe die gespeicherten Daten in der Tabelle.
+    panel:
+      kind: summary
+      title: Zeitraum testen
+      icon: i-heroicons-document-text
+      value: Anfrage für die Skiausrüstung
+      rows:
+        - - Beginn
+          - 14. Februar
+        - - Ende
+          - 17. Februar
+---
+::
+
+::feature-example
+---
+title: Ski abholen und zurückgeben
+---
+Ein Skiverleih braucht den ersten und letzten Miettag und die Abholzeit. In einem Textfeld tragen Familien die Termine in ganz unterschiedlichen Formaten ein.
+
+Wähle im Kalender den Zeitraum vom 14. bis 17. Februar und gib die Abholzeit separat an. Prüfe mit dem Verleih, ob alle drei Angaben in der Anfrage eindeutig sind.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: form-expiration
+    reason: Schließe die Buchung vor dem ersten Verleihtag.
+  - slug: form-calculations
+    reason: Schätze die Kosten anhand der Mietangaben.
+---
+::
+
+::feature-platform
+Beschrifte die Datumsfelder mit „Abholung“ und „Rückgabe“. Teste eine Rückgabe am selben Tag, wenn sie erlaubt ist, und ein Rückgabedatum vor der Abholung.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich vergangene Daten sperren?
+    answer: Ja. Lege die Datumsgrenzen fest und versuche, gestern auszuwählen.
+  - question: Reserviert der Kalender einen Platz?
+    answer: Er speichert den gewünschten Termin oder Zeitraum. Prüfe die Verfügbarkeit vor der Zusage im Buchungssystem.
+  - question: Wie vermeide ich eine Rückgabe vor der Abholung?
+    answer: Verwende einen Zeitraum für die Miete. Teste den ersten und letzten erlaubten Tag sowie Daten außerhalb der Grenzen.
+  - question: Was hilft bei mehreren Zeitzonen?
+    answer: Nenne die Zeitzone am Feld und in der Bestätigung. Teste aus einer anderen Zone und vergleiche gewählte und gespeicherte Uhrzeit.
+---
+::

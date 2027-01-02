@@ -1,0 +1,114 @@
+---
+title: Formulários incorporados
+description: Coloque um formulário de reserva abaixo das datas de visita no site. Também é possível exibir o formulário em uma janela flutuante ou em tela cheia.
+seo:
+  title: Incorpore um formulário ao seu site
+category: Compartilhamento e incorporação
+order: 705
+benefit: Receba respostas no seu próprio site.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Visitas à exposição
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Incorporar formulário de reserva
+  label: Página da exposição
+  before: Link para outra página
+  after: Formulário na página
+  detail: Escolha o horário logo abaixo da exposição.
+  fallback: A reserva fica em outro link.
+---
+
+::feature-setup
+---
+title: Inclua uma reserva na página da exposição
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Escolha o formulário
+    text: Publique o pedido de visita. Nas opções de compartilhamento, escolha a incorporação direta para mostrar a primeira pergunta.
+    panel:
+      kind: input
+      title: Escolha o formulário
+      icon: i-heroicons-code-bracket-square
+      label: Formulário
+      value: Visitas à exposição
+      action: Obter código
+  - title: Cole o código
+    text: Cole o código gerado em um bloco HTML abaixo dos horários. Publique a página da exposição.
+    panel:
+      kind: table
+      title: Layout da página
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Posição
+          - Abaixo dos horários
+        - - Exibir
+          - Na página
+  - title: Teste a página inteira
+    text: Abra o site no celular e no computador. Confira a altura da última etapa e envie uma solicitação pela página.
+    panel:
+      kind: checks
+      title: Teste a página inteira
+      icon: i-heroicons-check
+      value: Formulário incorporado
+      rows:
+        - - Celular
+          - Cabe
+        - - Solicitação
+          - Recebido
+---
+::
+
+::feature-example
+---
+title: Uma reserva ao lado das obras
+snippet:
+  label: Formulário na página · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+Uma galeria publica os horários da exposição. Na hora de pedir uma visita guiada, os visitantes querem consultar esses horários.
+
+Troque `gallery-tour` nos dois lugares pelo slug do formulário. Cole o HTML abaixo dos horários. Mantenha o SDK após o iframe para ajustar a altura no modo clássico quando aparecer outra pergunta.
+::
+
+::feature-related
+---
+title: Prepare a publicação
+items:
+  - slug: transparent-embeds
+    reason: Deixe o fundo da página da exposição aparecer.
+  - slug: javascript-sdk
+    reason: Conecte o formulário à agenda da galeria.
+---
+::
+
+::feature-platform
+Em um formulário de suporte sob um artigo de ajuda, passe o ID do artigo em um campo oculto. Teste duas páginas e confira o ID de cada pedido.
+::
+
+::feature-questions
+---
+items:
+  - question: Funciona em um criador de sites?
+    answer: Sim, se ele aceitar HTML ou um bloco compatível. Alguns editores removem scripts. Confira o site publicado.
+  - question: Preciso trocar o código ao editar uma pergunta?
+    answer: As alterações publicadas no mesmo formulário aparecem no site. Copie outro código se trocar o formulário ou as opções de incorporação.
+  - question: O site pode reagir ao envio?
+    answer: Sim. Use o SDK de JavaScript para ouvir o evento submit e atualizar a página após o envio bem-sucedido.
+  - question: Qual opção escolher?
+    answer: Insira o formulário junto do conteúdo, use um pop-up para uma ação opcional ou uma página inteira para uma inscrição longa. Teste no celular.
+---
+::

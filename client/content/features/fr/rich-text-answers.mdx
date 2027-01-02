@@ -1,0 +1,100 @@
+---
+title: Réponses en texte enrichi
+description: Laissez les candidats structurer leur proposition avec des titres, du texte en gras et des listes. Ils peuvent tout rédiger directement dans le formulaire.
+seo:
+  title: Proposer des réponses avec mise en forme dans un formulaire
+category: Champs de formulaire
+order: 560
+benefit: Facilitez la lecture des longues réponses.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Proposition de podcast
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Activer le texte enrichi
+  label: Plan de l’épisode
+  before: Texte simple
+  after: Titres et listes
+  detail: Introduction · Entretien · Questions du public
+  fallback: La proposition apparaît en un seul bloc.
+---
+
+::feature-setup
+---
+title: Recevoir une proposition structurée
+steps:
+  - title: Choisir le texte enrichi
+    text: Insérez un champ de texte enrichi à l’endroit où le candidat présente son idée. Gardez les coordonnées dans des champs distincts.
+    panel:
+      kind: input
+      title: Choisir le texte enrichi
+      icon: i-heroicons-document-text
+      label: Type
+      value: Texte enrichi
+      action: Ajouter le champ
+  - title: Donner une trame
+    text: Demandez une phrase d’introduction puis une liste des sujets à aborder. Précisez les éléments à faire ressortir.
+    panel:
+      kind: table
+      title: Plan d’épisode
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Introduction
+          - Une phrase
+        - - Sujets
+          - Liste
+  - title: Relire une proposition
+    text: Testez une réponse avec un nom en gras et trois sujets en liste. Vérifiez leur présentation à la lecture.
+    panel:
+      kind: summary
+      title: Relire une proposition
+      icon: i-heroicons-document-text
+      value: Relecture
+      rows:
+        - - Invité
+          - Identifié
+        - - Thèmes
+          - 3 points
+---
+::
+
+::feature-example
+---
+title: Présenter une idée d’épisode
+---
+Signal Radio reçoit des propositions d’invités. La production doit repérer le sujet principal avant de lire les idées de questions.
+
+Le candidat présente son invité en une phrase et ajoute trois angles sous forme de liste. L’équipe peut reprendre cette trame pendant la préparation de l’entretien.
+::
+
+::feature-related
+---
+title: Adapter la suite du formulaire
+items:
+  - slug: text-fields
+    reason: Réserver les champs courts aux noms et références.
+  - slug: file-upload-forms
+    reason: Joindre une présentation ou un dossier complet.
+---
+::
+
+::feature-platform
+Pour une demande de financement, proposez un résumé suivi des grandes étapes du projet. Gardez le montant demandé dans un champ numérique pour pouvoir comparer les dossiers.
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence avec un bloc de texte enrichi ?
+    answer: Un bloc de contenu affiche les consignes de l’auteur du formulaire. Un champ de texte enrichi permet au visiteur de structurer sa propre réponse.
+  - question: Faut-il vérifier les réponses exportées ?
+    answer: Oui. La mise en forme peut varier dans un e-mail ou une feuille de calcul. Envoyez un exemple avec des titres et une liste, puis ouvrez-le dans l’outil final.
+  - question: Quand préférer du texte simple ?
+    answer: Utilisez du texte simple pour les noms et titres à trier ou à copier dans un autre outil. Gardez le texte enrichi pour les descriptions structurées.
+  - question: Quelles informations placer dans un champ à part ?
+    answer: Séparez ce qui doit être filtré, additionné ou transmis selon une règle. Par exemple, recueillez le nom de l’invité à part et gardez le plan de l’émission dans le texte enrichi.
+---
+::

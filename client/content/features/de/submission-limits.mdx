@@ -1,0 +1,103 @@
+---
+title: Antwortlimit
+description: Nur vier Plätze im Malkurs? Begrenze das Formular auf vier Anmeldungen und schreibe die Nachricht, die danach beim Öffnen erscheint.
+seo:
+  title: Anzahl der Antworten auf ein Formular begrenzen
+category: Teilen und Einbetten
+order: 755
+benefit: Schließe die Anmeldung, wenn die Liste voll ist.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: workshop
+  mark: petal
+  brand: Color Room
+  event: Malkurse
+  icon: i-heroicons-users
+  variant: field
+  control: progress
+  percent: 100
+  toggle: Antwortzahl begrenzen
+  label: Anzahl der Plätze
+  before: Kein Limit
+  after: 4 von 4 Antworten
+  detail: Weitere Besucher sehen den Schließhinweis.
+  fallback: Weitere Anmeldungen sind nach der vierten möglich.
+---
+
+::feature-setup
+---
+title: Den Workshop auf vier Anmeldungen begrenzen
+steps:
+  - title: Obergrenze festlegen
+    text: Bitte um eine Anmeldung pro Person. Vier Einträge entsprechen so vier Anfragen.
+    panel:
+      kind: input
+      title: Obergrenze festlegen
+      icon: i-heroicons-users
+      label: Anmeldungen
+      value: "4"
+      action: Limit festlegen
+  - title: Hinweis formulieren
+    text: Setze das Limit auf vier und nenne in der Meldung den nächsten Workshoptermin.
+    panel:
+      kind: table
+      title: Workshop-Einstellungen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Begrenzung
+          - 4 Antworten
+        - - Nachricht
+          - Nächster Kurs
+  - title: Weitere Anmeldung testen
+    text: Sende in einer Testkopie vier Anmeldungen. Öffne den Link erneut und prüfe, was die fünfte Person sieht.
+    panel:
+      kind: checks
+      title: Weitere Anmeldung testen
+      icon: i-heroicons-check
+      value: Kursanmeldung
+      rows:
+        - - Vierte Anmeldung
+          - Akzeptiert
+        - - Nächster Besucher
+          - Geschlossen
+          - true
+---
+::
+
+::feature-example
+---
+title: Vier Staffeleien im Atelier
+---
+Color Room hat vier Staffeleien. Jeder Teilnehmer meldet sich einzeln an. So kann die Lehrerin die Plätze anhand der Antworten zählen.
+
+Begrenze ein Testformular auf vier Antworten. Sende die vierte Anmeldung und öffne das Formular als neuer Besucher. Jetzt sollte der nächste Kurstermin erscheinen.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: unlimited-submissions
+    reason: Lass eine Interessentenliste ohne Obergrenze offen.
+  - slug: custom-thank-you-pages
+    reason: Nenne nach dem Absenden den Termin für die Rückmeldung.
+---
+::
+
+::feature-platform
+Begrenze einen Kurs mit vier Plätzen auf vier Antworten, wenn jede Person genau einen Platz bucht. Bei Gruppenbuchungen musst du die Personenzahlen pro Antwort addieren.
+::
+
+::feature-questions
+---
+items:
+  - question: Zählt eine Gruppenbuchung mehrfach?
+    answer: Nein. Drei Plätze in einer Familienanmeldung sind eine Antwort. Verwalte die Anzahl der Plätze separat.
+  - question: Kann ich das Limit nach dem Ende erhöhen?
+    answer: Ja. Erhöhe es bei zusätzlichen Staffeleien und prüfe, ob eine andere Regel das Formular geschlossen hält.
+  - question: Gilt das Limit monatlich für mein Konto?
+    answer: Nein. Du legst es pro Formular fest. Andere Formulare können weiter Antworten erhalten.
+  - question: Wie teste ich das Limit?
+    answer: Erlaube in einer Kopie zwei Antworten. Sende zweimal ab und prüfe beim erneuten Öffnen die Abschlussmeldung. So bleiben Tests aus der Gästeliste.
+---
+::

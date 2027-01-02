@@ -1,0 +1,98 @@
+---
+title: Afbeeldingsblokken
+description: Plaats een voorbeeldfoto, zaalplattegrond of maattekening boven een vraag. De afbeelding blijft tijdens het invullen zichtbaar.
+seo:
+  title: Een afbeelding tussen twee vragen invoegen
+category: Ontwerp en huisstijl
+order: 350
+benefit: Geef mensen een visueel voorbeeld.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: birds
+  mark: garden
+  brand: River Watch
+  event: Waarnemingen
+  icon: i-heroicons-photo
+  variant: change
+  toggle: Voorbeeldfoto toevoegen
+  label: Vogel herkennen
+  before: Alleen tekst
+  after: Foto van een ijsvogel
+  detail: Let op de blauwe rug en oranje borst.
+  fallback: Er is alleen een beschrijving in tekst.
+---
+
+::feature-setup
+---
+title: Zet een voorbeeldfoto bij de vraag
+steps:
+  - title: Voeg een foto toe
+    text: Zet een afbeeldingsblok bij de vraag. Kies een scherpe foto die je mag publiceren.
+    panel:
+      kind: input
+      title: Voeg een foto toe
+      icon: i-heroicons-photo
+      label: Afbeelding
+      value: IJsvogel
+      action: Afbeelding toevoegen
+  - title: Benoem de kenmerken
+    text: Pas de grootte aan en beschrijf het herkenningspunt van de vogel. De vraag moet ook zonder foto duidelijk zijn.
+    panel:
+      kind: table
+      title: Veldgids
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Rug
+          - Blauw
+        - - Borst
+          - Oranje
+  - title: Bekijk het voorbeeld
+    text: Controleer op je telefoon of de vogel en de keuzes goed zichtbaar zijn.
+    panel:
+      kind: summary
+      title: Bekijk het voorbeeld
+      icon: i-heroicons-document-text
+      value: Vogeltelling
+      rows:
+        - - Afbeelding
+          - Zichtbaar
+        - - Bijschrift
+          - Opgenomen
+---
+::
+
+::feature-example
+---
+title: Een vogelgids in het formulier
+---
+Vrijwilligers melden vogels in een natuurgebied langs de rivier. Beginners herkennen de kleuren van een ijsvogel vaak eerder dan de naam.
+
+Zet een foto boven de vraag en beschrijf de blauwe rug en oranje borst in het bijschrift. Met ‘Ik weet het niet zeker’ kan iemand een waarneming melden zonder te gokken.
+::
+
+::feature-related
+---
+title: Vervolgvragen aanpassen
+items:
+  - slug: image-choice-questions
+    reason: Laat de waarnemer de juiste foto kiezen.
+  - slug: camera-upload-forms
+    reason: Vraag een foto van de waargenomen vogel.
+---
+::
+
+::feature-platform
+Zet bij de vraag naar de borstomvang een maattekening. Beschrijf ook waar het meetlint hoort en zet de eenheid in de veldnaam.
+::
+
+::feature-questions
+---
+items:
+  - question: Kunnen bezoekers zelf foto’s toevoegen?
+    answer: Gebruik daarvoor een bestandsveld met beeld- of cameraopties. Een afbeeldingsblok toont jouw foto.
+  - question: Hoe laat ik iemand een afbeelding kiezen?
+    answer: Gebruik antwoordopties met afbeeldingen om de keuze vast te leggen. Een afbeeldingsblok dient als voorbeeld.
+  - question: Hoe leg ik uit wat er te zien is?
+    answer: Zet een zin naast de foto. Noem bij een vogeltelling de soort en de kenmerken om op te letten, ook op een klein scherm.
+---
+::

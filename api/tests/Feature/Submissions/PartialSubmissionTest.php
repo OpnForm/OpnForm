@@ -1,8 +1,53 @@
 <?php
 
 use App\Models\Forms\FormSubmission;
+use App\Service\Storage\FileUploadPathService;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+it('reevaluates conditional prefills and required fields when completing a draft', function (): void {
+    $user = $this->actingAsBusinessUser();
+    $start = (string) Str::uuid();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'computed_variables' => [['id' => 'cv_start', 'name' => 'Start date', 'formula' => '{'.$start.'}']],
+        'properties' => [
+            ['id' => $start, 'name' => 'Start', 'type' => 'date'],
+            ['id' => 'end', 'name' => 'End', 'type' => 'date', 'with_time' => false],
+            [
+                'id' => 'note', 'name' => 'Note', 'type' => 'text', 'required' => true, 'prefill' => 'Same day',
+                'logic' => [
+                    'conditions' => ['value' => [
+                        'property_meta' => ['id' => 'end', 'type' => 'date', 'with_time' => true],
+                        'operator' => 'equals',
+                        'value' => '<span mention-field-id="cv_start">Start date</span>',
+                    ]],
+                    'actions' => ['hide-block'],
+                ],
+            ],
+        ],
+    ]);
+    $url = route('forms.answer', $form->slug);
+    $data = [$start => '2026-12-24T11:00:00Z', 'end' => '2026-12-24T16:00:00Z', 'cv_start' => '2026-12-25'];
+
+    $hash = $this->postJson($url, $data + ['is_partial' => true])->assertSuccessful()->json('submission_hash');
+    $submission = $form->submissions()->sole();
+    expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL)
+        ->and($submission->data['note'])->toBe('Same day');
+
+    $data['submission_hash'] = $hash;
+    $this->postJson($url, $data + ['is_partial' => true, 'note' => 'Provided'])->assertSuccessful();
+    expect($submission->refresh()->data['note'])->toBe('Provided');
+
+    $this->postJson($url, ['end' => '2026-12-25'] + $data)
+        ->assertUnprocessable()->assertJsonValidationErrors('note');
+
+    $this->postJson($url, $data)->assertSuccessful();
+    expect($submission->refresh()->status)->toBe(FormSubmission::STATUS_COMPLETED)
+        ->and($submission->data['note'])->toBe('Same day');
+});
 
 it('can submit form partially and complete it later using submission identifier', function (): void {
     $user = $this->actingAsBusinessUser();
@@ -42,6 +87,28 @@ it('can submit form partially and complete it later using submission identifier'
     $submission = FormSubmission::first();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data)->toHaveKey(array_key_first($completeData));
+});
+
+it('distinguishes a completed draft from an explicit edit or a new answer', function (): void {
+    $user = $this->actingAsBusinessUser();
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'editable_submissions' => true,
+    ]);
+    $url = route('forms.answer', $form->slug);
+    $answer = $this->generateFormSubmissionData($form);
+    $hash = $this->postJson($url, $answer + ['is_partial' => true])
+        ->assertSuccessful()->json('submission_hash');
+    $this->postJson($url, $answer + ['submission_hash' => $hash])->assertSuccessful();
+
+    $this->postJson($url, $answer + ['submission_hash' => $hash])
+        ->assertConflict()
+        ->assertJsonPath('code', 'draft_completed');
+    $this->postJson($url, $answer + ['submission_id' => $hash])->assertSuccessful();
+    expect($form->submissions()->count())->toBe(1);
+
+    $this->postJson($url, $answer)->assertSuccessful();
+    expect($form->submissions()->count())->toBe(2);
 });
 
 it('can update partial submission multiple times', function (): void {
@@ -382,11 +449,13 @@ it('allows partial submissions on enterprise tier forms', function (): void {
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
 });
 
-it('cannot revert a completed submission back to partial', function (): void {
+it('ignores a late autosave without moving uploads or reopening the completed draft', function (bool $editable, bool $matchByEmail): void {
+    Storage::fake();
     $user = $this->actingAsBusinessUser();
     $workspace = $this->createUserWorkspace($user);
     $form = $this->createForm($user, $workspace, [
-        'enable_partial_submissions' => true
+        'enable_partial_submissions' => true,
+        'editable_submissions' => $editable,
     ]);
 
     $targetField = collect($form->properties)->where('name', 'Name')->first();
@@ -412,21 +481,38 @@ it('cannot revert a completed submission back to partial', function (): void {
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
 
-    // Step 3: Try to send another partial submission with the same hash
+    // The first autosave can arrive without a hash and still match the completed response.
     $latePartialData = $this->generateFormSubmissionData($form, [$targetField['id'] => 'Late partial update']);
+    $uuid = '550e8400-e29b-41d4-a716-446655440001';
+    $file = 'late_' . $uuid . '.pdf';
+    Storage::put(FileUploadPathService::getTmpFileUploadPath($uuid), 'late upload');
+    $latePartialData[collect($form->properties)->firstWhere('type', 'files')['id']] = [$file];
     $latePartialData['is_partial'] = true;
-    $latePartialData['submission_hash'] = $submissionHash;
+    if ($matchByEmail) {
+        $email = collect($form->properties)->firstWhere('type', 'email')['id'];
+        $form->update(['database_fields_update' => [$email]]);
+        $latePartialData[$email] = $completeData[$email];
+    } else {
+        $latePartialData['submission_hash'] = $submissionHash;
+    }
 
     $this->postJson(route('forms.answer', $form->slug), $latePartialData)
         ->assertSuccessful()
         ->assertJsonPath('submission_hash', $submissionHash);
+
+    Storage::assertExists(FileUploadPathService::getTmpFileUploadPath($uuid));
+    Storage::assertMissing(FileUploadPathService::getFileUploadPath($form->id, $file));
 
     // Verify the completed submission was not overwritten
     expect($form->submissions()->count())->toBe(1);
     $submission->refresh();
     expect($submission->status)->toBe(FormSubmission::STATUS_COMPLETED);
     expect($submission->data[$targetField['id']])->toBe('Complete');
-});
+})->with([
+    'draft hash' => [false, false],
+    'draft hash with edits enabled' => [true, false],
+    'email match without a hash' => [false, true],
+]);
 
 it('validates required fields when is_partial sent to form without partial submissions', function (): void {
     $user = $this->actingAsBusinessUser();
@@ -554,3 +640,55 @@ it('saves a partial submission with answers that are still being typed', functio
     expect($submission->status)->toBe(FormSubmission::STATUS_PARTIAL);
     expect($submission->data[$ids['email']])->toBe('john@');
 });
+
+it('evaluates computed variables once per set of submission inputs', function (bool $partial): void {
+    $user = $this->actingAsBusinessUser();
+    $source = (string) Str::uuid();
+    $properties = [['id' => $source, 'name' => 'Quantity', 'type' => 'number']];
+    for ($i = 0; $i < 12; $i++) {
+        $properties[] = [
+            'id' => 'note_'.$i, 'name' => 'Note '.$i, 'type' => 'text', 'required' => true, 'prefill' => 'Hidden',
+            'logic' => [
+                'conditions' => ['value' => [
+                    'property_meta' => ['id' => 'cv_total', 'type' => 'computed', 'result_type' => 'number'],
+                    'operator' => 'greater_than', 'value' => 10,
+                ]],
+                'actions' => ['hide-block'],
+            ],
+        ];
+    }
+    $form = $this->createForm($user, $this->createUserWorkspace($user), [
+        'enable_partial_submissions' => true,
+        'properties' => $properties,
+        'computed_variables' => [
+            ['id' => 'cv_total', 'name' => 'Total', 'formula' => '{cv_amount} + 1'],
+            ['id' => 'cv_amount', 'name' => 'Amount', 'formula' => '{'.$source.'} * 2'],
+        ],
+    ]);
+
+    $variables = $form->getRawOriginal('computed_variables');
+    $decodes = 0;
+    Json::decodeUsing(function ($value, $assoc) use ($variables, &$decodes): mixed {
+        if ($value === $variables) {
+            $decodes++;
+        }
+
+        return json_decode($value, $assoc);
+    });
+
+    try {
+        $this->postJson(route('forms.answer', $form->slug), [
+            'is_partial' => $partial, $source => 6, 'cv_amount' => 0, 'cv_total' => 0,
+        ])->assertSuccessful();
+    } finally {
+        Json::decodeUsing(null);
+    }
+
+    expect($decodes)->toBe($partial ? 1 : 2);
+    $data = $form->submissions()->sole()->data;
+    expect($data)->toHaveCount(13)->not->toHaveKeys(['cv_amount', 'cv_total'])
+        ->and($data['note_11'])->toBe('Hidden');
+
+    $this->postJson(route('forms.answer', $form->slug), [$source => 1, 'cv_total' => 100])
+        ->assertUnprocessable()->assertJsonValidationErrors(['note_0', 'note_11']);
+})->with([true, false]);

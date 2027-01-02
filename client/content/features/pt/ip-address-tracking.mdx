@@ -1,0 +1,98 @@
+---
+title: Registro de endereços IP
+description: Registre o IP em um pedido de suporte. Compare com horário, local e rede informada para investigar um problema de conexão.
+seo:
+  title: Registre o endereço IP junto com a resposta
+category: Respostas
+order: 880
+benefit: Salve o endereço IP com cada resposta.
+availability: OpnForm Cloud · Plano Business
+demo:
+  scene: network
+  mark: bridge
+  brand: Campus IT
+  event: Problemas de rede
+  icon: i-heroicons-globe-alt
+  variant: change
+  toggle: Registrar endereços IP
+  label: Relato de falha
+  before: IP não registrado
+  after: 192.0.2.14
+  detail: O endereço aparece no relato.
+  fallback: Só há os dados da sala informada.
+---
+
+::feature-setup
+---
+title: Inclua o IP no relato de falha de rede
+steps:
+  - title: Defina o motivo
+    text: Defina o problema a investigar. Explique no início o que será coletado e quem poderá consultar.
+    panel:
+      kind: input
+      title: Defina o motivo
+      icon: i-heroicons-globe-alt
+      label: Tipo de problema
+      value: Wi-Fi do campus
+      action: Adicionar pergunta
+  - title: Ative a coleta
+    text: Ative o registro de IP nas opções de envio. Confira o aviso antes de publicar.
+    panel:
+      kind: table
+      title: Dados da resposta
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Número da sala
+          - Solicitado
+        - - Endereço IP
+          - Registrado
+  - title: Confira um exemplo
+    text: Envie um teste. Confira com o suporte o endereço registrado e o prazo de retenção.
+    panel:
+      kind: summary
+      title: Confira um exemplo
+      icon: i-heroicons-document-text
+      value: Revisão do relato
+      rows:
+        - - Sala
+          - B12
+        - - Endereço IP
+          - Presente
+---
+::
+
+::feature-example
+---
+title: Qual rede do campus precisa de atenção?
+---
+Alunos relatam falhas no Wi-Fi da sala B12. Alguns usam a rede de convidados e outros a do campus. O suporte quer comparar os relatos com os registros de rede.
+
+Explique a finalidade da coleta. Compare sala, horário e IP de um teste com o registro correspondente. Como várias pessoas podem compartilhar um endereço, pergunte também qual rede usaram.
+::
+
+::feature-related
+---
+title: Use as respostas coletadas
+items:
+  - slug: submission-retention
+    reason: Limite o tempo de armazenamento dos relatos.
+  - slug: submission-management
+    reason: Confira o quarto e o horário junto com a ocorrência.
+---
+::
+
+::feature-platform
+Um aluno pode relatar uma falha no Wi-Fi usando dados móveis. O IP corresponde à conexão usada no envio. Peça o nome da rede afetada para encaminhar o caso.
+::
+
+::feature-questions
+---
+items:
+  - question: Um IP identifica uma pessoa?
+    answer: Não. Várias pessoas podem compartilhar uma rede ou um proxy e o endereço pode mudar. Compare com os dados do chamado.
+  - question: Como distinguir chamados da mesma rede?
+    answer: Gere uma referência por resposta. Mantenha os dois chamados e compare salas e horários antes de agrupar no mesmo incidente.
+  - question: Devo ativar em toda pesquisa?
+    answer: Só se precisar. Explique a finalidade e defina quem pode consultar os dados.
+---
+::

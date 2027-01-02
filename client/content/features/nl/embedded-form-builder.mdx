@@ -1,0 +1,118 @@
+---
+title: Ingesloten formuliereditor
+description: Laat klanten formulieren maken in je product. Erkende partners kunnen de editor insluiten en reageren op het opslaan of verwijderen van formulieren.
+seo:
+  title: Een formuliereditor in je applicatie insluiten
+category: Ontwikkelaarstools
+order: 1220
+benefit: Open de formuliereditor in je eigen app.
+availability: Erkende partners · Ondertekende overeenkomst vereist
+demo:
+  scene: kiosk
+  mark: gallery
+  brand: Expo Desk
+  event: Exposantenportaal
+  icon: i-heroicons-window
+  variant: code
+  toggle: Editor insluiten
+  label: Formuliereditor
+  before: Editor in apart tabblad
+  after: Editor in het portaal
+  detail: De organisator bewerkt de aanvraag in het portaal.
+  fallback: OpnForm opent in een ander tabblad.
+---
+
+::feature-setup
+---
+title: Integreer de editor in een partnerportaal
+guide: https://docs.opnform.com/embedding/editor-embed
+steps:
+  - title: Controleer de toegang
+    text: Controleer of OpnForm de editor volgens de ondertekende partnerovereenkomst heeft geactiveerd. Test de toegang van de organisator.
+    panel:
+      kind: input
+      title: Controleer de toegang
+      icon: i-heroicons-window
+      label: Editor
+      value: Standaanvraag
+      action: Editor openen
+  - title: Stel het iframe in
+    text: Stel volgens de handleiding de toegestane oorsprong van het portaal in. Gebruik een iframe en accepteer alleen berichten van het verwachte venster en de juiste oorsprong.
+    panel:
+      kind: table
+      title: Portaalinstellingen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Weergave
+          - Editor
+        - - Herkomst
+          - Portaal
+  - title: Sla een wijziging op
+    text: Wijzig een vraag en sla op. Controleer de gebeurtenis in het portaal en open het formulier opnieuw.
+    panel:
+      kind: checks
+      title: Sla een wijziging op
+      icon: i-heroicons-check
+      value: Standaanvraag
+      rows:
+        - - Opslagmelding
+          - Ontvangen
+        - - Wijziging
+          - Zichtbaar
+---
+::
+
+::feature-example
+---
+title: Standaanvragen in het beursportaal
+snippet:
+  label: Opslaan · JSON
+  text: |-
+    {
+      "type": "opnform:editor:event",
+      "event": "formSaved",
+      "payload": {
+        "form": {
+          "id": 36,
+          "slug": "booth-request",
+          "title": "Booth request",
+          "visibility": "draft"
+        },
+        "isNew": false
+      }
+    }
+  code: true
+---
+Een organisator werkt de afmetingen van stands bij aan de hand van de plattegrond. De goedgekeurde partner wil de kaart en de editor samen in het portaal tonen.
+
+Wijzig de vraag over de afmetingen en sla op. In de gebeurtenis `formSaved` staat de formulier-ID in `payload.form.id`. De waarde van `isNew` is false omdat het formulier al bestond. Open het opnieuw vanuit het portaal en controleer de wijziging.
+::
+
+::feature-related
+---
+title: Je tools koppelen
+items:
+  - slug: javascript-sdk
+    reason: Sluit na het opslaan het openbare aanvraagformulier in.
+  - slug: rest-api
+    reason: Maak vanuit de portalserver een formulier per beurs.
+---
+::
+
+::feature-platform
+Bewaar het formulier-ID bij de juiste beurs. Maak twee testevenementen, bewerk de eerste aanvraag en controleer of het formulier van het tweede evenement ongewijzigd blijft.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan iedere bezoeker de editor openen?
+    answer: Nee. De editor is voor goedgekeurde partners. Gebruikers moeten ingelogd zijn en het formulier mogen bewerken.
+  - question: Hoe toon ik het formulier om in te vullen?
+    answer: Sluit het openbare formulier in. De editor is voor het maken en wijzigen van vragen.
+  - question: Op welke gebeurtenissen kan het portaal reageren?
+    answer: Luister naar formSaved, formDeleted en navigateBack. Controleer bij het opslaan payload.form.id voordat je de titel of status in het portaal wijzigt.
+  - question: Hoe test ik de editor voor de lancering?
+    answer: Gebruik twee evenementen en twee bevoegde accounts. Sla een wijziging op en open beide formulieren opnieuw. Test inloggen en teruggaan in elke browser.
+---
+::

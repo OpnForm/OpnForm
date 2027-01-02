@@ -1,0 +1,104 @@
+---
+title: KI-Assistent für Formeln
+description: Bitte die KI, Menge und Stückpreis aus deinen Feldern zu multiplizieren. Prüfe, ob drei Regalböden zu je 18 € zusammen 54 € ergeben. Ändere dann die Menge.
+seo:
+  title: Mit KI Formeln für dein Formular erstellen
+category: Logik und Validierung
+order: 250
+benefit: Von der Preisregel zur anpassbaren Formel.
+availability: KI-Zugriff erforderlich
+demo:
+  scene: carpenter
+  mark: cube
+  brand: Oak Works
+  event: Regalangebot
+  icon: i-heroicons-calculator
+  variant: change
+  toggle: Formel vorschlagen
+  label: 3 Regale zu je 18 €
+  before: Kein Gesamtbetrag
+  after: 54 €
+  detail: Menge mal Stückpreis ergibt die Summe.
+  fallback: Die Formel für das Angebot fehlt.
+---
+
+::feature-setup
+---
+title: Den Bestellwert mit KI berechnen
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Felder benennen
+    text: Lege die Zahlenfelder „Menge“ und „Stückpreis“ an. Verwende diese Namen beim Beschreiben der Formel für die berechnete Variable.
+    panel:
+      kind: code
+      title: Felder benennen
+      icon: i-heroicons-calculator
+      label: Berechnung
+      value: Menge × Stückpreis
+      action: Formel vorschlagen
+  - title: Formel prüfen
+    text: Prüfe die ausgewählten Felder. Die Formel soll die Menge mit dem Stückpreis in Euro multiplizieren.
+    panel:
+      kind: fields
+      title: Eingaben für die Formel
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Menge
+          - "3"
+        - - Stückpreis
+          - 18 €
+  - title: Ergebnis nachrechnen
+    text: Teste drei Stück, dann ein Stück und schließlich eine leere Mengenangabe. Vergleiche die Ergebnisse mit deiner eigenen Rechnung.
+    panel:
+      kind: summary
+      title: Ergebnis nachrechnen
+      icon: i-heroicons-document-text
+      value: Gesamtbetrag
+      rows:
+        - - 1 Regal
+          - 18 €
+        - - 3 Regale
+          - 54 €
+---
+::
+
+::feature-example
+---
+title: Drei Regalböden für je 18 €
+snippet:
+  label: Beispielprompt
+  text: Multipliziere die Menge mit dem Stückpreis in Euro. Gib eine Zahl zurück, damit ich die Summe in einer weiteren Berechnung verwenden kann.
+---
+Oak Works testet die Formel mit drei Regalen zu je 18 €. Das ergibt 54 €. Ändere nur die Menge auf eins. Der Gesamtbetrag sollte auf 18 € sinken.
+
+Bleibt der Betrag bei 54 €, prüfe die Feldverweise. Die Formel soll die Werte aus beiden Feldern multiplizieren. Lass Beispielpreise aus der Formel heraus.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: form-calculations
+    reason: Nutze die geprüfte Formel für ein Angebot.
+  - slug: lead-scoring-and-quizzes
+    reason: Berechne auf dieselbe Weise die Punkte in einem Quiz.
+---
+::
+
+::feature-platform
+Gib für einen Rabatt an, ob er ab zehn oder erst bei mehr als zehn Artikeln gilt. Rechne den Preis für neun, zehn und elf Stück nach, bevor du die Formel übernimmst.
+::
+
+::feature-questions
+---
+items:
+  - question: Kennt die KI meine Sonderpreise?
+    answer: Nur wenn du sie beschreibst. Nenne Grenzen und Rabatte und prüfe den Vorschlag an Beispielen.
+  - question: Kann ich die Formel anpassen?
+    answer: Ja. Bearbeite Feldverweise oder Operatoren in der berechneten Variable und prüfe das Ergebnis.
+  - question: Wie behandle ich ein leeres Feld?
+    answer: Lass das Ergebnis leer, nutze einen Standardwert oder verlange die Eingabe. Teste den Fall vor dem Angebot.
+  - question: Wie frage ich präzise nach einer Formel?
+    answer: Nenne Feldnamen, Einheiten und ein erwartetes Ergebnis. Gib bei Preisen in Cent an, ob das Ergebnis in Euro erscheinen soll.
+---
+::

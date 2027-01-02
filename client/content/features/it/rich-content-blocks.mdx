@@ -1,0 +1,103 @@
+---
+title: Blocchi di testo e contenuti
+description: Inserisci l’elenco del materiale, il link alla guida o una scadenza vicino alle domande. Le istruzioni restano fuori dalla tabella delle risposte.
+seo:
+  title: Aggiungi titoli e istruzioni a un modulo
+category: Design e identità visiva
+order: 345
+benefit: Guida la compilazione con istruzioni e link.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: paper
+  mark: book
+  brand: Sheet Works
+  event: Laboratorio di carta
+  icon: i-heroicons-document-text
+  variant: change
+  toggle: Mostra le istruzioni
+  label: Prima di arrivare
+  before: Nessuna introduzione
+  after: Porta una cartella asciutta
+  detail: Porta a casa i fogli senza piegarli.
+  fallback: La prima domanda appare senza istruzioni.
+---
+
+::feature-setup
+---
+title: Inserisci istruzioni tra le domande
+steps:
+  - title: Scegli la posizione
+    text: Inserisci un blocco di testo subito prima della domanda da spiegare.
+    panel:
+      kind: input
+      title: Scegli la posizione
+      icon: i-heroicons-document-text
+      label: Tipo di blocco
+      value: Testo
+      action: Inserisci blocco
+  - title: Scrivi una breve nota
+    text: Scrivi un titolo e una o due frasi. Inizia dall’azione e rimanda alle istruzioni complete se serve.
+    panel:
+      kind: table
+      title: Nota del laboratorio
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Titolo
+          - Prima di arrivare
+        - - Promemoria
+          - Porta una cartella
+  - title: Leggi la pagina
+    text: Leggi la nota sul telefono e verifica che la domanda successiva sia facile da trovare.
+    panel:
+      kind: checks
+      title: Leggi la pagina
+      icon: i-heroicons-check
+      value: Anteprima pagina
+      rows:
+        - - Istruzioni
+          - Visibile
+        - - Input
+          - Sotto
+---
+::
+
+::feature-example
+---
+title: Come trasportare i fogli dopo il laboratorio
+snippet:
+  label: Avviso per il laboratorio
+  text: Porta una cartella rigida e asciutta per fogli A3. La carta che preparerai in laboratorio deve restare in piano durante il viaggio di ritorno.
+---
+Un laboratorio di carta chiede la data e l’orario di ritiro. Le istruzioni per trasportare i fogli servono quando si sceglie l’orario.
+
+Metti l’avviso sopra la domanda sul ritiro. Nell’anteprima sul telefono verifica che si capisca cosa portare e dove indicare l’orario.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: video-blocks
+    reason: Mostra in un video come proteggere il foglio.
+  - slug: html-blocks
+    reason: Incorpora una risorsa esterna compatibile se serve.
+---
+::
+
+::feature-platform
+Prima di chiedere i file, indica i formati ammessi e la dimensione massima in un blocco di testo. Per le istruzioni relative a un solo campo usa il suo testo di aiuto.
+::
+
+::feature-questions
+---
+items:
+  - question: Il testo crea una colonna di risposte?
+    answer: No. Per raccogliere un dato aggiungi un campo di risposta.
+  - question: Una nota può dipendere da una risposta?
+    answer: Sì. Nei blocchi compatibili usa una regola di visibilità legata a una risposta precedente.
+  - question: Dove metto un suggerimento breve?
+    answer: Per un campo usa il testo di aiuto. Per una sezione usa un blocco.
+  - question: Come facilito la lettura di un modulo lungo?
+    answer: Apri ogni argomento con un titolo e un’istruzione. Usa link descrittivi per gli approfondimenti.
+---
+::

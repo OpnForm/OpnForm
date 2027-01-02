@@ -1,0 +1,98 @@
+---
+title: Formulieren importeren
+description: Neem vragen over uit Google Forms, Typeform, Tally of Fillout. Controleer de velden in OpnForm en exporteer de oude antwoorden apart.
+seo:
+  title: Formulierimport uit Google Forms, Typeform, Tally en Fillout
+category: Formulieren maken
+order: 130
+benefit: Stap over zonder alle vragen opnieuw te typen.
+availability: Ondersteunde formulierdiensten
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Stadsloop
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Formulier importeren
+  label: Inschrijving
+  before: Extern formulier
+  after: Bewerkbaar concept
+  detail: Naam · Afstand · Shirtmaat
+  fallback: De inschrijving staat nog bij de vorige aanbieder.
+---
+
+::feature-setup
+---
+title: Zet een formulier over naar OpnForm
+steps:
+  - title: Kies de bron
+    text: Koppel voor Google Forms je Google-account en gebruik de bewerklink. Plak voor Typeform, Tally of Fillout de openbare link.
+    panel:
+      kind: input
+      title: Kies de bron
+      icon: i-heroicons-arrow-down-on-square
+      label: Importeren uit
+      value: Google Forms
+      action: Import starten
+  - title: Bekijk het concept
+    text: Controleer de volgorde, keuzes en meldingen over de omzetting. Maak in de editor opnieuw wat ontbreekt.
+    panel:
+      kind: mapping
+      title: Geïmporteerde velden
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Afstand
+          - Enkele keuze
+        - - Shirtmaat
+          - Selecteer
+  - title: Test de nieuwe link
+    text: Doe een proefaanmelding en controleer de meldingen voordat je de oude link of insluitcode vervangt.
+    panel:
+      kind: summary
+      title: Test de nieuwe link
+      icon: i-heroicons-document-text
+      value: Wedstrijdinschrijving
+      rows:
+        - - Afstand
+          - 10 km
+        - - Shirtmaat
+          - M
+---
+::
+
+::feature-example
+---
+title: De inschrijving voor de stadsloop verhuist
+---
+Een hardloopclub heeft het inschrijfformulier van vorig jaar nog in een ander programma staan. Voor de volgende wedstrijd veranderen vooral de route en de afstanden.
+
+Het team importeert de ondersteunde velden, controleert de opties en test de nieuwe inschrijflink. Daarna vervangt het de link van vorig jaar op de clubwebsite.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: no-code-form-builder
+    reason: Voeg na de import een vraag over de wedstrijd toe.
+  - slug: conditional-logic
+    reason: Toon de juiste vragen voor elke afstand.
+---
+::
+
+::feature-platform
+Stuur bij de overstap dezelfde drie testreacties in beide versies van de klantenenquête. Vergelijk de vervolgvragen en controleer of de export alle kolommen voor je rapport bevat.
+::
+
+::feature-questions
+---
+items:
+  - question: Komen oude antwoorden mee?
+    answer: De import maakt het formulier na. Exporteer oude reacties apart bij je vorige aanbieder.
+  - question: Blijven alle instellingen hetzelfde?
+    answer: Vergelijk velden, vertakkingen en koppelingen met het origineel. De mogelijkheden verschillen per aanbieder.
+  - question: Hoe mis ik geen reacties bij de overstap?
+    answer: Kies een datum, vervang links en insluitcodes en controleer de oude inbox op late reacties. Bewaar de export met de bijbehorende periode.
+---
+::

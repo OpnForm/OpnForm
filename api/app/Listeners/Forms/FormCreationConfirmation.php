@@ -12,8 +12,6 @@ class FormCreationConfirmation implements ShouldQueue
 {
     /**
      * Handle the event.
-     *
-     * @return void
      */
     public function handle(FormCreated $event): void
     {

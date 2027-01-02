@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use Laragear\TwoFactor\Contracts\TwoFactorAuthenticatable as TwoFactorAuthenticatableContract;
 use Laragear\TwoFactor\TwoFactorAuthentication;
 use Laravel\Cashier\Billable;
-use Laravel\Passport\Token as PassportToken;
+use Laravel\Passport\AccessToken as PassportToken;
 use Laravel\Passport\TransientToken as PassportTransientToken;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -138,14 +138,12 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     /**
      * Get the profile photo URL attribute.
-     *
-     * @return string
      */
     public function getPhotoUrlAttribute(): string
     {
         return vsprintf('https://www.gravatar.com/avatar/%s.jpg?s=200&d=%s', [
             md5(strtolower($this->email)),
-            $this->name ? urlencode("https://ui-avatars.com/api/$this->name.jpg") : 'mp',
+            $this->name ? urlencode("https://ui-avatars.com/api/{$this->name}.jpg") : 'mp',
         ]);
     }
 
@@ -177,13 +175,13 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->remember('is_subscribed', 5 * 60, function (): bool {
             return app(BillingStateResolver::class)->hasActivePaidSubscription($this)
                 || in_array($this->email, config('opnform.extra_pro_users_emails'))
-                || !is_null($this->activeLicense());
+                || $this->activeLicense() !== null;
         });
     }
 
     public function getHasCustomerIdAttribute(): bool
     {
-        return !is_null($this->stripe_id);
+        return $this->stripe_id !== null;
     }
 
     public function getAdminAttribute(): bool
@@ -214,7 +212,7 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
 
     public function getIsBlockedAttribute(): bool
     {
-        return !is_null($this->blocked_at);
+        return $this->blocked_at !== null;
     }
 
     public function canChangeEmail(): bool
@@ -274,21 +272,13 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
      */
 
     /**
-     * Send the password reset notification.
-     *
      * @param  string  $token
-     * @return void
      */
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
     }
 
-    /**
-     * Send the email verification notification.
-     *
-     * @return void
-     */
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail());
@@ -378,17 +368,11 @@ class User extends Authenticatable implements JWTSubject, CachableAttributes, Tw
         return $this->hasMany(\App\Enterprise\Oidc\Models\UserIdentity::class, 'user_id');
     }
 
-    /**
-     * @return int|null
-     */
     public function getJWTIdentifier(): ?int
     {
         return $this->getKey();
     }
 
-    /**
-     * @return array
-     */
     public function getJWTCustomClaims(): array
     {
         return [

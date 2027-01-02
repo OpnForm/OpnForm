@@ -1,0 +1,101 @@
+---
+title: Durée de conservation des réponses
+description: Choisissez quand supprimer les anciennes réponses et leurs fichiers. Le délai court à partir de la dernière modification, y compris pour un dossier déjà ancien.
+seo:
+  title: Définir la durée de conservation des réponses et fichiers
+category: Réponses
+order: 870
+benefit: Programmez la suppression des anciennes réponses.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: calendar
+  mark: sun
+  brand: Day Desk
+  event: Fiches visiteurs
+  icon: i-heroicons-calendar-days
+  variant: change
+  toggle: Activer la suppression automatique
+  label: Durée de conservation
+  before: Sans suppression planifiée
+  after: 30 jours après modification
+  detail: Les fiches arrivées à échéance et leurs pièces jointes sont supprimées.
+  fallback: Le formulaire ne prévoit aucune suppression automatique.
+---
+
+::feature-setup
+---
+title: Prévoir la suppression des anciennes fiches
+steps:
+  - title: Examiner les réponses existantes
+    text: Comparez la date de dernière modification des dossiers avec la durée utile à l’équipe. Un délai plus court peut aussi concerner les anciennes fiches.
+    panel:
+      kind: input
+      title: Examiner les fiches
+      icon: i-heroicons-calendar-days
+      label: Durée
+      value: 30 jours
+      action: Examiner les fiches
+  - title: Régler la durée
+    text: Dans les options de réponse, activez la suppression automatique. Choisissez la durée et son unité puis relisez l’avertissement avant d’enregistrer.
+    panel:
+      kind: table
+      title: Suppression automatique
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Délai
+          - 30 jours
+        - - Départ
+          - Mise à jour
+  - title: Contrôler le résultat
+    text: Utilisez des fiches de test sans valeur. Vérifiez le nettoyage prévu et examinez séparément les copies envoyées par e-mail, exportées ou transmises à d’autres applications.
+    panel:
+      kind: checks
+      title: Contrôler le résultat
+      icon: i-heroicons-check
+      value: Conservation
+      rows:
+        - - Fiche récente
+          - Conservée
+        - - Fiche expirée
+          - Supprimée
+          - true
+---
+::
+
+::feature-example
+---
+title: Des fiches visiteurs utiles pendant 30 jours
+---
+Day Desk utilise les fiches de passage pour préparer les visites et traiter les demandes qui suivent. L’équipe choisit un délai de 30 jours pour son essai.
+
+Elle compare une fiche restée intacte et une fiche corrigée plus tard. La date de dernière modification détermine le début du délai pour chacune.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: expiring-file-links
+    reason: Faire expirer un lien de fichier indépendamment de la fiche.
+  - slug: csv-export
+    reason: Exporter les réponses encore nécessaires avant un changement de durée.
+---
+::
+
+::feature-platform
+Avant de réduire le délai d’un formulaire existant, repérez les fiches qui le dépassent déjà. Vérifiez avec l’équipe si les fichiers joints sont encore nécessaires et où des copies ont été conservées.
+::
+
+::feature-questions
+---
+items:
+  - question: Que se passe-t-il lorsqu’une personne corrige sa réponse ?
+    answer: La durée se calcule à partir de la dernière modification. Une fiche corrigée récemment peut donc rester disponible plus longtemps qu’une fiche reçue le même jour.
+  - question: Puis-je récupérer une réponse supprimée automatiquement ?
+    answer: Non. Le nettoyage supprime définitivement les réponses concernées et leurs fichiers joints. Vérifiez la durée et les fiches existantes avant d’activer l’option.
+  - question: Un délai plus court peut-il toucher mes anciennes fiches ?
+    answer: Oui. Les fiches qui dépassent déjà le nouveau délai peuvent disparaître lors du prochain nettoyage planifié.
+  - question: Quelles copies restent à vérifier en dehors d’OpnForm ?
+    answer: Vérifiez les feuilles de calcul, les exports téléchargés, les pièces jointes des e-mails et les services connectés. Gérez la conservation de chaque copie dans l’outil concerné.
+---
+::

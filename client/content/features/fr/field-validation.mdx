@@ -1,0 +1,103 @@
+---
+title: Validation des champs
+description: Acceptez une référence comme MX-1208 et expliquez comment la corriger si un chiffre manque. Définissez la longueur, le format ou les valeurs autorisées.
+seo:
+  title: Valider la saisie des champs avant l’envoi du formulaire
+category: Logique et validation
+order: 230
+benefit: Indiquez les erreurs à corriger avant l’envoi.
+availability: OpnForm Cloud · Offre gratuite
+demo:
+  scene: gear
+  mark: circle
+  brand: North Machine
+  event: Demande de pièces
+  icon: i-heroicons-check-badge
+  variant: field
+  toggle: Vérifier la référence
+  label: Référence de la pièce
+  before: MX-12
+  after: MX-1208
+  detail: Utilisez deux lettres suivies de quatre chiffres.
+  fallback: Il manque deux chiffres à la référence.
+---
+
+::feature-setup
+---
+title: Accepter uniquement les références au bon format
+steps:
+  - title: Choisir le champ
+    text: Utilisez un champ texte pour la référence de pièce. Activez une règle de validation adaptée au format de votre catalogue.
+    panel:
+      kind: input
+      title: Choisir le champ
+      icon: i-heroicons-check-badge
+      label: Champ
+      value: Référence
+      action: Ajouter une règle
+  - title: Donner un exemple
+    text: Indiquez le préfixe MX, le tiret et les quatre chiffres attendus. Montrez « MX-1208 » dans le message qui accompagne une saisie incorrecte.
+    panel:
+      kind: fields
+      title: Format attendu
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Préfixe
+          - MX
+        - - Chiffres
+          - "4"
+  - title: Tester deux références
+    text: Saisissez MX-12, puis MX-1208. La première valeur doit déclencher une explication et la seconde permettre de continuer.
+    panel:
+      kind: checks
+      title: Tester deux références
+      icon: i-heroicons-check
+      value: Demande de pièces
+      rows:
+        - - MX-12
+          - Refusé
+        - - MX-1208
+          - Accepté
+---
+::
+
+::feature-example
+---
+title: Une référence exploitable dès le premier envoi
+snippet:
+  label: Message d’erreur
+  text: Saisissez MX, un tiret et les quatre chiffres de l’étiquette. Par exemple, MX-1208.
+---
+Chez North Machine, les techniciens commandent des pièces à partir du numéro gravé sur la machine. Un chiffre oublié oblige le magasinier à rappeler le demandeur.
+
+Le formulaire signale qu’il manque deux chiffres à MX-12. Le technicien relit la plaque et complète la référence avant de transmettre sa commande.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: input-masks
+    reason: Guider la frappe des lettres et des chiffres de la référence.
+  - slug: conditional-required-fields
+    reason: Exiger une référence uniquement pour les demandes de pièces.
+---
+::
+
+::feature-platform
+Pour une réservation limitée à huit couverts, essayez 0, 1, 8 et 9 dans l’aperçu. Vérifiez à la fois que les deux bornes sont admises et que les deux autres valeurs produisent le bon message.
+::
+
+::feature-questions
+---
+items:
+  - question: Un champ peut-il être obligatoire et avoir une règle de validation ?
+    answer: Oui. L’obligation vérifie la présence d’une valeur. La validation vérifie qu’elle respecte la règle choisie.
+  - question: Quelle différence avec un masque de saisie ?
+    answer: Un masque guide la saisie caractère par caractère. Une règle de validation peut vérifier une condition plus large, comme la comparaison avec une autre réponse.
+  - question: Puis-je exiger la référence pour certaines pièces seulement ?
+    answer: Oui. Ajoutez une condition selon le type de pièce. Pour chaque parcours, essayez une référence correcte puis laissez le champ vide.
+  - question: Comment aider la personne à corriger sa réponse ?
+    answer: Donnez un exemple près du champ. Pour une référence de pièce, écrivez « Saisissez MX, un tiret et quatre chiffres, comme MX-1208 ».
+---
+::

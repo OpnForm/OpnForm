@@ -1,0 +1,102 @@
+---
+title: Campos obrigatórios sob condição
+description: Exija o endereço apenas quando o cliente escolher entrega em domicílio. Na retirada em loja, o campo pode ficar em branco.
+seo:
+  title: Torne um campo obrigatório conforme a resposta
+category: Lógica e validação
+order: 235
+benefit: Evite bloquear o envio por um dado desnecessário.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: courier
+  mark: lab
+  brand: Quick Parcel
+  event: Opções de entrega
+  icon: i-heroicons-exclamation-circle
+  variant: field
+  toggle: Exigir instruções
+  label: Entrada com portão
+  before: Instruções opcionais
+  after: Instruções obrigatórias
+  detail: Sem portão, a pergunta é opcional.
+  fallback: Mesmo com portão, é possível enviar sem instruções.
+---
+
+::feature-setup
+---
+title: Peça instruções se houver um portão
+guide: https://help.opnform.com/en/article/how-do-i-add-logic-to-my-form-1lmguq5/
+steps:
+  - title: Pergunte sobre a entrada
+    text: Pergunte se há um portão no endereço de entrega. Ofereça as opções “Com portão” e “Livre”. Crie um campo de texto para as instruções.
+    panel:
+      kind: input
+      title: Pergunte sobre a entrada
+      icon: i-heroicons-exclamation-circle
+      label: Entrada
+      value: Com portão ou livre
+      action: Adicionar opção
+  - title: Defina quando exigir resposta
+    text: Nas regras do campo de instruções, exija uma resposta para “Com portão”. Deixe o campo opcional nos demais casos.
+    panel:
+      kind: mapping
+      title: Regra de entrega
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Tipo de entrada
+          - Com portão
+        - - Instruções
+          - Obrigatórias
+  - title: Teste sem instruções
+    text: Escolha “Com portão” e tente avançar sem instruções. Mude para “Livre” e confira se já é possível enviar o formulário com o campo vazio.
+    panel:
+      kind: checks
+      title: Teste sem instruções
+      icon: i-heroicons-check
+      value: Sem instruções
+      rows:
+        - - Com portão
+          - Obrigatórias
+          - true
+        - - Livre
+          - Opcionais
+---
+::
+
+::feature-example
+---
+title: O endereço basta para fazer a entrega?
+---
+Uma transportadora precisa de orientações para entrar em um prédio com portão. Com a entrada livre, o cliente teria de inventar uma resposta.
+
+A Quick Parcel só exige instruções quando o cliente escolhe “Com portão”. Quem escolhe “Livre” pode seguir sem digitar “Não se aplica”.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: conditional-logic
+    reason: Mostre as instruções só para entregas com portão.
+  - slug: field-validation
+    reason: Confira o formato do código informado.
+---
+::
+
+::feature-platform
+Em uma candidatura, exija o link do portfólio apenas nas vagas de design. Volte a selecionar outra vaga e confira se é possível avançar com o campo em branco.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso ocultar a pergunta quando não for necessária?
+    answer: Sim. Combine a regra de visibilidade com a obrigatoriedade. Confira se a pergunta oculta permite o envio.
+  - question: O conteúdo também é validado?
+    answer: A obrigatoriedade exige um dado. Para verificar o formato, adicione uma regra de validação.
+  - question: E se a pessoa mudar de opção?
+    answer: A condição usa as respostas atuais. Volte na prévia e troque o tipo de entrada.
+  - question: Como testar os dois caminhos?
+    answer: Escolha uma entrada com portão sem informar instruções. Digite o código para limpar o erro. Apague o código e selecione a entrada livre. Agora deve ser possível enviar.
+---
+::

@@ -1,0 +1,102 @@
+---
+title: Dateilinks mit Ablaufdatum
+description: Lege die Gültigkeit neuer externer Downloadlinks fest. Plane genug Zeit ein, damit Empfänger Fotos und Dokumente öffnen und speichern können.
+seo:
+  title: Gültigkeitsdauer für Downloadlinks festlegen
+category: Antworten
+order: 875
+benefit: Begrenze die Gültigkeit geteilter Dateilinks.
+availability: Einstellungen für die Arbeitsbereichsverwaltung
+demo:
+  scene: darkroom
+  mark: observatory
+  brand: Picture Lab
+  event: Bildauswahl
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Linkgültigkeit begrenzen
+  label: Foto im Anhang
+  before: Link erstellt
+  after: Läuft in 24 Stunden ab
+  detail: Die Datei bleibt im Arbeitsbereich.
+  fallback: Der Link nutzt die Frist des Arbeitsbereichs.
+---
+
+::feature-setup
+---
+title: Die Gültigkeit eines Downloadlinks begrenzen
+guide: https://docs.opnform.com/configuration/external-file-links
+steps:
+  - title: Zeitbedarf klären
+    text: Prüfe, wie lange das Labor zum Öffnen eines Links aus E-Mail oder Export braucht. Denke an den Schichtwechsel.
+    panel:
+      kind: input
+      title: Zeitbedarf klären
+      icon: i-heroicons-clock
+      label: Prüffrist
+      value: Ein Tag
+      action: Einstellungen öffnen
+  - title: Gültigkeit einstellen
+    text: Öffne als Admin die externen Dateilinks unter Sicherheit und Daten. Wähle eine Frist und speichere.
+    panel:
+      kind: table
+      title: Dateilinks
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Gültigkeit
+          - 24 Stunden
+        - - Gilt für
+          - Neue Links
+  - title: Neuen Link testen
+    text: Lade eine Probe hoch. Teste den Link aus einer neuen Nachricht vor und nach dem Ablauf.
+    panel:
+      kind: checks
+      title: Neuen Link testen
+      icon: i-heroicons-check
+      value: Downloadtest
+      rows:
+        - - Während der Schicht
+          - Verfügbar
+        - - Nach Ablauf
+          - Abgelaufen
+          - true
+---
+::
+
+::feature-example
+---
+title: Ein Tag für die Bildauswahl
+---
+Ein Fotolabor schickt zu Schichtbeginn Abzüge zur Prüfung. Der Link wird einen Tag lang gebraucht, die Originale noch für den Druck.
+
+Wähle 24 Stunden und erzeuge einen neuen Link. Teste ihn während der Schicht und nach Ablauf. Prüfe, ob das Team das Original im Arbeitsbereich weiterhin öffnen kann.
+::
+
+::feature-related
+---
+title: Antworten weiterverarbeiten
+items:
+  - slug: file-upload-forms
+    reason: Bestimme, welche Fotos das Labor annimmt.
+  - slug: submission-retention
+    reason: Lege die Löschfrist für Originale separat fest.
+---
+::
+
+::feature-platform
+Ein am Freitagabend versandter Link für 24 Stunden läuft am Samstag ab. Prüft der Kunde die Abzüge erst am Montagnachmittag, wähle vor dem Erstellen eine längere Frist.
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert sich die Frist bereits versendeter Links?
+    answer: Nein. Sie behalten ihr Ablaufdatum. Die neue Frist gilt für Links, die du nach dem Speichern erzeugst.
+  - question: Wird das Bild beim Ablauf gelöscht?
+    answer: Nein. Das Original bleibt bis zur Löschung bei der Antwort. Heruntergeladene Kopien bleiben beim Empfänger.
+  - question: Welche Fristen sind möglich?
+    answer: Administratoren können 24 Stunden, 3, 7, 14 oder 30 Tage wählen. Neue Arbeitsbereiche starten mit 24 Stunden.
+  - question: Wird ein abgelaufener Link durch eine Änderung wieder gültig?
+    answer: Nein. Erstelle für eine noch vorhandene Datei einen neuen Link und prüfe das Ablaufdatum vor dem Versand.
+---
+::

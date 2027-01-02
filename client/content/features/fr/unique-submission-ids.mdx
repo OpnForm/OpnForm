@@ -1,0 +1,100 @@
+---
+title: Identifiant unique par réponse
+description: Générez un numéro séquentiel ou un UUID à chaque envoi. Insérez-le dans l’e-mail de confirmation pour retrouver la commande ou la demande d’assistance.
+seo:
+  title: Générer une référence unique pour chaque réponse
+category: Réponses
+order: 855
+benefit: Attribuez une référence à chaque demande.
+availability: OpnForm Cloud · Offre Pro
+demo:
+  scene: repair
+  mark: circle
+  brand: Wheel House
+  event: Réparation de vélos
+  icon: i-heroicons-identification
+  variant: field
+  toggle: Générer une référence
+  label: Référence du dossier
+  before: Aucun numéro
+  after: Réparation nº 1042
+  detail: Le client peut donner le numéro pour récupérer son vélo.
+  fallback: L’atelier doit rechercher la demande par nom.
+---
+
+::feature-setup
+---
+title: Attribuer un numéro à chaque réparation
+steps:
+  - title: Créer le champ de référence
+    text: Ajoutez un champ masqué pour la valeur générée. Donnez-lui un nom que l’équipe reconnaîtra dans le tableau.
+    panel:
+      kind: input
+      title: Créer le champ de référence
+      icon: i-heroicons-identification
+      label: Champ
+      value: Nº de réparation
+      action: Ajouter un champ masqué
+  - title: Choisir le type d’identifiant
+    text: Activez la génération d’identifiants. Choisissez un numéro séquentiel à dicter au téléphone ou un UUID pour vos échanges entre outils.
+    panel:
+      kind: table
+      title: Génération
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Format
+          - Séquentiel
+        - - Champ
+          - Masqué
+  - title: Comparer deux demandes
+    text: Insérez le champ de référence dans l’e-mail de confirmation. Envoyez deux demandes de test et comparez les numéros reçus aux lignes du tableau.
+    panel:
+      kind: summary
+      title: Comparer deux demandes
+      icon: i-heroicons-document-text
+      value: Réparations
+      rows:
+        - - Premier vélo
+          - "1041"
+        - - Second vélo
+          - "1042"
+---
+::
+
+::feature-example
+---
+title: Retrouver un vélo avec le numéro de dossier
+---
+Wheel House reçoit plusieurs vélos du même modèle dans la journée. L’atelier a besoin d’un moyen de les distinguer pendant les appels.
+
+Deux demandes reçoivent les numéros 1041 et 1042. L’équipe reporte le bon numéro sur la fiche du vélo et retrouve le dossier à partir du message du client.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: confirmation-emails
+    reason: Inclure la référence dans l’e-mail du client.
+  - slug: pdf-generation
+    reason: Imprimer le même numéro sur le bon de retrait.
+---
+::
+
+::feature-platform
+Utilisez la même référence sur le bon de retrait et dans l’e-mail de confirmation. Avant de l’adopter, demandez à un collègue de retrouver une commande test avec le seul numéro reçu.
+::
+
+::feature-questions
+---
+items:
+  - question: Comment choisir entre un numéro et un UUID ?
+    answer: Un numéro séquentiel est facile à dicter lors d’un appel. Un UUID convient aux échanges entre outils qui attendent ce format d’identifiant.
+  - question: La référence permet-elle de modifier la réponse ?
+    answer: Non. Activez les réponses modifiables et transmettez le lien de modification individuel au destinataire concerné.
+  - question: Dois-je demander au client de saisir le numéro ?
+    answer: Non. Le serveur génère le numéro à l’enregistrement de la réponse. Envoyez-le par e-mail pour que le client puisse le communiquer plus tard.
+  - question: Où réutiliser la référence générée ?
+    answer: Ajoutez le champ masqué à l’e-mail et gardez sa colonne visible dans le tableau. Envoyez deux fiches et comparez la référence de chaque message à celle de sa ligne.
+---
+::

@@ -3,13 +3,13 @@
     <!-- Header Slot -->
     <template #header>
       <!-- Workspace Dropdown -->
-      <div class="grow">
+      <div class="grow min-w-0">
         <WorkspaceDropdown>
           <template #default="{ workspace }">
             <button
               v-if="workspace"
               aria-label="Workspace menu"
-              class="flex items-center gap-2 p-2 rounded-md hover:bg-neutral-200 transition-colors min-w-32 text-left"
+              class="flex items-center gap-2 p-2 rounded-md hover:bg-neutral-200 transition-colors w-full min-w-32 text-left"
             >
               <WorkspaceIcon :workspace="workspace" />
               <div class="flex-1 min-w-0">
@@ -23,7 +23,7 @@
       </div>
       
       <!-- User Dropdown -->
-      <div class="flex gap-2 items-center">
+      <div class="flex gap-2 items-center shrink-0">
         <UserDropdown>
           <template #default="{ user }">
             <button

@@ -133,3 +133,147 @@ test('built Nuxt redirects an unpublished form temporarily and serves it after p
   assert.equal(home.headers.get('location'), target)
   await home.text()
 })
+
+test('cold SSR renders with fallback configuration during persistent connection refusal', { timeout: 15000 }, async (t) => {
+  const backend = createServer()
+  const port = await listen(backend)
+  await close(backend)
+  const origin = await startClient(t, port)
+  const response = await fetch(`${origin}/`, { signal: AbortSignal.timeout(5000) })
+  assert.equal(response.status, 200)
+  const html = await response.text()
+  assert.ok(html.includes('featureFlags') && html.includes('planCatalog'))
+})
+
+test('self-hosted robots and sitemap use the public host and omit Cloud marketing pages', { timeout: 30000 }, async (t) => {
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    if (req.url === '/sitemap-urls') return res.end('["/templates/survey"]')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? { self_hosted: true } : { tiers: {} }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend), { NUXT_PUBLIC_APP_URL: '/' })
+  const headers = { 'x-forwarded-host': 'forms.example.test', 'x-forwarded-proto': 'https' }
+  const get = async path => {
+    const response = await fetch(origin + path, { headers })
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  assert.match(await get('/robots.txt'), /^Sitemap: https:\/\/forms\.example\.test\/sitemap\.xml$/m)
+  const sitemap = await get('/sitemap.xml')
+  assert.ok(sitemap.includes('<loc>https://forms.example.test/templates/survey</loc>'))
+  assert.doesNotMatch(sitemap, /<loc>[^<]*\/features[/<]/)
+  const home = await get('/')
+  assert.match(home, /href="\/login"/)
+  assert.doesNotMatch(home, /https:\/\/opnform\.com\/#software/)
+})
+
+test('login branding follows the self-hosted instance and never overrides Cloud', { timeout: 30000 }, async (t) => {
+  const flags = {
+    self_hosted: true, setup_required: false, services: {}, billing: { enabled: false },
+    branding: { name: 'Atelier Forms', favicon_url: 'https://example.test/atelier.png', hide_attribution: true }
+  }
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? flags : { tiers: {} }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend))
+  const login = async () => {
+    const response = await fetch(origin + '/login')
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  const branded = await login()
+  assert.match(branded, /<title>Login - Atelier Forms<\/title>/)
+  assert.match(branded, /Log in to Atelier Forms/)
+  assert.match(branded, /rel="manifest"/)
+  const manifest = await fetch(origin + '/api/instance.webmanifest')
+  const app = await manifest.json()
+  assert.equal(app.name, 'Atelier Forms')
+  assert.deepEqual(app.icons, [{ src: flags.branding.favicon_url, sizes: '512x512', type: 'image/png' }])
+  assert.match(branded, /rel="apple-touch-icon"[^>]+atelier.png/)
+  flags.self_hosted = false
+  const cloud = await login()
+  assert.match(cloud, /<title>Login - OpnForm<\/title>/)
+  assert.match(cloud, /Log in to OpnForm/)
+  assert.doesNotMatch(cloud, /rel="manifest"/)
+  assert.equal((await fetch(origin + '/api/instance.webmanifest')).status, 404)
+})
+
+test('template HTML follows license changes on self-hosted and remains cached on Cloud', { timeout: 30000 }, async (t) => {
+  const flags = { self_hosted: true, setup_required: false, branding: { name: 'Acme Forms' } }
+  const backend = createServer((req, res) => {
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url === '/content/feature-flags' ? flags : { tiers: {}, data: [] }))
+  })
+  t.after(() => close(backend))
+  const origin = await startClient(t, await listen(backend))
+  const templates = () => fetch(origin + '/templates')
+  const branded = await templates()
+  const brandedHtml = await branded.text()
+  assert.match(brandedHtml, /<title>Form Templates - Acme Forms<\/title>/)
+  assert.doesNotMatch(brandedHtml, /"@type":"CollectionPage"/)
+  flags.branding.name = null
+  const unlicensed = await templates()
+  assert.match(await unlicensed.text(), /<title>Form Templates - OpnForm<\/title>/)
+  assert.match(unlicensed.headers.get('cache-control'), /no-store/)
+
+  flags.self_hosted = false
+  delete flags.branding
+  const cloud = await templates()
+  const cloudHtml = await cloud.text()
+  assert.match(cloudHtml, /<title>Free Online Form Templates - OpnForm<\/title>/)
+  assert.match(cloudHtml, /"@type":"CollectionPage"/)
+  assert.match(cloud.headers.get('cache-control'), /s-maxage=3600/)
+})
+
+for (const selfHosted of [true, false]) {
+  const mode = selfHosted ? 'Self-hosted' : 'Cloud'
+  test(`${mode} template categories and details render with the expected structured data`, { timeout: 30000 }, async (t) => {
+    const flags = { self_hosted: selfHosted, setup_required: false }
+    const faq = { question: 'Who can sign up?', answer: '<strong>Anyone</strong>' }
+    const templates = new Map([
+      ['/templates/signup', [faq]],
+      ['/templates/wrapped', { questions: [faq] }],
+      ['/templates/legacy', { questions_and_answers: [faq] }],
+      ['/templates/empty', { questions: [null, { question: 'Incomplete' }] }]
+    ])
+    const backend = createServer((req, res) => {
+      res.setHeader('content-type', 'application/json')
+      if (req.url === '/content/feature-flags') return res.end(JSON.stringify(flags))
+      if (templates.has(req.url)) {
+        return res.end(JSON.stringify({
+          slug: req.url.split('/').pop(), name: 'Signup', short_description: 'Collect registrations',
+          structure: { title: 'Signup', properties: [] }, questions: templates.get(req.url)
+        }))
+      }
+      res.end(JSON.stringify({ tiers: {}, data: [] }))
+    })
+    t.after(() => close(backend))
+    const origin = await startClient(t, await listen(backend))
+    for (const [path, type] of [
+      ['/templates/types/lead_generation_forms', 'CollectionPage'],
+      ['/templates/industries/charity_forms', 'CollectionPage'],
+      ...Array.from(templates.keys(), path => [path, 'CreativeWork'])
+    ]) {
+      await t.test(path, async () => {
+        const response = await fetch(origin + path, { redirect: 'manual' })
+        const html = await response.text()
+        assert.equal(response.status, 200)
+        assert.doesNotMatch(html, /We could not find this (type|industry|template)/)
+        assert.equal(html.includes(`"@type":"${type}"`), !selfHosted)
+        if (type !== 'CreativeWork') return
+
+        const hasFaq = path !== '/templates/empty'
+        assert.equal(html.includes('Frequently asked questions'), hasFaq)
+        assert.equal(html.includes('"@type":"FAQPage"'), hasFaq && !selfHosted)
+        if (!hasFaq) return
+
+        assert.match(html, /<dt[^>]*>Who can sign up\?<\/dt>/)
+        const answer = path === '/templates/signup' ? '<strong>Anyone</strong>' : '&lt;strong&gt;Anyone&lt;/strong&gt;'
+        assert.ok(html.includes(`>${answer}</dd>`))
+      })
+    }
+  })
+}

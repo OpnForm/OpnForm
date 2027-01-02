@@ -1,0 +1,100 @@
+---
+title: Respostas com texto formatado
+description: Deixe os participantes organizarem uma proposta com títulos, negrito e listas. Eles podem escrever tudo no próprio formulário.
+seo:
+  title: Permita respostas com formatação no formulário
+category: Campos de formulário
+order: 560
+benefit: Facilite a leitura de respostas longas.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: radio
+  mark: festival
+  brand: Signal Radio
+  event: Ideia de episódio
+  icon: i-heroicons-document-text
+  variant: field
+  toggle: Ativar texto formatado
+  label: Roteiro
+  before: Texto simples
+  after: Títulos e listas
+  detail: Abertura · Entrevista · Perguntas do público
+  fallback: A ideia aparece em um único bloco.
+---
+
+::feature-setup
+---
+title: Peça uma proposta com seções
+steps:
+  - title: Ative a formatação
+    text: Use um campo de texto formatado para a proposta do episódio.
+    panel:
+      kind: input
+      title: Ative a formatação
+      icon: i-heroicons-document-text
+      label: Tipo de campo
+      value: Texto formatado
+      action: Adicionar campo
+  - title: Explique a estrutura
+    text: Indique as seções esperadas, como abertura, convidados e temas.
+    panel:
+      kind: table
+      title: Roteiro
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Abertura
+          - Uma frase
+        - - Tópicos
+          - Lista
+  - title: Confira o resultado
+    text: Envie um roteiro com uma lista curta e confira a formatação na resposta.
+    panel:
+      kind: summary
+      title: Confira o resultado
+      icon: i-heroicons-document-text
+      value: Revisão do roteiro
+      rows:
+        - - Convidado
+          - Identificado
+        - - Tópicos
+          - 3 itens
+---
+::
+
+::feature-example
+---
+title: Uma ideia de episódio fácil de avaliar
+---
+Um podcast recebe ideias para novos episódios. A produção precisa encontrar o nome do convidado, três assuntos e uma pergunta final.
+
+Peça uma frase de abertura, uma lista com três tópicos e a pergunta em uma linha separada. Veja o roteiro na própria resposta.
+::
+
+::feature-related
+---
+title: Adapte as próximas perguntas
+items:
+  - slug: text-fields
+    reason: Use texto simples para o título provisório.
+  - slug: file-upload-forms
+    reason: Receba também uma amostra de áudio.
+---
+::
+
+::feature-platform
+Em um pedido de financiamento, solicite um resumo e uma lista de etapas. Reserve um campo numérico para o valor e compare os pedidos com facilidade.
+::
+
+::feature-questions
+---
+items:
+  - question: É igual a um bloco de texto?
+    answer: O bloco mostra suas instruções. O campo oferece um editor para quem responde.
+  - question: Preciso conferir a exportação?
+    answer: Sim. Teste uma resposta no e-mail ou na planilha de destino. A formatação pode mudar.
+  - question: Quando usar texto simples?
+    answer: Para nomes e títulos que você precisa ordenar ou copiar. Na proposta em si, use parágrafos e listas.
+  - question: O que deixar em campos separados?
+    answer: Dados para filtrar, somar ou usar em regras, como datas, categorias e preços.
+---
+::

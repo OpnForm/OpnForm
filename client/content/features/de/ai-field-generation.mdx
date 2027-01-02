@@ -1,0 +1,104 @@
+---
+title: Fragen mit KI ergänzen
+description: Plane einen Einsatz für Freiwillige. Lass die KI Fragen zu Schichten, Anreise und Ausrüstung vorschlagen und füge passende Felder ins bestehende Formular ein.
+seo:
+  title: Neue Fragen per KI in ein Formular einfügen
+category: Formularerstellung
+order: 145
+benefit: Ergänze Fragen in einem bestehenden Formular.
+availability: KI-Zugriff erforderlich
+demo:
+  scene: otters
+  mark: tide
+  brand: River Watch
+  event: Flussexkursion
+  icon: i-heroicons-sparkles
+  variant: change
+  toggle: Fragen mit KI ergänzen
+  label: Freiwillige
+  before: Nur Kontaktdaten
+  after: 3 neue Fragen
+  detail: Startzeiten, Anfahrt und Ausrüstung.
+  fallback: Das Formular fragt nur nach Kontaktdaten.
+---
+
+::feature-setup
+---
+title: Eine Anmeldung für Freiwillige ergänzen
+steps:
+  - title: Fehlende Angaben nennen
+    text: Öffne die bestehende Anmeldung. Bitte um drei Fragen für eine Untersuchung am Fluss bei Tagesanbruch und nenne die Kontaktdaten, die du schon abfragst.
+    panel:
+      kind: input
+      title: Fehlende Angaben nennen
+      icon: i-heroicons-sparkles
+      label: Fragen ergänzen
+      value: Zeiten, Anfahrt und Ausrüstung
+      action: Felder erzeugen
+  - title: Auswahl anpassen
+    text: Biete zwei Startzeiten an und frage, wer eine Mitfahrgelegenheit braucht. Angaben zur Ausrüstung bleiben freiwillig.
+    panel:
+      kind: mapping
+      title: Neue Fragen
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Mitfahrt nötig?
+          - Auswahl
+        - - Startzeit
+          - 6 oder 7 Uhr
+  - title: Anmeldung testen
+    text: Teste die Anmeldung ohne Ausrüstung. Prüfe, ob die E-Mail-Adresse erhalten bleibt und nur einmal abgefragt wird.
+    panel:
+      kind: checks
+      title: Anmeldung testen
+      icon: i-heroicons-check
+      value: Anmeldung
+      rows:
+        - - Kontakt
+          - Beibehalten
+        - - Neue Felder
+          - Geprüft
+guide: https://help.opnform.com/en/article/how-to-use-ai-to-add-questions-to-your-form-opnform-19qjfer/
+---
+::
+
+::feature-example
+---
+title: Drei Fragen für den nächsten Einsatz
+snippet:
+  label: Beispielprompt
+  text: Ergänze drei Fragen zur Flussuntersuchung. Lass die Helfer zwischen 6 und 7 Uhr als Startzeit wählen und frage, ob sie eine Mitfahrgelegenheit brauchen. Die Angabe, welche Ausrüstung sie mitbringen können, ist freiwillig. Die E-Mail-Adresse haben wir schon.
+---
+River Watch behält das bisherige Anmeldeformular. Für die nächste Flussexkursion verteilt die Koordinatorin die Freiwilligen auf zwei Startzeiten.
+
+Gib 6 und 7 Uhr als feste Optionen vor. Lass die Frage zur Ausrüstung freiwillig, damit auch jemand ohne eigene Ausrüstung mitkommen kann.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: ai-form-builder
+    reason: Beginne ohne Vorlage mit einem vollständigen Entwurf.
+  - slug: field-validation
+    reason: Prüfe das Format neuer Antworten.
+---
+::
+
+::feature-platform
+Ergänze eine Kundenumfrage um zwei Fragen zur Lieferung. Eine feste Auswahl macht die Antworten vergleichbar. Ein freiwilliger Kommentar zeigt dir, warum jemand die Antwort gewählt hat.
+::
+
+::feature-questions
+---
+items:
+  - question: Muss ich das ganze Formular neu erstellen?
+    answer: Nein. Du ergänzt Fragen in einem vorhandenen Formular. Für ein ganz neues Formular kannst du den Formulargenerator verwenden.
+  - question: Kann ich die vorgeschlagenen Feldtypen ändern?
+    answer: Ja. Passe die vorgeschlagenen Felder im Editor an oder ersetze sie. Lege für jedes Feld fest, ob es ein Pflichtfeld ist.
+  - question: Wie beschreibe ich die neuen Fragen im Prompt?
+    answer: Beschreibe die Zielgruppe, die fehlenden Angaben und die gewünschte Anzahl an Fragen. Nenne auch wichtige Antwortoptionen und bereits vorhandene Felder.
+  - question: Wie vermeide ich doppelte Fragen?
+    answer: Nenne im Prompt die Angaben, die du schon abfragst. Vergleiche die Feldnamen vor der Veröffentlichung und entferne doppelte Fragen.
+---
+::

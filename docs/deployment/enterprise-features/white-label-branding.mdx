@@ -1,33 +1,51 @@
 ---
-title: White Label and Advanced Branding
-description: Remove OpnForm branding and use advanced branding controls on self-hosted OpnForm
+title: "White-label your application"
+description: "Customize your self-hosted sign-in page, app icon, support links, and system emails with your organization's branding."
 ---
 
-Self-hosted Enterprise can unlock white-label and advanced branding controls for teams that need a more controlled brand experience.
+With [self-hosted Enterprise](/deployment/self-hosted-license), you can give everyone on your instance the same branded sign-in page and workspace invitations. You configure the brand once for **all workspaces**. Each form keeps its own design and any favicon you set on that form.
 
-## What this unlocks
-
-Depending on your license, white-label access can unlock:
-
--   Branding removal
--   Advanced form branding
--   Custom CSS and branding controls
--   White-label presentation options
-
-## Community branding vs Enterprise branding
-
-Community self-hosted installations include core form customization. Enterprise white-label features unlock deeper workspace-level branding and branding removal controls.
+<Frame>
+  <img src="/images/deployment/white-label-settings.png" alt="White label settings with the Atelier Forms name, logo, and favicon and the four options to hide OpnForm links and promotions enabled" />
+</Frame>
 
 ## Before you start
 
-Make sure you have:
+- [Activate an Enterprise license](/deployment/license-activation) that includes white label.
+- Sign in as an **instance administrator**. Your email must appear in `ADMIN_EMAILS` in the [API environment variables](/configuration/environment-variables). A workspace admin role alone cannot change the brand for everyone.
 
--   An active self-hosted Enterprise license with white-label features enabled
--   Workspace admin access
--   Brand assets and CSS ready if you plan to customize styling
+## Set up your brand
 
-## Related pages
+<Steps>
+  <Step title="Open White label">
+    Click your avatar in the sidebar and go to **Settings → White label**. If the controls are locked, check your license under **Settings → License**.
+  </Step>
+  <Step title="Name the application and upload your images">
+    Enter an **Application name** of up to 80 characters. For example, entering `Atelier Forms` changes the sign-in heading to **Log in to Atelier Forms**.
 
--   [Self-hosted License](/deployment/self-hosted-license)
--   [License Activation](/deployment/license-activation)
--   [Custom Code](/deployment/enterprise-features/custom-code)
+    Upload a **Logo** that works on both light and dark backgrounds. For the **Favicon**, use a square image, ideally 512 × 512 pixels. OpnForm also uses it for the installed app icon.
+
+    Both uploads accept PNG, JPEG, WebP, or SVG files up to 5 MB each. The favicon also accepts ICO files.
+  </Step>
+  <Step title="Choose the links your team sees">
+    Under **Application**, you can hide the “Powered by OpnForm” credit, documentation links, community links, and the welcome page's promotional panel independently. Enter your help desk address in **Support URL** to add a **Support** link.
+  </Step>
+  <Step title="Brand system emails">
+    Under **System emails**, enable **Use the application name and logo in system emails** to brand messages such as workspace invitations and password resets. Your [sender email address](/configuration/email-setup) stays the same.
+
+    A separate switch hides the Discord invitation in form creation emails.
+  </Step>
+  <Step title="Save and verify">
+    Click **Save changes** to upload the images and apply the settings. Open `/login` on your instance in a private window to check the heading, browser tab, and footer. If you enabled email branding, send a workspace invitation to a test account and check the subject and logo.
+  </Step>
+</Steps>
+
+## Change or reset your branding
+
+Use **Replace** or the trash icon next to an image, then click **Save changes**. To clear all white-label settings, choose **Reset to defaults** and save.
+
+If you remove the license or it expires, OpnForm stops applying the customizations and keeps your saved settings. Reactivating a license with white label restores them.
+
+<Tip>
+  If your welcome page still shows a custom name or logo after a reset, check `NUXT_PUBLIC_SELF_HOSTED_NAME` and `NUXT_PUBLIC_SELF_HOSTED_LOGO_URL`. These [environment variables](/configuration/environment-variables) supply defaults for the welcome page and navigation, including on Community installations.
+</Tip>

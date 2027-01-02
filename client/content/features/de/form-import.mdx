@@ -1,0 +1,98 @@
+---
+title: Formulare importieren
+description: Übernimm Fragen aus Google Forms, Typeform, Tally oder Fillout. Prüfe die Felder in OpnForm und exportiere bisherige Antworten separat.
+seo:
+  title: Formularimport aus Google Forms, Typeform, Tally und Fillout
+category: Formularerstellung
+order: 130
+benefit: Wechsle ohne erneute Eingabe der Fragen.
+availability: Unterstützte Formulardienste
+demo:
+  scene: runners
+  mark: circle
+  brand: Pace Team
+  event: Stadtlauf
+  icon: i-heroicons-arrow-down-on-square
+  variant: change
+  toggle: Formular importieren
+  label: Anmeldung
+  before: Externes Formular
+  after: Bearbeitbarer Entwurf
+  detail: Name · Distanz · Trikotgröße
+  fallback: Die Anmeldung liegt noch beim bisherigen Anbieter.
+---
+
+::feature-setup
+---
+title: Ein Formular zu OpnForm übertragen
+steps:
+  - title: Quelle wählen
+    text: Verbinde für Google Forms dein Google-Konto und nutze den Bearbeitungslink. Bei Typeform, Tally oder Fillout genügt der öffentliche Link.
+    panel:
+      kind: input
+      title: Quelle wählen
+      icon: i-heroicons-arrow-down-on-square
+      label: Import aus
+      value: Google Forms
+      action: Import starten
+  - title: Entwurf prüfen
+    text: Prüfe Reihenfolge, Optionen und Hinweise zur Übernahme. Ergänze im Editor, was fehlt.
+    panel:
+      kind: mapping
+      title: Importierte Felder
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Entfernung
+          - Einfachauswahl
+        - - Shirtgröße
+          - Auswählen
+  - title: Neuen Link testen
+    text: Teste die Anmeldung und die Benachrichtigungen, bevor du den alten Link oder die Einbettung ersetzt.
+    panel:
+      kind: summary
+      title: Neuen Link testen
+      icon: i-heroicons-document-text
+      value: Rennanmeldung
+      rows:
+        - - Entfernung
+          - 10 km
+        - - Shirtgröße
+          - M
+---
+::
+
+::feature-example
+---
+title: Die Anmeldung zum Stadtlauf zieht um
+---
+Ein Laufverein hat die Anmeldung vom Vorjahr in einem anderen Programm erstellt. Für den neuen Lauf ändern sich vor allem die Strecken.
+
+Das Team importiert die unterstützten Felder, prüft die Auswahlmöglichkeiten und testet eine Anmeldung. Erst dann ersetzt es den alten Link auf der Vereinswebsite.
+::
+
+::feature-related
+---
+title: Formular weiter gestalten
+items:
+  - slug: no-code-form-builder
+    reason: Ergänze nach dem Import eine Frage zum Lauf.
+  - slug: conditional-logic
+    reason: Zeige je nach Laufstrecke die passenden Fragen.
+---
+::
+
+::feature-platform
+Sende bei einem Umzug der Kundenumfrage in beiden Versionen dieselben drei Testantworten. Vergleiche die Folgefragen und prüfe, ob im Export alle Spalten für deinen Bericht vorhanden sind.
+::
+
+::feature-questions
+---
+items:
+  - question: Werden frühere Antworten übernommen?
+    answer: Der Import bildet das Formular nach. Exportiere bestehende Antworten beim bisherigen Anbieter separat.
+  - question: Bleiben alle Einstellungen gleich?
+    answer: Vergleiche Felder, Verzweigungen und Integrationen mit dem Original. Die unterstützten Funktionen unterscheiden sich.
+  - question: Wie vermeide ich Lücken beim Wechsel?
+    answer: Lege einen Stichtag fest, ersetze Links und Einbettungen und prüfe den alten Eingang auf Nachzügler. Bewahre den Export samt Zeitraum auf.
+---
+::

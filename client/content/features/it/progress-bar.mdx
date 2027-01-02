@@ -1,0 +1,102 @@
+---
+title: Barra di avanzamento
+description: Due campi obbligatori su quattro compilati? In modalità classica la barra è a metà. In modalità focalizzata avanza con le pagine.
+seo:
+  title: Aggiungi una barra di avanzamento al modulo
+category: Design e identità visiva
+order: 330
+benefit: Mostra a che punto è la compilazione.
+availability: OpnForm Cloud · Piano gratuito
+demo:
+  scene: orbit
+  mark: observatory
+  brand: Orbit School
+  event: Campo spaziale
+  icon: i-heroicons-bars-3-bottom-left
+  variant: field
+  control: progress
+  percent: 50
+  toggle: Mostra l’avanzamento
+  label: Avanzamento
+  before: Nessun indicatore
+  after: 2 risposte su 4
+  detail: Restano due campi obbligatori
+  fallback: La famiglia deve stimare quanto resta da compilare.
+---
+
+::feature-setup
+---
+title: Prova la barra in un modulo di iscrizione
+steps:
+  - title: Scegli quattro campi obbligatori
+    text: Per la prova scegli la vista classica. Rendi obbligatorie quattro domande e lascia la quinta facoltativa.
+    panel:
+      kind: input
+      title: Campi obbligatori
+      icon: i-heroicons-bars-3-bottom-left
+      label: Domanda
+      value: 4 campi obbligatori
+      action: Modifica campi
+  - title: Attiva la barra
+    text: Attiva la barra nelle impostazioni di design e apri l’anteprima.
+    panel:
+      kind: table
+      title: Visualizzazione
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Avanzamento
+          - Attivato
+        - - Modalità
+          - Classica
+  - title: Controlla i progressi
+    text: Compila due campi obbligatori. La barra dovrebbe arrivare a metà. Rispondi alla domanda facoltativa e verifica che la barra rimanga ferma.
+    panel:
+      kind: summary
+      title: A metà
+      icon: i-heroicons-document-text
+      value: Domanda
+      rows:
+        - - Compilati
+          - "2"
+        - - Obbligatori
+          - "4"
+---
+::
+
+::feature-example
+---
+title: A metà dell’iscrizione al campo spaziale
+---
+Per il campo spaziale Orbit School chiede nome, email, idea di progetto e attrezzatura. Il messaggio per l’istruttore è facoltativo.
+
+Nella vista classica la barra arriva a metà dopo il nome e l’email. Con il progetto e l’attrezzatura arriva in fondo anche se il messaggio resta vuoto.
+::
+
+::feature-related
+---
+title: Mantieni uno stile coerente
+items:
+  - slug: multi-step-forms
+    reason: Dividi l’iscrizione in fasi chiare.
+  - slug: conversational-forms
+    reason: Mostra una domanda alla volta sull’attrezzatura.
+---
+::
+
+::feature-platform
+Prova una candidatura con e senza il portfolio facoltativo. In entrambi i casi la barra deve arrivare in fondo quando tutti i campi obbligatori sono compilati.
+::
+
+::feature-questions
+---
+items:
+  - question: La barra salva le risposte?
+    answer: No. Attiva a parte il salvataggio per riprendere la compilazione più tardi.
+  - question: Quando conviene mostrarla?
+    answer: Con più pagine o una domanda per schermata. Se l’ultimo campo è già visibile, di solito basta un pulsante chiaro.
+  - question: Come provo i percorsi condizionali?
+    answer: Segui il percorso più corto e quello più lungo. Torna indietro e cambia la risposta che decide il percorso.
+  - question: Perché la barra è già piena quando apro il modulo?
+    answer: Nella vista classica contano i campi obbligatori. Se non ce ne sono, la barra parte piena. Nella vista con una domanda per schermata contano le pagine completate. Con una sola pagina la barra è già piena.
+---
+::

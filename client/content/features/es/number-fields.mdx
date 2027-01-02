@@ -1,0 +1,98 @@
+---
+title: Campos numéricos
+description: Pide el número de invitados, una medida o una cantidad. Establece límites, indica la unidad y utiliza el valor en los cálculos del formulario.
+seo:
+  title: Definir mínimos y máximos en un campo numérico
+category: Campos de formulario
+order: 555
+benefit: Usa las cantidades en tus cálculos.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: orchard
+  mark: garden
+  brand: Apple Lane
+  event: Pedidos de cosecha
+  icon: i-heroicons-hashtag
+  variant: field
+  toggle: Pedir un número
+  label: Cajas solicitadas
+  before: Tres cajas
+  after: "3"
+  detail: 3 cajas × 12 € = 36 €
+  fallback: La cantidad llega en palabras.
+---
+
+::feature-setup
+---
+title: Recoge una cantidad en números
+steps:
+  - title: Indica la unidad
+    text: Añade un campo numérico con la unidad en la etiqueta, por ejemplo «Número de cajas».
+    panel:
+      kind: input
+      title: Indica la unidad
+      icon: i-heroicons-hashtag
+      label: Etiqueta del campo
+      value: Número de cajas
+      action: Añadir número
+  - title: Comprueba los límites
+    text: Fija el intervalo permitido. Prueba una cantidad justo por debajo del mínimo y otra por encima del máximo.
+    panel:
+      kind: fields
+      title: Cantidad del pedido
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Mínimo
+          - "1"
+        - - Ejemplo
+          - "3"
+  - title: Usa la cantidad
+    text: Usa la cantidad en una fórmula o expórtala. Compara el total con un pedido de prueba.
+    panel:
+      kind: summary
+      title: Usa la cantidad
+      icon: i-heroicons-document-text
+      value: Verificación del pedido
+      rows:
+        - - Cajas
+          - "3"
+        - - Total
+          - €36
+---
+::
+
+::feature-example
+---
+title: Cuántas cajas preparar para la cosecha
+---
+Una cooperativa necesita el número de cajas de cada recogida. En texto libre recibe «tres», «3 cajas» y hasta pesos en kilos.
+
+Apple Lane indica la unidad en la etiqueta y pide una cifra. Introduce 3 y comprueba que a 12 € la caja el total sea de 36 €. Revisa la columna de cantidades antes de exportar.
+::
+
+::feature-related
+---
+title: Adapta las siguientes preguntas
+items:
+  - slug: form-calculations
+    reason: Multiplica las cajas por el precio actual.
+  - slug: slider-fields
+    reason: Ofrece un deslizador para un intervalo corto.
+---
+::
+
+::feature-platform
+En un inventario, pide la referencia como texto y las existencias como número. Conservas los ceros de 0042 y puedes sumar las cantidades en una hoja de cálculo.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Cuándo elijo un número en vez de un deslizador?
+    answer: Pide un número para un valor exacto. Usa un deslizador para una preferencia aproximada, como la duración de una sesión.
+  - question: ¿Puede afectar a otra pregunta?
+    answer: Sí. Por ejemplo, muestra las instrucciones de entrega a partir de cierta cantidad.
+  - question: ¿Cómo calculo el total?
+    answer: Multiplica la cantidad por el precio por caja en una variable calculada. Prueba con una caja y luego con varias.
+---
+::

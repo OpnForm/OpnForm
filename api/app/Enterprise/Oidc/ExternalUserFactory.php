@@ -7,8 +7,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * ExternalUserFactory
- *
  * Shared factory for creating users coming from external identity providers
  * (OAuth providers, OIDC connections, etc.).
  *
@@ -21,8 +19,6 @@ use Illuminate\Support\Str;
 class ExternalUserFactory
 {
     /**
-     * Create a verified external user.
-     *
      * @param  string       $provider         Logical provider key (e.g. 'google', 'stripe', 'oidc')
      * @param  string|null  $providerUserId   Provider-side user identifier (sub, provider_user_id, etc.)
      * @param  mixed|null   $utmData          UTM payload (array or JSON string)

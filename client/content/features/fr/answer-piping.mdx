@@ -1,0 +1,100 @@
+---
+title: Réutilisation des réponses
+description: Demandez le prénom une fois, puis insérez-le dans la question suivante. Reprenez aussi une réponse ou un total calculé dans l’e-mail de confirmation.
+seo:
+  title: Réutiliser une réponse dans la question suivante
+category: Logique et validation
+order: 215
+benefit: Personnalisez la suite du formulaire pendant la saisie.
+availability: Disponibilité selon la destination
+demo:
+  scene: schooner
+  mark: tide
+  brand: Wind School
+  event: Cours de voile
+  icon: i-heroicons-at-symbol
+  variant: field
+  toggle: Insérer le prénom
+  label: Question suivante
+  before: Avez-vous déjà navigué ?
+  after: Jo, avez-vous déjà navigué ?
+  detail: Le prénom vient de la réponse précédente.
+  fallback: La question reste la même pour tous les élèves.
+---
+
+::feature-setup
+---
+title: Réutiliser le prénom dans une autre question
+steps:
+  - title: Demander le prénom de l’élève
+    text: Ajoutez un champ de texte court. Distinguez le prénom de l’élève du nom du parent qui réserve.
+    panel:
+      kind: input
+      title: Demander le prénom de l’élève
+      icon: i-heroicons-at-symbol
+      label: Question
+      value: Prénom de l’élève
+      action: Ajouter un champ
+  - title: Insérer la réponse
+    text: Dans un libellé compatible avec les mentions, ouvrez le sélecteur. Insérez le champ du prénom à l’endroit voulu dans la phrase.
+    panel:
+      kind: mapping
+      title: Expérience en voile
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Insérer
+          - Prénom
+        - - Position
+          - En début de phrase
+  - title: Essayer deux prénoms
+    text: Remplissez l’aperçu avec un prénom court, puis un prénom long. Si le champ est facultatif, vérifiez aussi la phrase obtenue sans prénom.
+    panel:
+      kind: summary
+      title: Essayer deux prénoms
+      icon: i-heroicons-document-text
+      value: Aperçu
+      rows:
+        - - Élève
+          - Jo
+        - - Question
+          - Jo, avez-vous déjà navigué ?
+---
+::
+
+::feature-example
+---
+title: Une question qui désigne le bon élève
+---
+À l’école de voile, les parents peuvent réserver pour plusieurs enfants. Au moment d’indiquer le niveau, il faut savoir de qui il est question.
+
+Wind School reprend le prénom indiqué par le parent. La question « Jo a-t-il déjà fait de la voile ? » précise pour quel enfant il faut répondre.
+::
+
+::feature-related
+---
+title: Adapter le formulaire aux réponses
+items:
+  - slug: prefilled-forms
+    reason: Préremplir le type de cours à partir du lien d’invitation.
+  - slug: custom-thank-you-pages
+    reason: Personnaliser la confirmation avec le prénom de l’élève.
+---
+::
+
+::feature-platform
+Pour une demande de réparation, demandez d’abord le nom de l’appareil. Reprenez-le dans la question suivante. Pour un vélo électrique, le client lira « Quel problème rencontrez-vous avec votre vélo électrique ? ».
+::
+
+::feature-questions
+---
+items:
+  - question: Quelle différence avec le préremplissage ?
+    answer: La reprise d’une réponse l’insère dans un texte du formulaire. Le préremplissage donne une valeur initiale à un champ, qui peut ensuite faire partie des données envoyées.
+  - question: Puis-je insérer le résultat d’un calcul ?
+    answer: Oui, lorsque le sélecteur de mentions propose votre variable calculée. Testez le montant affiché avec les valeurs que vos clients sont susceptibles de saisir.
+  - question: Et si la personne laisse la première question vide ?
+    answer: Relisez la suite sans cette réponse. Rendez le premier champ obligatoire si la phrase en dépend ou choisissez une formulation qui reste claire quand la valeur manque.
+  - question: Comment vérifier que chacun retrouve sa propre réponse ?
+    answer: Faites un essai avec un prénom puis ouvrez le formulaire dans une nouvelle session avec un autre prénom. Relisez la question suivante et les deux confirmations. Testez aussi un prénom vide s’il est facultatif.
+---
+::

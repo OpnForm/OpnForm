@@ -1,0 +1,114 @@
+---
+title: Formulare einbetten
+description: Bette das Buchungsformular unter den Führungsterminen ein. Kopiere den Einbettungscode oder wähle eine schwebende Schaltfläche oder eine ganze Seite.
+seo:
+  title: Ein Formular in deine Website einbetten
+category: Teilen und Einbetten
+order: 705
+benefit: Erhalte Antworten direkt auf deiner Website.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Ausstellungsbesuche
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Buchungsformular einbetten
+  label: Ausstellungsseite
+  before: Link zu anderer Seite
+  after: Formular auf der Seite
+  detail: Wähle die Uhrzeit unter den Ausstellungsinfos.
+  fallback: Die Buchung ist auf einer anderen Seite.
+---
+
+::feature-setup
+---
+title: Besuchsanfragen auf der Ausstellungsseite einbetten
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Formular wählen
+    text: Veröffentliche die Besuchsanfrage. Wähle beim Teilen die direkte Einbettung, damit die erste Frage sofort erscheint.
+    panel:
+      kind: input
+      title: Formular wählen
+      icon: i-heroicons-code-bracket-square
+      label: Formular
+      value: Ausstellungsbesuche
+      action: Einbettungscode abrufen
+  - title: Code einfügen
+    text: Füge den erzeugten Code unter den Öffnungszeiten in einen HTML-Block ein. Veröffentliche die Ausstellungsseite.
+    panel:
+      kind: table
+      title: Seitenlayout
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Position
+          - Unter den Öffnungszeiten
+        - - Anzeige
+          - Auf der Seite
+  - title: Ganze Seite testen
+    text: Öffne die Website am Handy und am Rechner. Prüfe die Höhe des letzten Schritts und sende eine Testanfrage.
+    panel:
+      kind: checks
+      title: Ganze Seite testen
+      icon: i-heroicons-check
+      value: Eingebettetes Formular
+      rows:
+        - - Handy
+          - Passt
+        - - Anfrage
+          - Empfangen
+---
+::
+
+::feature-example
+---
+title: Die Führung direkt neben dem Kunstwerk buchen
+snippet:
+  label: Formular im Inhalt · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+Eine Galerie veröffentlicht die Öffnungszeiten der Ausstellung. Gäste wollen die Zeiten während der Anmeldung für eine Führung nachlesen.
+
+Ersetze `gallery-tour` an beiden Stellen durch den Slug deines Formulars. Füge das HTML unter den Zeiten ein. Lass das SDK nach dem iframe stehen, damit sich die Höhe im klassischen Modus bei Folgefragen anpasst.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: transparent-embeds
+    reason: Lass den Hintergrund der Ausstellungsseite durchscheinen.
+  - slug: javascript-sdk
+    reason: Verbinde das Formular mit dem Zeitplan der Galerie.
+---
+::
+
+::feature-platform
+Übergebe bei einem Supportformular unter einem Hilfeartikel die Artikel-ID in einem verborgenen Feld. Prüfe bei zwei Seiten, ob die richtige ID zur Anfrage gehört.
+::
+
+::feature-questions
+---
+items:
+  - question: Funktioniert das mit einem Website-Baukasten?
+    answer: Ja, wenn er HTML oder passende Einbettungen zulässt. Manche Editoren entfernen Skripte. Prüfe die veröffentlichte Seite.
+  - question: Brauche ich nach jeder Änderung neuen Code?
+    answer: Veröffentlichte Fragen erscheinen im eingebetteten Formular. Kopiere neuen Code, wenn du das Formular oder die Einbettungsoptionen wechselst.
+  - question: Kann meine Website nach dem Absenden reagieren?
+    answer: Ja. Höre im JavaScript-SDK auf submit und aktualisiere die Seite nach erfolgreichem Eingang.
+  - question: Welche Einbettung passt?
+    answer: Direkt im Inhalt für sichtbare Fragen, ein Popup für eine freiwillige Aktion und eine ganze Seite für lange Anträge. Teste am Handy.
+---
+::

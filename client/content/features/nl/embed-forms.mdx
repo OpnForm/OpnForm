@@ -1,0 +1,114 @@
+---
+title: Ingesloten formulieren
+description: Plaats een boekingsformulier onder de bezoekdata op je site. Kopieer de insluitcode of kies voor een zwevende knop of een paginavullend formulier.
+seo:
+  title: Een formulier insluiten op je website
+category: Delen en insluiten
+order: 705
+benefit: Ontvang reacties op je eigen website.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: gallery
+  mark: gallery
+  brand: North Gallery
+  event: Expositiebezoek
+  icon: i-heroicons-code-bracket-square
+  variant: change
+  toggle: Boekingsformulier insluiten
+  label: Expositiepagina
+  before: Link naar andere pagina
+  after: Formulier op de pagina
+  detail: Kies een tijd onder de informatie over de expositie.
+  fallback: Boeken gaat via een aparte link.
+---
+
+::feature-setup
+---
+title: Sluit een boekingsformulier in op de expositiepagina
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Kies het formulier
+    text: Publiceer de bezoekaanvraag. Kies bij delen voor directe insluiting om de eerste vraag meteen te tonen.
+    panel:
+      kind: input
+      title: Kies het formulier
+      icon: i-heroicons-code-bracket-square
+      label: Formulier
+      value: Expositiebezoek
+      action: Insluitcode ophalen
+  - title: Plaats de code
+    text: Plak de code in een HTML-blok onder de openingstijden. Publiceer de tentoonstellingspagina.
+    panel:
+      kind: table
+      title: Pagina-indeling
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Positie
+          - Onder de openingstijden
+        - - Weergave
+          - In de pagina
+  - title: Test de hele pagina
+    text: Open de site op telefoon en computer. Controleer de hoogte van de laatste stap en verstuur een aanvraag vanaf de pagina.
+    panel:
+      kind: checks
+      title: Test de hele pagina
+      icon: i-heroicons-check
+      value: Ingesloten formulier
+      rows:
+        - - Mobiel
+          - Past
+        - - Verzoek
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Een bezoek boeken naast het kunstwerk
+snippet:
+  label: Formulier in de pagina · HTML
+  text: |-
+    <iframe
+      id="gallery-tour"
+      title="OpnForm"
+      src="https://opnform.com/forms/gallery-tour"
+      style="border:none;width:100%"
+    ></iframe>
+    <script
+      src="https://opnform.com/widgets/opnform-sdk.min.js"
+    ></script>
+  code: true
+---
+Een galerie publiceert de openingstijden van de tentoonstelling. Bezoekers willen die kunnen raadplegen als ze een rondleiding aanvragen.
+
+Vervang `gallery-tour` op beide plekken door de slug van je formulier. Zet de HTML onder de openingstijden. Laat de SDK na het iframe staan om de hoogte bij vervolgvragen in de klassieke modus aan te passen.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: transparent-embeds
+    reason: Laat de achtergrond van de pagina doorlopen.
+  - slug: javascript-sdk
+    reason: Koppel het formulier aan de agenda van de galerie.
+---
+::
+
+::feature-platform
+Geef bij een hulpformulier onder een artikel het artikelnummer mee in een verborgen veld. Test twee pagina’s en controleer het nummer bij elke aanvraag.
+::
+
+::feature-questions
+---
+items:
+  - question: Werkt dit in een websitebouwer?
+    answer: Ja, als die eigen HTML of een geschikt blok toestaat. Sommige editors verwijderen scripts. Test de gepubliceerde site.
+  - question: Moet ik de code na elke wijziging vervangen?
+    answer: Gepubliceerde wijzigingen aan hetzelfde formulier verschijnen op de site. Kopieer nieuwe code als je de instellingen of het formulier wisselt.
+  - question: Kan de website reageren op een inzending?
+    answer: Ja. Luister met de JavaScript-SDK naar submit en werk de pagina bij na een geslaagde inzending.
+  - question: Welke weergave kies ik?
+    answer: Zet vragen direct bij de inhoud, gebruik een pop-up voor een extra actie en een hele pagina voor een lange aanvraag. Test op een telefoon.
+---
+::

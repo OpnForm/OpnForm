@@ -1,0 +1,100 @@
+---
+title: Integração com o Zapier
+description: Transforme uma solicitação em tarefa, registro no CRM ou e-mail de boas-vindas. Use o OpnForm como gatilho no Zapier e associe os campos com um exemplo.
+seo:
+  title: Inicie um Zap a cada resposta do formulário
+category: Integrações
+order: 1010
+benefit: Inicie um Zap a cada nova resposta.
+availability: Requer uma conta Zapier
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Amostras para cafeterias
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Ativar o Zap
+  label: Pedido de amostras
+  before: Aguardando no OpnForm
+  after: Tarefa de contato criada
+  detail: Vendas pode agendar a degustação.
+  fallback: É preciso criar a tarefa à mão.
+---
+
+::feature-setup
+---
+title: Crie uma tarefa para ligar ao cliente
+steps:
+  - title: Escolha o gatilho
+    text: Crie um Zap e conecte o OpnForm. Escolha como gatilho uma nova resposta ao pedido de amostras.
+    panel:
+      kind: input
+      title: Escolha o gatilho
+      icon: i-heroicons-bolt
+      label: Formulário de origem
+      value: Amostras para cafeterias
+      action: Testar gatilho
+  - title: Preencha a tarefa
+    text: Adicione a ação de criar uma tarefa. Use o nome da cafeteria no título e a semana pedida nos detalhes.
+    panel:
+      kind: mapping
+      title: Campos da tarefa
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Título
+          - Nome da cafeteria
+        - - Anotações
+          - Semana de entrega
+  - title: Teste o Zap inteiro
+    text: Confira uma tarefa de teste. Ative o Zap e envie outro pedido para verificar o gatilho.
+    panel:
+      kind: summary
+      title: Teste o Zap inteiro
+      icon: i-heroicons-document-text
+      value: Tarefas de vendas
+      rows:
+        - - Cafeteria
+          - Daybreak
+        - - Tarefa
+          - Criada
+---
+::
+
+::feature-example
+---
+title: Da amostra de café à ligação de vendas
+---
+Uma torrefação envia amostras a cafeterias. A equipe comercial quer uma tarefa por cliente para lembrar de ligar depois da entrega.
+
+Peça amostras para a Daybreak e escolha a semana de entrega. No Zapier, use o nome da cafeteria no título da tarefa e a semana nas notas. Confira os dois dados no aplicativo de vendas.
+::
+
+::feature-related
+---
+title: Automatize as próximas etapas
+items:
+  - slug: google-sheets
+    reason: Mantenha uma lista compartilhada das cafeterias.
+  - slug: make
+    reason: Crie caminhos diferentes conforme o tipo de pedido.
+---
+::
+
+::feature-platform
+Em um pedido de amostras, coloque o nome da cafeteria no título da tarefa e a semana desejada nos detalhes. Inclua a referência da resposta para vendas localizar o pedido original.
+
+[Conectar Zapier](/pt/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: Onde escolho a ação?
+    answer: No Zapier. Escolha a ação e associe os campos recebidos do OpnForm.
+  - question: Por que falta um campo no Zap?
+    answer: Envie outro teste com o campo preenchido. Atualize o exemplo no Zapier, selecione o valor na ação e teste de novo.
+  - question: Preciso de um Zap por campo?
+    answer: Não. Uma ação pode usar vários campos. Adicione filtros ou ações para tratar as respostas de formas diferentes.
+---
+::

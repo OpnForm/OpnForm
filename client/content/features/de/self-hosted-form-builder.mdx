@@ -1,0 +1,113 @@
+---
+title: Formularbaukasten zum Selbsthosten
+description: Betreibe OpnForm auf deinem Server. Wähle den Speicherort für Antworten und Dateien, richte deine Domain ein und teste die Wiederherstellung.
+seo:
+  title: Formularbaukasten mit Docker selbst hosten
+category: Open Source und Hosting
+order: 410
+benefit: Behalte die Kontrolle über den Speicherort.
+availability: Selbst gehostet · Community und Enterprise
+demo:
+  scene: servers
+  mark: cube
+  brand: Harbor Systems
+  event: Geräteausleihe
+  icon: i-heroicons-server-stack
+  variant: change
+  toggle: Auf eigenem Server hosten
+  label: Anfrage
+  before: OpnForm Cloud
+  after: forms.harbor.example
+  detail: Die Anfrage landet in der eigenen Datenbank.
+  fallback: OpnForm betreibt Hosting und Speicher.
+---
+
+::feature-setup
+---
+title: Ein Formular auf dem eigenen Server veröffentlichen
+guide: https://docs.opnform.com/deployment/docker
+steps:
+  - title: Adresse festlegen
+    text: Verbinde die Domain mit deinem Server und richte HTTPS ein. Soll das Formular öffentlich oder nur im internen Netz erreichbar sein?
+    panel:
+      kind: input
+      title: Formularadresse
+      icon: i-heroicons-globe-alt
+      label: Hostname
+      value: forms.harbor.example
+      action: Adresse festlegen
+  - title: OpnForm installieren
+    text: Folge mit dieser Adresse der Docker-Anleitung. Richte E-Mail und lokalen oder S3-kompatiblen Speicher ein.
+    panel:
+      kind: table
+      title: Installation
+      icon: i-heroicons-server-stack
+      rows:
+        - - Datenbank
+          - PostgreSQL
+        - - Dateien
+          - Lokaler Speicher
+  - title: Testanfrage nachverfolgen
+    text: Sende eine Anfrage mit Datei und öffne sie in OpnForm. Prüfe, ob die Sicherung Datenbank und Datei enthält.
+    panel:
+      kind: checks
+      title: Materialanfrage
+      icon: i-heroicons-clipboard-document-check
+      value: Werkstatt 2
+      rows:
+        - - Anfrage
+          - Gespeichert
+        - - Foto
+          - Hochgeladen
+---
+::
+
+::feature-example
+---
+title: Materialanfragen im Firmennetz
+snippet:
+  label: Installationstest
+  text: |-
+    □ Formular in der Werkstatt öffnen.
+    □ Testnummer und Foto senden.
+    □ Anfrage in OpnForm suchen und Datei öffnen.
+    □ Benachrichtigung im Postfach prüfen.
+    □ Testsicherung wiederherstellen und Foto erneut öffnen.
+---
+Bei Harbor Systems bestellen Mechaniker Ersatzteile und hängen Fotos der Schäden an. Das Betriebsteam sichert bereits einen Server im Firmennetz.
+
+Installiere OpnForm dort und verlinke das Formular im Intranet. Sende eine Testanfrage aus der Werkstatt. Öffne das Foto in der Antwort und erneut in einer wiederhergestellten Testkopie.
+::
+
+::feature-related
+---
+title: Hosting für deine Formulare wählen
+items:
+  - slug: open-source-form-builder
+    reason: Prüfe den Code für die Geräteanfragen.
+  - slug: white-label-instance
+    reason: Passe das Formular an dein Firmenportal an.
+---
+::
+
+::feature-platform
+Stelle den Materialantrag im Firmennetz bereit. Teste ihn an einem Gerät in der Werkstatt und prüfe im Lager, ob das angehängte Foto in der gespeicherten Anfrage geöffnet werden kann.
+
+[Optionen für das Selbsthosting vergleichen](/de/self-hosted-form-builder).
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ich OpnForm kostenlos selbst betreiben?
+    answer: Ja. Community umfasst Editor, öffentliche Formulare, Antworten und Exporte für bis zu zwei Nutzer pro Installation. Personen, die nur antworten, zählen nicht mit.
+  - question: Wo liegen hochgeladene Dateien?
+    answer: Auf deinem Server oder in einem S3-kompatiblen Speicher. Die Datenbank enthält Formulare und Antworten.
+  - question: Kann ich Formulare auf das Firmennetz beschränken?
+    answer: Ja. Nutze einen nur dort erreichbaren Server und teste den Link von einem Gerät im Netz.
+  - question: Wer übernimmt die Wartung?
+    answer: Dein Team sorgt für Updates, Sicherungen und Verfügbarkeit. Bei OpnForm Cloud übernimmt das OpnForm.
+  - question: Was sichere ich vor einem Update?
+    answer: Datenbank, hochgeladene Dateien und Konfiguration. Stelle eine Testkopie wieder her und öffne einen Anhang.
+---
+::

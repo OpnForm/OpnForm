@@ -57,7 +57,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
 
         $errors = [];
         $conditionCount = 0;
-        $references = $this->buildReferenceMap($context);
+        $references = $context['logic_references'] ?? self::buildReferenceMap($context);
 
         if ($conditions === null) {
             $errors['logic.conditions'] = 'Add at least one condition or remove this logic rule.';
@@ -326,7 +326,7 @@ class LogicPropertyValidator implements PropertyValidatorInterface
     /**
      * @return array<string, array{type: string, name: string, kind: string}>
      */
-    private function buildReferenceMap(array $context): array
+    public static function buildReferenceMap(array $context): array
     {
         $references = [];
 

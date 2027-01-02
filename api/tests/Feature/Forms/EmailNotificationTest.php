@@ -152,9 +152,7 @@ it('embeds multiple uploaded images and signatures vertically', function (): voi
     $imageFileName = 'company-logo_' . Str::uuid() . '.png';
     $signatureFileName = 'sign_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $imageFileName), emailTinyPngBytes());
-    $sixMegabyteImage = emailTinyPngBytes();
-    $sixMegabyteImage .= str_repeat("\0", (6 * 1024 * 1024) - strlen($sixMegabyteImage));
-    Storage::put(FileUploadPathService::getFileUploadPath($form->id, $signatureFileName), $sixMegabyteImage);
+    Storage::put(FileUploadPathService::getFileUploadPath($form->id, $signatureFileName), emailTinyPngBytes());
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
         'send_to' => $user->email,
@@ -211,12 +209,11 @@ it('falls back to a readable link for each image that is too large', function ()
     $inlineFileName = 'small-image_' . Str::uuid() . '.png';
     $largeFileName = 'large-image_' . Str::uuid() . '.png';
     Storage::put(FileUploadPathService::getFileUploadPath($form->id, $inlineFileName), emailTinyPngBytes());
-    $largeImageContents = emailTinyPngBytes();
-    $largeImageContents .= str_repeat("\0", ((6 * 1024 * 1024) + 1) - strlen($largeImageContents));
-    Storage::put(
-        FileUploadPathService::getFileUploadPath($form->id, $largeFileName),
-        $largeImageContents
-    );
+    $largePath = FileUploadPathService::getFileUploadPath($form->id, $largeFileName);
+    Storage::put($largePath, emailTinyPngBytes());
+    $file = fopen(Storage::path($largePath), 'r+');
+    ftruncate($file, 16 * 1024 * 1024 + 1);
+    fclose($file);
 
     $integrationData = $this->createFormIntegration('email', $form->id, [
         'send_to' => $user->email,
@@ -784,7 +781,7 @@ it('renders rich text field values as html in submission data', function (): voi
 function emailTinyPngBytes(): string
 {
     return base64_decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/w8AAgMBAQEAAP8AAAAASUVORK5CYII=',
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAADElEQVQImWNgYGAAAAAEAAGjChXjAAAAAElFTkSuQmCC',
         true
     ) ?: '';
 }

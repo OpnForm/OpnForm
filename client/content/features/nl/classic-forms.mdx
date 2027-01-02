@@ -1,0 +1,100 @@
+---
+title: Klassieke formulieren
+description: Zet de datum, het aantal gasten en contactgegevens op één pagina. Bezoekers kunnen terugscrollen om een antwoord aan te passen.
+seo:
+  title: Meerdere vragen op één formulierpagina tonen
+category: Formulieren maken
+order: 155
+benefit: Loop je antwoorden na terwijl je scrolt.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: pots
+  mark: petal
+  brand: Table School
+  event: Kooklessen
+  icon: i-heroicons-bars-3
+  variant: change
+  toggle: Klassieke weergave gebruiken
+  label: Zichtbare vragen
+  before: Eén vraag tegelijk
+  after: Naam · Datum · Gasten
+  detail: Controleer alle gegevens voor het versturen.
+  fallback: Elke vraag heeft een eigen stap.
+---
+
+::feature-setup
+---
+title: Zet de vragen op één pagina
+steps:
+  - title: Kies de klassieke weergave
+    text: Kies in de vormgeving de klassieke modus.
+    panel:
+      kind: input
+      title: Kies de klassieke weergave
+      icon: i-heroicons-bars-3
+      label: Weergave
+      value: Klassiek
+      action: Indeling toepassen
+  - title: Orden de velden
+    text: Zet vragen over hetzelfde onderwerp bij elkaar. Begin een nieuw onderwerp met een lijn of korte uitleg.
+    panel:
+      kind: mapping
+      title: Kookworkshop
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Eerste rij
+          - Contact
+        - - Tweede rij
+          - Datum en gasten
+  - title: Bekijk het op je telefoon
+    text: Scrol op je telefoon naar het einde. Laat een verplicht veld leeg en probeer te verzenden. Wijst de foutmelding naar de juiste vraag?
+    panel:
+      kind: summary
+      title: Bekijk het op je telefoon
+      icon: i-heroicons-document-text
+      value: Voorbeeld van een boeking
+      rows:
+        - - Datum
+          - 12 juni
+        - - Gasten
+          - "6"
+---
+::
+
+::feature-example
+---
+title: De hele boeking voor een kookles in beeld
+---
+Een kookschool krijgt aanvragen voor privélessen. Klanten willen voor het versturen de datum en het aantal deelnemers samen bekijken.
+
+In de klassieke weergave staan beide gegevens op één pagina. Klanten kunnen een verkeerde datum meteen verbeteren.
+::
+
+::feature-related
+---
+title: Consistente vormgeving
+items:
+  - slug: conversational-forms
+    reason: Test de boeking met één vraag per scherm.
+  - slug: field-layout
+    reason: Zet op brede schermen de datum en het aantal gasten naast elkaar.
+---
+::
+
+::feature-platform
+Zet bij een terugbelverzoek het telefoonnummer en de gewenste tijd bij elkaar. Zet de tijdzone bij het tijdveld, zodat de beller weet wanneer hij contact kan opnemen.
+::
+
+::feature-questions
+---
+items:
+  - question: Kan ik meerdere pagina’s gebruiken?
+    answer: Ja. Zet een pagina-einde tussen groepen vragen.
+  - question: Raak ik velden kwijt als ik wissel?
+    answer: Nee. Wijzig de weergave in de editor en bekijk dezelfde vragen in het voorbeeld.
+  - question: Wanneer helpt een pagina-einde?
+    answer: Zijn twee antwoorden op een telefoon lastig te vergelijken, zet ze dan bij elkaar en verplaats het volgende onderwerp naar een nieuwe pagina.
+  - question: Kan iemand meteen typen?
+    answer: Zet autofocus aan voor het eerste geschikte veld. Op een telefoon houdt de browser het toetsenbord soms gesloten.
+---
+::

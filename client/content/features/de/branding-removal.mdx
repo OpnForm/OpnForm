@@ -1,0 +1,100 @@
+---
+title: OpnForm-Branding entfernen
+description: Blende den OpnForm-Hinweis auf einem Kundenformular aus. Füge das eigene Logo ein und prüfe die öffentliche Seite und das eingebettete Formular.
+seo:
+  title: OpnForm-Logo aus Formularen entfernen
+category: Design und Branding
+order: 315
+benefit: Stell deine eigene Marke in den Vordergrund.
+availability: OpnForm Cloud · Pro-Tarif
+demo:
+  scene: brand
+  mark: lab
+  brand: Dune House
+  event: Gästewünsche
+  icon: i-heroicons-eye-slash
+  variant: change
+  toggle: OpnForm-Hinweis ausblenden
+  label: Fußzeile
+  before: OpnForm-Hinweis
+  after: Hinweis ausgeblendet
+  detail: Das Hotellogo bleibt oben sichtbar.
+  fallback: Der Hinweis steht unter dem Formular.
+---
+
+::feature-setup
+---
+title: Den OpnForm-Hinweis entfernen
+steps:
+  - title: Design öffnen
+    text: Öffne das Formular und suche die Markenoptionen im Designbereich.
+    panel:
+      kind: input
+      title: Design öffnen
+      icon: i-heroicons-eye-slash
+      label: Formular
+      value: Gästewünsche
+      action: Design bearbeiten
+  - title: Hinweis ausblenden
+    text: Aktiviere die Option zum Entfernen des OpnForm-Hinweises. Prüfe Hotellogo und Titelbild.
+    panel:
+      kind: table
+      title: Branding
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Hotel-Logo
+          - An
+        - - OpnForm-Hinweis
+          - Aus
+  - title: Öffentlichen Link prüfen
+    text: Speichere und öffne den Link in einem eigenen Fenster. Prüfe auch das eingebettete Formular.
+    panel:
+      kind: checks
+      title: Öffentlichen Link prüfen
+      icon: i-heroicons-check
+      value: Öffentliches Formular
+      rows:
+        - - Hotel-Logo
+          - Sichtbar
+        - - Logo
+          - Ausgeblendet
+---
+::
+
+::feature-example
+---
+title: Das Hoteldesign von Anfang bis Ende
+---
+Dune House fragt nach Frühstücks- und Zimmerwünschen. Gäste öffnen das Formular über die Buchungsmail und sollen das Hotel wiedererkennen.
+
+Füge das Hotellogo ein und blende den OpnForm-Hinweis aus. Öffne den veröffentlichten Link in einem privaten Fenster und prüfe den Seitenabschluss, bevor du die Mail anpasst.
+::
+
+::feature-related
+---
+title: Gestaltung vereinheitlichen
+items:
+  - slug: custom-domains
+    reason: Frage die Wünsche der Gäste über die Hoteldomain ab.
+  - slug: logos-and-covers
+    reason: Stelle Logo und Hotelfoto über die Fragen.
+---
+::
+
+::feature-platform
+Gehe vor der Übergabe den Weg von der Einladung bis zur Bestätigung durch. In OpnForm gibt es für die Formularadresse, den Markenhinweis und den E-Mail-Absender eigene Einstellungen.
+::
+
+::feature-questions
+---
+items:
+  - question: Ändert sich beim Ausblenden der Link?
+    answer: Nein. Verbinde eine eigene Domain, um die Adresse zu ändern.
+  - question: Wie passe ich die gesamte Installation an?
+    answer: Der Hinweis gilt für ein Formular. Eine White-Label-Lizenz bietet eigene Einstellungen für die gesamte Installation.
+  - question: Kann ich mein Logo zeigen?
+    answer: Ja. Lade es im Formulardesign hoch. Prüfe Kopfzeile und Absenden aus Sicht der Gäste.
+  - question: Ab welchem Tarif kann ich den Hinweis ausblenden?
+    answer: In der OpnForm Cloud ab Pro. Prüfe die Fußzeile in einem privaten Fenster.
+---
+::

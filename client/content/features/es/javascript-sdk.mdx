@@ -1,0 +1,109 @@
+---
+title: SDK de JavaScript
+description: Pasa la fecha de la función al formulario integrado con el SDK de JavaScript. Muestra una confirmación en tu web cuando el visitante envíe la reserva.
+seo:
+  title: Controlar un formulario insertado con el SDK de JavaScript
+category: Herramientas para desarrolladores
+order: 1210
+benefit: Rellena campos y reacciona al envío del formulario.
+availability: OpnForm Cloud · Plan gratuito
+demo:
+  scene: marquee
+  mark: festival
+  brand: Big Top
+  event: Reservas de teatro
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Detectar el envío
+  label: Módulo de reserva
+  before: Reserva enviada
+  after: Confirmación visible
+  detail: La página se actualiza al recibir la reserva.
+  fallback: La página de la función no cambia.
+---
+
+::feature-setup
+---
+title: Enlaza el espectáculo elegido con el formulario
+guide: https://docs.opnform.com/embedding/javascript-sdk
+steps:
+  - title: Carga el SDK
+    text: Añade el código de instalación del SDK en tu web. Elige el formulario publicado y dónde se verá.
+    panel:
+      kind: code
+      title: Carga el SDK
+      icon: i-heroicons-code-bracket
+      label: Destino
+      value: Panel de reservas
+      action: Iniciar integración
+  - title: Indica la función elegida
+    text: Espera a que esté listo. Rellena el campo por su ID y escucha el evento submit.
+    panel:
+      kind: table
+      title: Ajustes de integración
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Función
+          - Sábado
+        - - Evento
+          - Respuesta
+  - title: Prueba la confirmación
+    text: Intenta enviar el formulario con un campo obligatorio vacío. El mensaje debe seguir oculto. Rellena el campo y vuelve a enviarlo para ver una sola confirmación.
+    panel:
+      kind: checks
+      title: Prueba la confirmación
+      icon: i-heroicons-check
+      value: Reserva de prueba
+      rows:
+        - - Fecha
+          - Sábado
+        - - Actualizaciones
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Una confirmación tras el envío
+snippet:
+  label: JavaScript
+  code: true
+  text: |-
+    opnform.get('show-booking')
+      .once('submit', () => {
+        document.getElementById('booking-confirmation').hidden = false
+      })
+---
+Añade `<p id="booking-confirmation" hidden>Reserva recibida.</p>` junto al formulario en tu web. Sustituye `show-booking` por el slug del formulario. Ejecuta el código cuando se hayan cargado el SDK y el formulario.
+
+Big Top muestra el mensaje tras el primer envío correcto. Con `once`, el código deja de escuchar el evento después de ejecutarse. Recarga la página para probar otra reserva.
+::
+
+::feature-related
+---
+title: Conecta tus herramientas
+items:
+  - slug: embed-forms
+    reason: Empieza con un formulario integrado en la página del espectáculo.
+  - slug: embedded-form-builder
+    reason: Ofrece el editor en el portal de un organizador autorizado.
+---
+::
+
+::feature-platform
+El evento `submit` del navegador puede llegar sin el ID de la respuesta. Para asociar la reserva a un registro en tu servidor, usa el identificador numérico `submission_id` que envía el webhook.
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Necesito programar para insertar el formulario?
+    answer: Para la inserción básica basta con copiar el código de Compartir. Usa el SDK si tu página va a controlar el formulario.
+  - question: ¿Cómo paso una selección al formulario?
+    answer: Cuando el formulario esté listo, llama a setField(fieldId, value) en la instancia que devuelve opnform.get("show-booking"). Usa el ID del campo. Cambia la fecha dos veces y comprueba la última selección.
+  - question: ¿Qué evento indica que se ha recibido la respuesta?
+    answer: Escucha submit en ese formulario. submitStart solo indica que alguien ha intentado enviarlo.
+  - question: ¿Cuándo conviene un webhook?
+    answer: Usa el SDK para cambiar la página y un webhook para avisar al servidor aunque se cierre la pestaña. Guarda el token en el servidor.
+---
+::

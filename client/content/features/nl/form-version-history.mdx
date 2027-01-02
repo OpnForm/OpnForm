@@ -1,0 +1,100 @@
+---
+title: Versiegeschiedenis
+description: Is er na een wijziging een vraag verdwenen? Vergelijk versies op datum, herstel de juiste versie en test het gepubliceerde formulier.
+seo:
+  title: Een eerdere versie van een formulier herstellen
+category: Formulieren maken
+order: 165
+benefit: Herstel een versie nadat je de editor hebt afgesloten.
+availability: OpnForm Cloud · Business-abonnement
+demo:
+  scene: architecture
+  mark: bridge
+  brand: Line Studio
+  event: Nieuw project
+  icon: i-heroicons-clock
+  variant: change
+  toggle: Vorige versie herstellen
+  label: Klantvraag
+  before: Twee vragen ontbreken
+  after: Alle vragen hersteld
+  detail: De vragen over toegang en budget zijn terug.
+  fallback: De vragen over toegang en budget ontbreken.
+---
+
+::feature-setup
+---
+title: Herstel twee verwijderde vragen
+steps:
+  - title: Open de geschiedenis
+    text: Open de versiegeschiedenis en zoek de wijziging waarbij de vragen verdwenen.
+    panel:
+      kind: input
+      title: Open de geschiedenis
+      icon: i-heroicons-clock
+      label: Formulier
+      value: Nieuw project
+      action: Geschiedenis bekijken
+  - title: Vergelijk de versies
+    text: Controleer de datum en inhoud van de versie die nog naar het budget en de toegang tot de bouwplaats vraagt.
+    panel:
+      kind: table
+      title: Eerdere versie
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Toegang bouwplaats
+          - Aanwezig
+        - - Budget
+          - Aanwezig
+  - title: Herstel en test
+    text: Herstel die versie. Test het formulier en de meldingen die deze velden gebruiken.
+    panel:
+      kind: checks
+      title: Herstel en test
+      icon: i-heroicons-check
+      value: Hersteld formulier
+      rows:
+        - - Toegang bouwplaats
+          - Opgenomen
+        - - Budget
+          - Opgenomen
+---
+::
+
+::feature-example
+---
+title: Vragen over budget en toegang terugzetten
+---
+Twee architecten korten het formulier in voor een kleine verbouwing. Bij de volgende opdracht missen ze de vragen over de toegang tot de bouwplaats.
+
+Ze bekijken de vorige versies, zetten de juiste terug en testen het formulier voordat de volgende klant de link krijgt.
+::
+
+::feature-related
+---
+title: Ga verder met je formulier
+items:
+  - slug: team-collaboration
+    reason: Bepaal wie vragen wijzigt en wie antwoorden bekijkt.
+  - slug: duplicate-forms
+    reason: Probeer wijzigingen eerst op een kopie uit.
+---
+::
+
+::feature-platform
+Veranderde vlak voor de start een vraag over prijzen? Zoek de oorspronkelijke opties op in een oudere versie. Plaats na het herstel een testbestelling en vergelijk het totaal met de prijslijst.
+::
+
+::feature-questions
+---
+items:
+  - question: Herstel ik ook een verwijderde reactie?
+    answer: De geschiedenis herstelt vragen en instellingen. Reacties beheer je apart.
+  - question: Wanneer gebruik ik Ongedaan maken?
+    answer: Gebruik Ongedaan maken en Opnieuw voor recente wijzigingen. Eerdere sessies vind je in de versiegeschiedenis.
+  - question: Worden verzonden e-mails teruggehaald?
+    answer: Nee. Eerdere berichten en exports blijven bestaan. Controleer de gekoppelde diensten apart.
+  - question: Wat test ik daarna?
+    answer: Stuur een reactie met het herstelde veld. Controleer de regels, e-mailsjablonen en kolommen die daarvan afhangen.
+---
+::

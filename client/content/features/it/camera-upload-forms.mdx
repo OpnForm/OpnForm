@@ -1,0 +1,101 @@
+---
+title: Foto dalla fotocamera
+description: Fotografa una consegna o un articolo danneggiato sul posto. Salva la foto, il luogo e una breve descrizione nella stessa risposta.
+seo:
+  title: Scatta e allega una foto dal modulo su smartphone
+category: Campi del modulo
+order: 520
+benefit: Allega una foto senza uscire dal modulo.
+availability: Caricamento gratuito · Richiede l’accesso alla fotocamera
+demo:
+  scene: pothole
+  mark: lab
+  brand: Street Care
+  event: Segnalazioni stradali
+  icon: i-heroicons-camera
+  variant: field
+  control: upload
+  toggle: Consenti di scattare una foto
+  label: Fondo stradale
+  before: Descrizione del danno
+  after: Foto allegata
+  detail: La segnalazione include una foto scattata sul posto.
+  fallback: La squadra riceve solo il testo.
+---
+
+::feature-setup
+---
+title: Allega una foto dal telefono
+steps:
+  - title: Indica cosa fotografare
+    text: Aggiungi un campo file. Chiedi una foto del danno con un punto di riferimento, scattata da un luogo sicuro.
+    panel:
+      kind: input
+      title: Indica cosa fotografare
+      icon: i-heroicons-camera
+      label: Etichetta del campo
+      value: Fondo stradale
+      action: Aggiungi campo file
+  - title: Attiva la fotocamera
+    text: Attiva la fotocamera e verifica i limiti di formato e dimensione del piano. Offri anche una descrizione a parole.
+    panel:
+      kind: table
+      title: Impostazioni della fotocamera
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Fotocamera
+          - Attivo
+        - - File
+          - Immagine
+  - title: Invia una prova
+    text: Apri il link sul telefono. Consenti l’accesso alla fotocamera, scatta una foto e controlla che sia associata alla via giusta.
+    panel:
+      kind: checks
+      title: Invia una prova
+      icon: i-heroicons-check
+      value: Rapporto campione
+      rows:
+        - - Foto
+          - Allegato
+        - - Strada
+          - Oak Lane
+---
+::
+
+::feature-example
+---
+title: Una foto della buca per la manutenzione
+---
+Una residente nota una buca tornando a casa. Il nome della via indica dove intervenire, la foto mostra l’estensione del danno.
+
+Street Care attiva la fotocamera nel campo file. Su un telefono compatibile scatta la foto, controllala e indica la via. Riapri la segnalazione e verifica entrambi i dati.
+::
+
+::feature-related
+---
+title: Adatta le domande successive
+items:
+  - slug: file-upload-forms
+    reason: Accetta foto già salvate sul dispositivo.
+  - slug: mobile-friendly-forms
+    reason: Prova la segnalazione dal telefono.
+---
+::
+
+::feature-platform
+Per segnalare un collo danneggiato in magazzino, chiedi il codice del pacco, una foto ravvicinata e una nota sul pezzo da sostituire.
+::
+
+::feature-questions
+---
+items:
+  - question: Ogni telefono apre la stessa fotocamera?
+    answer: No. Dipende da dispositivo, browser e permessi. Prova i telefoni più usati dal tuo pubblico.
+  - question: E se la fotocamera non è disponibile?
+    answer: Indica le alternative ammesse. Se la foto è facoltativa, accetta una descrizione scritta.
+  - question: Posso limitare i formati?
+    answer: Su OpnForm Cloud dal piano Pro. Verifica prima formati e dimensioni delle foto dei telefoni più usati.
+  - question: Come associo la foto al lavoro giusto?
+    answer: Chiedi il numero dell’intervento in un altro campo. Invia due rapporti di prova con foto diverse e controlla numero e allegato di ciascuno.
+---
+::

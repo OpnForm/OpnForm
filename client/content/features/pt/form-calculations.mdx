@@ -1,0 +1,110 @@
+---
+title: Cálculos no formulário
+description: Multiplique a quantidade pelo preço, some o frete ou calcule a pontuação de um teste. Mostre o total no formulário, na confirmação ou em um PDF.
+seo:
+  title: Calcule preços e totais em um formulário
+category: Lógica e validação
+order: 210
+benefit: Mostre o resultado à medida que a pessoa responde.
+availability: OpnForm Cloud · Plano gratuito
+demo:
+  scene: shirts
+  mark: petal
+  brand: Cotton Club
+  event: Camisetas do time
+  icon: i-heroicons-calculator
+  variant: field
+  toggle: Calcular o total
+  label: 6 camisetas × € 15
+  before: Apenas preço unitário
+  after: Total de € 90
+  detail: O total muda com a quantidade.
+  fallback: O cliente precisa calcular o valor.
+---
+
+::feature-setup
+---
+title: Calcule o total durante o pedido
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Peça a quantidade
+    text: Crie um campo numérico para as camisetas. Decida se ele pode ficar vazio.
+    panel:
+      kind: input
+      title: Peça a quantidade
+      icon: i-heroicons-calculator
+      label: Quantidade do pedido
+      value: Número de camisetas
+      action: Adicionar número
+  - title: Defina a fórmula
+    text: No editor de fórmulas, multiplique a quantidade por 15 e dê um nome ao resultado.
+    panel:
+      kind: fields
+      title: Valor total do pedido
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quantidade
+          - "6"
+        - - Preço
+          - €15
+  - title: Mostre o total
+    text: Mostre o valor. Com seis camisetas, confira o total de € 90. Com duas, espere € 30.
+    panel:
+      kind: summary
+      title: Mostre o total
+      icon: i-heroicons-document-text
+      value: Orçamento
+      rows:
+        - - Itens
+          - "6"
+        - - Total
+          - €90
+---
+::
+
+::feature-example
+---
+title: Um pedido com desconto opcional
+snippet:
+  label: Total em euros
+  text: "{quantity} * 15 - IFBLANK({discount}, 0)"
+  code: true
+  result: |-
+    6   ·    —   → €90
+    5   ·    —   → €75
+    5   ·   €5   → €70
+  resultLabel: Quantidade · Desconto · Total
+---
+A Cotton Club cobra € 15 por camiseta. No editor de fórmulas, substitua `{quantity}` e `{discount}` pelos seus campos numéricos. O desconto em euros vale para o pedido inteiro.
+
+Sem desconto, seis camisetas custam € 90 e cinco custam € 75. IFBLANK usa zero quando o desconto fica vazio. Desconte € 5 no pedido de cinco e confira o total de € 70.
+::
+
+::feature-related
+---
+title: Adapte o formulário às respostas
+items:
+  - slug: ai-formula-assistant
+    reason: Peça à IA uma fórmula com base na regra de preço.
+  - slug: payment-forms
+    reason: Use o total conferido para cobrar o pedido.
+---
+::
+
+::feature-platform
+Uma gráfica pode calcular o orçamento com a quantidade, o preço unitário e uma taxa fixa de preparação. Para 20 cartazes a € 3 cada e uma taxa de € 10, o total deve ser € 70.
+::
+
+::feature-questions
+---
+items:
+  - question: Posso usar o resultado em um PDF?
+    answer: Sim. Insira a variável calculada em um modelo compatível e teste um pedido.
+  - question: Mostrar o preço gera uma cobrança?
+    answer: A fórmula exibe o valor. Para cobrar, configure o campo de pagamento e confira o total e os descontos autorizados.
+  - question: Como testar o cálculo?
+    answer: Compare o resultado com a conta manual para uma camiseta, um pedido grande e uma quantidade em branco.
+  - question: E se faltar um número?
+    answer: Use IFBLANK para considerar zero quando o desconto estiver vazio. Se faltar a quantidade, peça antes de calcular o total.
+---
+::

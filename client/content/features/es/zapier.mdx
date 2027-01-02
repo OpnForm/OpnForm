@@ -1,0 +1,100 @@
+---
+title: Integración con Zapier
+description: Convierte una consulta en una tarea, un registro de CRM o un correo de bienvenida. Elige OpnForm como disparador en Zapier y asigna los campos con un ejemplo.
+seo:
+  title: Activar un Zap con cada respuesta al formulario
+category: Integraciones
+order: 1010
+benefit: Inicia un Zap con cada respuesta nueva.
+availability: Requiere una cuenta de Zapier
+demo:
+  scene: roaster
+  mark: sun
+  brand: Bean Works
+  event: Muestras para cafeterías
+  icon: i-heroicons-bolt
+  variant: notification
+  toggle: Activar el Zap
+  label: Pedido de muestras
+  before: En espera en OpnForm
+  after: Tarea de seguimiento creada
+  detail: Ventas puede programar una cata.
+  fallback: Hay que crear la tarea a mano.
+---
+
+::feature-setup
+---
+title: Crea una tarea para llamar al cliente
+steps:
+  - title: Elige el disparador
+    text: Crea un Zap, conecta OpnForm y elige como disparador una nueva respuesta al formulario de muestras.
+    panel:
+      kind: input
+      title: Elige el disparador
+      icon: i-heroicons-bolt
+      label: Formulario de origen
+      value: Muestras para cafeterías
+      action: Probar disparador
+  - title: Completa la tarea
+    text: Añade una acción para crear una tarea. Usa la cafetería como título y la semana solicitada en los detalles.
+    panel:
+      kind: mapping
+      title: Campos de la tarea
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Título
+          - Nombre del café
+        - - Notas
+          - Semana de entrega
+  - title: Prueba todo el Zap
+    text: Comprueba una tarea de prueba. Activa el Zap y envía otra solicitud para verificar el disparador.
+    panel:
+      kind: summary
+      title: Prueba todo el Zap
+      icon: i-heroicons-document-text
+      value: Tareas comerciales
+      rows:
+        - - Café
+          - Daybreak
+        - - Tarea
+          - Creada
+---
+::
+
+::feature-example
+---
+title: De las muestras de café a la llamada comercial
+---
+Un tostador envía muestras a cafeterías. El equipo comercial necesita una tarea por cliente para recordar la llamada después de la entrega.
+
+Envía una solicitud para Daybreak con una semana de entrega. En Zapier, coloca el nombre en el título de la tarea y la semana en las notas. Revisa ambos datos en la aplicación comercial.
+::
+
+::feature-related
+---
+title: Automatiza los siguientes pasos
+items:
+  - slug: google-sheets
+    reason: Lleva una lista compartida de las cafeterías.
+  - slug: make
+    reason: Crea rutas distintas para cada tipo de solicitud.
+---
+::
+
+::feature-platform
+Para los pedidos de muestras, pon el nombre de la cafetería en el título de la tarea y la semana solicitada en los detalles. Añade la referencia de la respuesta para que ventas encuentre la consulta original.
+
+[Conectar Zapier](/es/integrations/zapier).
+::
+
+::feature-questions
+---
+items:
+  - question: ¿Dónde elijo la acción?
+    answer: En Zapier. Elige la acción y asígnale los datos recibidos de OpnForm.
+  - question: ¿Por qué falta un campo en el Zap?
+    answer: Envía otra prueba con ese campo relleno. Actualiza el ejemplo en Zapier, selecciona el valor y repite la prueba.
+  - question: ¿Necesito un Zap por cada campo?
+    answer: No. Una acción puede usar varios campos. Añade filtros o acciones si el resultado debe cambiar según la respuesta.
+---
+::

@@ -2,7 +2,9 @@ version: "3.8"
 
 services:
   api:
-    image: jhumanj/opnform-api:dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
     container_name: opnform-api
     volumes:
       - ./api:/usr/share/nginx/html:delegated
@@ -49,7 +51,10 @@ services:
         condition: service_healthy
 
   ui:
-    image: jhumanj/opnform-client:dev
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.client
+      target: javascript-base
     container_name: opnform-client
     depends_on:
       api:

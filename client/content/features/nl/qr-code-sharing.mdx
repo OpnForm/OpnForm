@@ -1,0 +1,100 @@
+---
+title: Delen via QR-code
+description: Maak van de openbare link een QR-code voor posters, verpakkingen of tafelkaartjes. Scan de code met je telefoon voordat je alles laat drukken.
+seo:
+  title: Een QR-code voor je formulier maken en afdrukken
+category: Delen en insluiten
+order: 715
+benefit: Van poster naar formulier met één scan.
+availability: OpnForm Cloud · Gratis abonnement
+demo:
+  scene: market
+  mark: gallery
+  brand: Sunday Market
+  event: Kraam aanvragen
+  icon: i-heroicons-qr-code
+  variant: change
+  toggle: QR-code van formulier tonen
+  label: Op de markt
+  before: Link overtypen
+  after: Scan om je aan te melden
+  detail: Een scan opent de aanvraag op de telefoon.
+  fallback: De verkoper typt het adres van de poster over.
+---
+
+::feature-setup
+---
+title: Zet het formulier op een poster
+steps:
+  - title: Publiceer de aanmelding
+    text: Open de definitieve link zonder in te loggen. Controleer of inschrijven mogelijk is.
+    panel:
+      kind: input
+      title: Publiceer de aanmelding
+      icon: i-heroicons-qr-code
+      label: Formulier
+      value: Kraamaanvraag
+      action: Publiceren
+  - title: Download de QR-code
+    text: Download de QR-code bij de deelopties. Laat een witte rand vrij en zet er een instructie en leesbare link bij.
+    panel:
+      kind: table
+      title: Welkomstkaart
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Actie
+          - Scan om je aan te melden
+        - - Link
+          - Geprint
+  - title: Scan de afdruk
+    text: Print een proef op ware grootte. Scan vanaf de verwachte afstand en stuur een aanmelding op je telefoon.
+    panel:
+      kind: checks
+      title: Scan de afdruk
+      icon: i-heroicons-check
+      value: Marktbord
+      rows:
+        - - Scan
+          - Geopend
+        - - Aanvraag
+          - Verzonden
+---
+::
+
+::feature-example
+---
+title: Een kraam aanvragen op de markt
+---
+Tijdens de opbouw van de zondagsmarkt vragen verkopers hoe ze een kraam kunnen aanvragen. Ze hebben weinig tijd om een lang adres in te typen.
+
+Zet de QR-code bij de ingang met ‘Scan om je aan te melden’ en een leesbare link. Scan een proefdruk op armlengte voordat je de rest laat drukken.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: barcode-qr-code-fields
+    reason: Scan productcodes in het formulier.
+  - slug: mobile-friendly-forms
+    reason: Bekijk het formulier na het scannen op een telefoon.
+---
+::
+
+::feature-platform
+Hang op de markt bij de informatiebalie de code voor een kraamaanvraag en bij de uitgang die voor feedback. Zet bij elke code wat deze opent en druk de link eronder af.
+::
+
+::feature-questions
+---
+items:
+  - question: Scan ik hiermee een antwoord?
+    answer: Nee. De code opent het formulier. Gebruik een scanveld voor een productcode als antwoord.
+  - question: Moet ik opnieuw drukken als ik een vraag wijzig?
+    answer: Bij dezelfde URL blijft de code werken. Test bij een ander adres het drukwerk en vervang oude codes.
+  - question: Vervalt het wachtwoord met de QR-code?
+    answer: Nee. Wachtwoord, deadline en antwoordlimiet blijven gelden.
+  - question: Hoe test ik de gedrukte code?
+    answer: Druk één exemplaar op ware grootte. Scan op de werkelijke afstand en bij het juiste licht en verstuur via mobiele data.
+---
+::

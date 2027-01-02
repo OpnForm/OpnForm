@@ -1,0 +1,99 @@
+---
+title: Code personnalisé
+description: Chargez un widget sur un formulaire publié avec un domaine personnalisé enregistré. Pour agir sur la page qui l’héberge, utilisez le SDK JavaScript.
+seo:
+  title: Ajouter du JavaScript personnalisé à un formulaire
+category: Partage et intégration web
+order: 765
+benefit: Ajoutez un script à votre formulaire publié.
+availability: OpnForm Cloud · Offre Pro avec un domaine personnalisé enregistré
+demo:
+  scene: stage
+  mark: festival
+  brand: Pulse Live
+  event: Candidatures d’artistes
+  icon: i-heroicons-code-bracket
+  variant: code
+  toggle: Charger le code personnalisé
+  label: Page d’audition
+  before: Page standard
+  after: Heure locale affichée
+  detail: L’artiste peut lire l’heure de l’audition dans son fuseau.
+  fallback: La page indique uniquement l’heure de la salle.
+---
+
+::feature-setup
+---
+title: Afficher un horaire local sur la page
+guide: https://help.opnform.com/en/article/how-do-i-add-custom-code-to-my-form-1amadj3/
+steps:
+  - title: Vérifier le domaine
+    text: Associez le formulaire à un domaine personnalisé enregistré. Confirmez que votre offre inclut l’ajout de code sur le formulaire.
+    panel:
+      kind: input
+      title: Vérifier le domaine
+      icon: i-heroicons-code-bracket
+      label: Domaine
+      value: apply.pulselive.example
+      action: Choisir ce domaine
+  - title: Ajouter le script
+    text: Ouvrez le réglage de code personnalisé, insérez le script vérifié et enregistrez. Conservez aussi l’horaire de référence en texte.
+    panel:
+      kind: table
+      title: Code personnalisé
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Portée
+          - Ce formulaire
+        - - Emplacement
+          - En-tête
+  - title: Tester avec et sans le script
+    text: Ouvrez le lien publié. Comparez l’heure affichée à un horaire connu. Vérifiez que le formulaire reste utilisable si le script ne se charge pas.
+    panel:
+      kind: checks
+      title: Tester avec et sans le script
+      icon: i-heroicons-check
+      value: Test de candidature
+      rows:
+        - - Heure locale
+          - Correcte
+        - - Envoi
+          - Réussi
+---
+::
+
+::feature-example
+---
+title: Donner la bonne heure aux artistes
+---
+Pulse Live organise des auditions avec des artistes de plusieurs pays. La page affiche l’horaire du lieu et propose une conversion pour le visiteur.
+
+L’équipe teste la conversion depuis deux fuseaux horaires. Elle conserve le jour et l’heure d’origine près du champ de réservation pour éviter les ambiguïtés.
+::
+
+::feature-related
+---
+title: Préparer la mise en ligne
+items:
+  - slug: custom-css
+    reason: Ajuster les styles sans ajouter un script.
+  - slug: javascript-sdk
+    reason: Contrôler le formulaire depuis la page qui l’héberge.
+---
+::
+
+::feature-platform
+Pour un module d’aide, commencez sur une fiche d’essai. Ouvrez le module sur téléphone et vérifiez qu’il ne masque ni le bouton d’envoi ni les erreurs de saisie.
+::
+
+::feature-questions
+---
+items:
+  - question: Où placer le code, sur mon site ou sur le formulaire ?
+    answer: Placez les commandes de la page hôte sur votre site. Utilisez les réglages du formulaire lorsque le comportement doit avoir lieu à l’intérieur. Testez le lien direct et la version intégrée.
+  - question: Faut-il du code personnalisé pour changer le style d’un bouton ?
+    answer: Essayez d’abord le thème et les options du bouton. Pour aller plus loin, utilisez l’éditeur CSS si votre offre le permet.
+  - question: Sur OpnForm Cloud, faut-il un domaine personnalisé pour ajouter du code ?
+    answer: Oui. Associez au formulaire un domaine personnalisé enregistré avec une offre Pro ou supérieure. Le code de tout un espace et les installations auto-hébergées ont des conditions distinctes.
+---
+::

@@ -18,10 +18,10 @@ it('rejects unadvertised OAuth discovery before disclosing client credentials (G
 
     try {
         expect(fn (): RedirectResponse => Client::web('https://mcp.example.test/mcp')
-        ->withOAuth(clientId: 'test-client', clientSecret: 'test-secret', redirectUri: 'https://opnform.test/callback')
-        ->oAuthClient('https://attacker.example.test/resource')
-        ->redirect())
-        ->toThrow(OAuthException::class, 'was not advertised by the resource');
+            ->withOAuth(clientId: 'test-client', clientSecret: 'test-secret', redirectUri: 'https://opnform.test/callback')
+            ->oAuthClient('https://attacker.example.test/resource')
+            ->redirect())
+            ->toThrow(OAuthException::class, 'was not advertised by the resource');
 
         Http::assertSentCount(1);
         Http::assertNotSent(fn ($request): bool => str_starts_with($request->url(), 'https://attacker.example.test'));

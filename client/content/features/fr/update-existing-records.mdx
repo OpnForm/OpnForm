@@ -1,0 +1,101 @@
+---
+title: Mise à jour des fiches existantes
+description: Retrouvez la bonne ligne grâce à un code bateau ou à un numéro de commande. Renvoyez la fiche complète à chaque mise à jour. Un nouveau code crée une ligne.
+seo:
+  title: Mettre à jour une fiche à partir d’un champ du formulaire
+category: Réponses
+order: 850
+benefit: Actualisez la ligne qui porte la même référence.
+availability: OpnForm Cloud · Offre Business
+demo:
+  scene: rowing
+  mark: tide
+  brand: River Eight
+  event: Composition des équipages
+  icon: i-heroicons-arrows-right-left
+  variant: change
+  toggle: Identifier le bateau par son code
+  label: Bateau R08
+  before: Deux fiches pour R08
+  after: Une fiche à jour
+  detail: Le nouvel effectif remplace l’ancien.
+  fallback: Chaque envoi crée une ligne supplémentaire.
+---
+
+::feature-setup
+---
+title: Actualiser une fiche à partir d’une référence
+guide: https://help.opnform.com/en/article/how-to-update-a-record-on-form-submission-1t1jwmn/
+steps:
+  - title: Choisir une clé stable
+    text: Attribuez un identifiant distinct à chaque bateau. Rendez ce champ obligatoire pour que chaque envoi contienne un code à rechercher.
+    panel:
+      kind: input
+      title: Choisir la référence
+      icon: i-heroicons-arrows-right-left
+      label: Champ de référence
+      value: Code du bateau
+      action: Rendre obligatoire
+  - title: Configurer la mise à jour
+    text: Choisissez la mise à jour d’une fiche existante et sélectionnez le code du bateau comme clé. À chaque envoi, renseignez tous les champs dont vous voulez garder la valeur.
+    panel:
+      kind: mapping
+      title: Mise à jour
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Clé
+          - Code du bateau
+        - - Code du bateau
+          - R08
+  - title: Envoyer deux compositions
+    text: Envoyez deux fois le même code avec un effectif différent. Vérifiez qu’une seule ligne est actualisée, puis essayez le code d’un autre bateau.
+    panel:
+      kind: summary
+      title: Vérifier l’effectif
+      icon: i-heroicons-document-text
+      value: Bateau R08
+      rows:
+        - - Équipage
+          - "8"
+        - - Fiches
+          - "1"
+---
+::
+
+::feature-example
+---
+title: Le même bateau avec un nouvel équipage
+---
+River Eight inscrit le bateau R08 avec six rameurs et la consigne « Prévoir des rames de rechange ». Deux rameurs rejoignent l’équipage avant la course.
+
+L’entraîneur renvoie le code R08, le nouvel effectif de huit rameurs et la consigne sur les rames. Vérifiez qu’une seule ligne mentionne R08 et qu’elle contient les deux informations.
+::
+
+::feature-related
+---
+title: Exploiter les réponses reçues
+items:
+  - slug: editable-submissions
+    reason: Laisser une personne corriger sa propre réponse par lien.
+  - slug: unique-submission-ids
+    reason: Donner une référence distincte à chaque nouvel envoi.
+---
+::
+
+::feature-platform
+Pour suivre du matériel, utilisez le numéro d’inventaire. Quand une pompe change de bâtiment, renvoyez son nouvel emplacement avec la date de révision et les notes d’entretien.
+::
+
+::feature-questions
+---
+items:
+  - question: Que se passe-t-il si plusieurs lignes ont la même référence ?
+    answer: Si plusieurs lignes portent la même référence, la première peut être mise à jour. Choisissez un identifiant unique et stable. Corrigez les doublons avant de commencer.
+  - question: La correspondance avec une référence contrôle-t-elle l’accès ?
+    answer: Non. La correspondance sert à sélectionner une ligne. Réservez ce parcours aux personnes autorisées et utilisez un lien de modification privé pour une personne qui corrige sa propre fiche.
+  - question: Que se passe-t-il si aucune fiche ne correspond ?
+    answer: Le formulaire crée une nouvelle ligne. Vérifiez les fautes de saisie dans la référence avant de considérer qu’il s’agit d’un nouveau dossier.
+  - question: Que deviennent les anciennes valeurs si un champ est vide ?
+    answer: Un champ vide ou omis peut effacer une ancienne réponse, même si l’option d’effacement des champs vides est désactivée. Renvoyez toutes les valeurs à conserver et faites d’abord un essai sur une fiche de test.
+---
+::

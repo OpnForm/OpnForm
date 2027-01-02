@@ -1,0 +1,102 @@
+---
+title: Öffentliche Formularlinks
+description: Veröffentliche eine Anmeldung oder Umfrage und teile den Link per E-Mail oder Chat. Teste ihn als Gast und schließe das Formular nach Ablauf der Frist.
+seo:
+  title: Formular veröffentlichen und per Link teilen
+category: Teilen und Einbetten
+order: 720
+benefit: Teile dein Formular ohne eigene Website.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: potluck
+  mark: sun
+  brand: Long Table
+  event: Straßenfest
+  icon: i-heroicons-link
+  variant: change
+  toggle: Formular veröffentlichen
+  label: Einladung
+  before: Privater Entwurf
+  after: Öffentlicher Link bereit
+  detail: Die Nachbarn öffnen den Link in der Nachricht.
+  fallback: Nur das Organisationsteam sieht den Entwurf.
+---
+
+::feature-setup
+---
+title: Die Nachbarschaft zum Essen einladen
+steps:
+  - title: Einladung veröffentlichen
+    text: Frage die Nachbarn nach ihrem Namen und ihrem Gericht. Veröffentliche das Formular.
+    panel:
+      kind: input
+      title: Einladung veröffentlichen
+      icon: i-heroicons-link
+      label: Formulartitel
+      value: Einladung
+      action: Veröffentlichen
+  - title: Öffentlichen Link kopieren
+    text: Kopiere die URL in den Freigabeoptionen. Nutze denselben Link im Chat und im Rundbrief.
+    panel:
+      kind: table
+      title: Freigabeoptionen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Sichtbarkeit
+          - Öffentlich
+        - - Formular-Link
+          - Kopiert
+  - title: Als Gast öffnen
+    text: Öffne die Einladung abgemeldet. Trage ein Gericht ein und prüfe die Antwort vor dem Versand.
+    panel:
+      kind: summary
+      title: Als Gast öffnen
+      icon: i-heroicons-document-text
+      value: Testantwort
+      rows:
+        - - Gast
+          - Ari
+        - - Gericht
+          - Salat
+---
+::
+
+::feature-example
+---
+title: Ein Link für die ganze Straße
+---
+Manche Nachbarn nutzen den Gruppenchat, andere lesen die Wochenmail. Beide Gruppen sollen für das Straßenfest ihr Gericht angeben.
+
+Long Table teilt denselben Link in beiden Einladungen. Probiere beide aus. Wenn Ari einen Salat mitbringt, stehen Name und Gericht in derselben Liste.
+::
+
+::feature-related
+---
+title: Veröffentlichung vorbereiten
+items:
+  - slug: qr-code-sharing
+    reason: Drucke ein Schild für die Nachbarschaft.
+  - slug: form-seo
+    reason: Zeige ein passendes Foto in der Einladung.
+---
+::
+
+::feature-platform
+Verwende für das Nachbarschaftsessen denselben Link in Einladung und Erinnerung. Ändere das Menü im bestehenden Formular, damit beide Nachrichten zur aktuellen Auswahl führen.
+::
+
+::feature-questions
+---
+items:
+  - question: Brauche ich eine Website oder eigene Domain?
+    answer: Nein. OpnForm stellt die Formularseite bereit. Eine eigene Domain ist optional.
+  - question: Kann ich die Einladung später ändern?
+    answer: Ja. Veröffentliche die Änderungen am selben Formular. Solange du die Adresse nicht änderst oder neu erzeugst, bleibt der Link gültig.
+  - question: Ist zum Antworten ein Konto nötig?
+    answer: Für öffentliche Formulare nicht. Prüfe vor dem Teilen die eingestellten Passwörter und Fristen.
+  - question: Kann ich das Formular später schließen?
+    answer: Ja. Schließe es selbst oder nutze eine Frist oder ein Antwortlimit. Erhaltene Einträge bleiben einsehbar.
+  - question: Welchen Link verschicke ich?
+    answer: Kopiere den öffentlichen Link unter Teilen. Prüfe Titel und Zugriff in einem privaten Fenster. Der Editorlink gehört deinem Team.
+---
+::

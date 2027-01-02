@@ -1,0 +1,100 @@
+---
+title: Sichtbarkeit und Status von Feldern
+description: Zeige den Raum schreibgeschützt an, lass Gäste ihre Namen ändern und blende die Buchungsquelle aus. Stelle jedes Feld einzeln ein.
+seo:
+  title: Formularfelder je nach Antwort ein- oder ausblenden
+category: Logik und Validierung
+order: 240
+benefit: Lege fest, welche Felder sich bearbeiten lassen.
+availability: OpnForm Cloud · Kostenloser Tarif
+demo:
+  scene: drums
+  mark: festival
+  brand: Rhythm Rooms
+  event: Proberaum buchen
+  icon: i-heroicons-eye
+  variant: field
+  toggle: Raumfeld sperren
+  label: Gewählter Raum
+  before: Raum änderbar
+  after: Studio B · Schreibgeschützt
+  detail: Der Name ist Pflicht, die Quelle bleibt verborgen.
+  fallback: Gäste können den Raum ändern.
+---
+
+::feature-setup
+---
+title: Festlegen, welche Felder sich ändern lassen
+steps:
+  - title: Raum auswählen
+    text: Lege fest, welche Angaben Besucher sehen, bearbeiten oder ausfüllen müssen.
+    panel:
+      kind: input
+      title: Raum auswählen
+      icon: i-heroicons-eye
+      label: Feld
+      value: Gewählter Raum
+      action: Optionen bearbeiten
+  - title: Feldstatus festlegen
+    text: Mache den Namen zum Pflichtfeld. Zeige den Raum deaktiviert an und blende die interne Kennung aus.
+    panel:
+      kind: table
+      title: Buchungsoptionen
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Raum
+          - Deaktiviert
+        - - Name
+          - Pflichtfeld
+  - title: Als Gast testen
+    text: Lass den Namen leer und versuche den Raum zu ändern. Ergänze den Namen, sende die Buchung und prüfe die Werte.
+    panel:
+      kind: checks
+      title: Als Gast testen
+      icon: i-heroicons-check
+      value: Probe
+      rows:
+        - - Raum
+          - Studio B
+        - - Name
+          - Bereitgestellt
+---
+::
+
+::feature-example
+---
+title: Der gebuchte Proberaum bleibt sichtbar
+---
+Jeder Proberaum hat einen eigenen Buchungslink. Wer eine Uhrzeit für Studio B wählt, soll den Raum sehen und ihn nicht versehentlich ändern.
+
+Zeige Studio B als schreibgeschütztes Feld an. Frage nach einem Kontaktnamen und blende die interne Quelle aus. Prüfe den Raum vor der Buchungsbestätigung.
+::
+
+::feature-related
+---
+title: Formular an die Antworten anpassen
+items:
+  - slug: hidden-fields
+    reason: Blende die interne Probennummer aus.
+  - slug: conditional-required-fields
+    reason: Verlange Angaben zum Zugang nur bei Bedarf.
+---
+::
+
+::feature-platform
+Zeige bei der Workshop-Anmeldung den gewählten Ort in einem deaktivierten Feld. Blende die interne Veranstaltungskennung aus und lass die Kontaktadresse bearbeitbar.
+::
+
+::feature-questions
+---
+items:
+  - question: Kann ein verborgener Wert den Zugang regeln?
+    answer: Nein. Die Einstellungen steuern die Anzeige. Prüfe Rechte und wichtige Werte auf dem Server.
+  - question: Was ist bei einer Pflicht unter bestimmten Bedingungen?
+    answer: Nutze die Antwort auf eine frühere Frage als Bedingung.
+  - question: Wann deaktiviere ich ein Feld?
+    answer: Deaktiviere den Probenraum, wenn Musiker ihn sehen, aber nicht ändern sollen. Blende ihn aus, wenn er unnötig ist.
+  - question: Warum lässt sich ein Pflichtfeld nicht ausfüllen?
+    answer: Prüfe, ob das leere Feld ausgeblendet oder deaktiviert ist. Setze einen gültigen Startwert oder verlange die Eingabe nur bei bearbeitbaren Feldern.
+---
+::

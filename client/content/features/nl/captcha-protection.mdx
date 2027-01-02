@@ -1,0 +1,100 @@
+---
+title: CAPTCHA-beveiliging
+description: Kies een beschikbare dienst zoals hCaptcha of reCAPTCHA. Test de controle via de openbare link en in het formulier op je website.
+seo:
+  title: Spam via formulieren beperken met CAPTCHA
+category: Delen en insluiten
+order: 745
+benefit: Beperk automatische inzendingen van bots.
+availability: OpnForm Cloud · Pro-abonnement
+demo:
+  scene: mailbox
+  mark: book
+  brand: Letter Lane
+  event: Vragen
+  icon: i-heroicons-shield-check
+  variant: change
+  toggle: CAPTCHA inschakelen
+  label: Contactformulier
+  before: Direct verzenden
+  after: Controle verplicht
+  detail: De controle gebeurt voor de inzending wordt aanvaard.
+  fallback: Er is geen controle voor het versturen.
+---
+
+::feature-setup
+---
+title: Voeg een controle toe aan het contactformulier
+steps:
+  - title: Kies een aanbieder
+    text: Kies bij beveiliging een beschikbare CAPTCHA en sla op.
+    panel:
+      kind: input
+      title: Kies een aanbieder
+      icon: i-heroicons-shield-check
+      label: Leverancier
+      value: hCaptcha
+      action: CAPTCHA inschakelen
+  - title: Open het openbare formulier
+    text: Open de openbare link in een nieuwe sessie. Controleer of de verificatie laadt.
+    panel:
+      kind: table
+      title: Publiek formulier
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Verificatie
+          - Aan
+        - - Leverancier
+          - hCaptcha
+  - title: Stuur een testbericht
+    text: Rond de controle af en verstuur een bericht. Controleer de ontvangst en herhaal dit op je telefoon.
+    panel:
+      kind: checks
+      title: Stuur een testbericht
+      icon: i-heroicons-check
+      value: Lezercontrole
+      rows:
+        - - Uitdaging
+          - Voltooid
+        - - Bericht
+          - Ontvangen
+---
+::
+
+::feature-example
+---
+title: Minder spam in de inbox
+---
+Een lokale nieuwsbrief verwijst in elke editie naar het contactformulier. Vragen van lezers raken zoek tussen automatische berichten.
+
+De redactie zet hCaptcha aan en verstuurt een testbericht vanaf een telefoon. Controleer of dat aankomt en geef lezers die vastlopen een tweede contactmogelijkheid.
+::
+
+::feature-related
+---
+title: Publicatie voorbereiden
+items:
+  - slug: password-protection
+    reason: Beperk het contactformulier met een wachtwoord tot leden.
+  - slug: ip-address-tracking
+    reason: Verzamel alleen een IP-adres als je daar een concrete reden voor hebt.
+---
+::
+
+::feature-platform
+Vergelijk de hoeveelheid spam in vergelijkbare perioden voor en na de wijziging. Controleer ook het aantal echte vragen, vooral van mobiele bezoekers.
+::
+
+::feature-questions
+---
+items:
+  - question: Welke diensten ondersteunt OpnForm?
+    answer: hCaptcha en reCAPTCHA. De lijst hangt af van de ingestelde diensten.
+  - question: Stopt dit alle spam?
+    answer: Nee. Het kan automatische reacties verminderen. Bekijk de inzendingen en overweeg bij een vaste groep de toegang te beperken.
+  - question: Waarom ontbreekt een aanbieder?
+    answer: Controleer of de functie beschikbaar is voor het formulier en of de aanbieder is ingesteld. Vraag bij eigen hosting de beheerder.
+  - question: Wat controleer ik als versturen mislukt?
+    answer: Test de link en het ingesloten formulier op het getroffen apparaat. Controleer domein, weergave van de opdracht en mogelijke blokkades in de browser.
+---
+::

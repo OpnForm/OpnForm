@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Schema;
 return new class () extends Migration {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -21,7 +19,7 @@ return new class () extends Migration {
             $table->foreignIdFor(\App\Models\Integration\FormIntegration::class, 'integration_id');
             $table->string('status');
             if ($driver === 'mysql') {
-                $table->jsonb('data')->default(new Expression("(JSON_OBJECT())"));
+                $table->jsonb('data')->default(new Expression('(JSON_OBJECT())'));
             } else {
                 $table->jsonb('data')->default('{}');
             }
@@ -31,8 +29,6 @@ return new class () extends Migration {
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

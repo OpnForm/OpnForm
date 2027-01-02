@@ -1,0 +1,100 @@
+---
+title: HTML-Blöcke und iFrames
+description: Bette eine Routenkarte oder ein anderes unterstütztes Widget neben der Frage ein. Veröffentliche das Formular auf deiner registrierten Domain.
+seo:
+  title: Karte oder HTML-Block in ein Formular einbetten
+category: Design und Branding
+order: 360
+benefit: Hole externe Inhalte in dein Formular.
+availability: OpnForm Cloud · Pro mit registrierter eigener Domain
+demo:
+  scene: maps
+  mark: lab
+  brand: Waypoint Tours
+  event: Stadtführungen
+  icon: i-heroicons-code-bracket
+  variant: change
+  toggle: Routenkarte anzeigen
+  label: Treffpunkt
+  before: Straßenadresse
+  after: Eingebettete Karte
+  detail: Der Treffpunkt ist vor der Auswahl sichtbar.
+  fallback: Nur die Adresse ist zu sehen.
+---
+
+::feature-setup
+---
+title: Eine Karte in das Formular einbetten
+steps:
+  - title: Karte auswählen
+    text: Weise dem Formular in OpnForm Cloud eine registrierte eigene Domain zu. Beim Selbsthosting muss eigener Code freigeschaltet sein.
+    panel:
+      kind: code
+      title: Karte auswählen
+      icon: i-heroicons-code-bracket
+      label: Block
+      value: Code oder HTML
+      action: Block hinzufügen
+  - title: HTML-Code einfügen
+    text: Füge den Einbettungscode des Anbieters ein. Passe die Breite an und ergänze eine Textalternative.
+    panel:
+      kind: table
+      title: Routenkarte
+      icon: i-heroicons-adjustments-horizontal
+      rows:
+        - - Quelle
+          - Kartenanbieter
+        - - Breite
+          - Vollständig
+  - title: Öffentlichen Link öffnen
+    text: Teste die Seite in einem anderen Browser auf Handy und Rechner. Funktioniert die Buchung auch ohne Karte?
+    panel:
+      kind: checks
+      title: Öffentlichen Link öffnen
+      icon: i-heroicons-check
+      value: Treffpunkt
+      rows:
+        - - Karte
+          - Sichtbar
+        - - Adresse
+          - Enthalten
+---
+::
+
+::feature-example
+---
+title: Treffpunkt und Abfahrtszeit auf einer Seite
+---
+Ein Rundgang hat zwei Treffpunkte an verschiedenen Ufern. Wer neu in der Stadt ist, kennt die Ortsnamen oft noch nicht.
+
+Waypoint Tours zeigt über den Optionen eine Karte. Schreibe beide Adressen auch als Text dazu und prüfe, ob sich das richtige Ufer bei einem Ladefehler noch erkennen lässt.
+::
+
+::feature-related
+---
+title: Folgefragen anpassen
+items:
+  - slug: embed-forms
+    reason: Bette das ganze Formular auf der Stadtwebsite ein.
+  - slug: custom-code
+    reason: Ergänze bei Bedarf ein geprüftes Skript.
+---
+::
+
+::feature-platform
+Markiere den Treffpunkt für den Rundgang auf einer Karte und schreibe die Adresse darunter. Erfasse die gewählte Startzeit in einem OpnForm-Feld.
+::
+
+::feature-questions
+---
+items:
+  - question: Bette ich so OpnForm auf einer Website ein?
+    answer: Dafür gibt es die Optionen zum Teilen und Einbetten. Hier fügst du Webinhalte ins Formular ein.
+  - question: Erfasst ein iframe Antworten für OpnForm?
+    answer: Das eingebettete Element arbeitet getrennt. Für Daten in der Antwort nutze Felder von OpnForm.
+  - question: Was tun, wenn die Seite nicht lädt?
+    answer: Die Quellseite kann das Einbetten sperren. Füge eine Erklärung oder einen direkten Link hinzu und teste das veröffentlichte Formular.
+  - question: Wie passe ich eine Karte ans Handy an?
+    answer: Nutze die Einbettungsadresse des Anbieters und passe den Rahmen an die verfügbare Breite an. Biete auch einen Kartenlink an.
+---
+::

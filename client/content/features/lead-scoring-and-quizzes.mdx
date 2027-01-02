@@ -1,0 +1,116 @@
+---
+title: Lead scoring and quizzes
+description: Assign points to answers, total them and show a result for each range. Recommend a course level or flag inquiries that match your sales criteria.
+seo:
+  title: Build a scored quiz or lead qualification form
+category: Surveys & Quizzes
+order: 605
+benefit: Recommend a course or prioritize a lead by score.
+availability: Calculations and conditional logic
+demo:
+  scene: beacon
+  mark: tide
+  brand: Sail Academy
+  event: Course finder
+  icon: i-heroicons-academic-cap
+  variant: report
+  toggle: Calculate a score
+  label: Course finder
+  before: 3 answers
+  after: 8 points · Level 2
+  detail: Show the intermediate sailing course.
+  fallback: An instructor needs to compare the answers by hand.
+---
+
+::feature-setup
+---
+title: Recommend a sailing course from a score
+guide: https://docs.opnform.com/features/computed-variables
+steps:
+  - title: Write the scoring rule
+    text: List the questions, points for each choice and boundaries for the different levels. Work through an example for each result before building the form.
+    panel:
+      kind: input
+      title: Write the scoring rule
+      icon: i-heroicons-academic-cap
+      label: Intermediate level
+      value: 6 to 9 points
+      action: Add rule
+  - title: Calculate the result
+    text: Create a computed variable that combines the scores. Use conditional logic to show the course description for the matching range.
+    panel:
+      kind: mapping
+      title: Course finder
+      icon: i-heroicons-arrows-right-left
+      rows:
+        - - Maneuvers
+          - 5 points
+        - - Navigation
+          - 3 points
+  - title: Test the boundaries
+    text: Try 5, 6, 9 and 10 points. Only 6 and 9 should show Level 2. Check that you see just one recommendation each time, then try leaving a question unanswered.
+    panel:
+      kind: summary
+      title: Test the boundaries
+      icon: i-heroicons-document-text
+      value: Course result
+      rows:
+        - - 5 points
+          - Beginner
+        - - 8 points
+          - Level 2
+---
+::
+
+::feature-example
+---
+title: Find a class that fits a sailor’s experience
+snippet:
+  label: From score to course level
+  text: |-
+    IF(ISBLANK({score}), "",
+      IF({score} < 6, 1,
+        IF({score} <= 9, 2, 3)
+      )
+    )
+  code: true
+  result: |2-
+     5  →  1
+     6  →  2
+     9  →  2
+    10  →  3
+  resultLabel: Score → Course level
+---
+Five points for maneuvers and three for navigation give a sailor eight points. Sail Academy recommends Level 2 for scores from six to nine.
+
+In a second computed variable, replace `{score}` with your points total. Use the resulting level to show the matching course. Try five points for Level 1, ten for Level 3 and a blank total for no recommendation.
+::
+
+::feature-related
+---
+title: Adapt the form to each answer
+items:
+  - slug: form-calculations
+    reason: Add up the points tied to each experience question.
+  - slug: conditional-logic
+    reason: Display the right course description for the calculated score.
+---
+::
+
+::feature-platform
+For sales inquiries, award points for an active project and a matching budget. Route high scores to a callback and offer the rest a guide. Try a score exactly on the cutoff.
+::
+
+::feature-questions
+---
+items:
+  - question: Can I use the same approach for lead qualification?
+    answer: Yes. Replace course questions with the criteria you use to prioritize inquiries. Decide how each answer changes the score and test borderline examples.
+  - question: Can I show an explanation alongside the result?
+    answer: Use a content block for each outcome and show it with the rule for that score range. Include the reason for the recommendation and the next step.
+  - question: What if two candidates have the same score?
+    answer: They will see the same recommendation if your rules use only the total. If previous experience makes a difference, ask a follow-up question and include it in the rule for that result.
+  - question: How do I avoid gaps between results?
+    answer: Write the ranges down first. For whole-number scores, try 0–5, 6–9 and 10 or more. Check scores of 5, 6, 9 and 10 to confirm each person sees exactly one result.
+---
+::
