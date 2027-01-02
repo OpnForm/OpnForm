@@ -102,6 +102,40 @@ describe('FormPropertiesRule', function (): void {
             expect($validator->passes())->toBeTrue();
         });
 
+        it('rejects the reserved Nuxt payload id', function (): void {
+            $validator = $this->app['validator']->make([
+                'properties' => [
+                    [
+                        'id' => '__NUXT_DATA__',
+                        'name' => 'Intro text',
+                        'type' => 'nf-text',
+                        'content' => '<p>Hello</p>',
+                    ],
+                ],
+            ], [
+                'properties' => ['required', 'array', new FormPropertiesRule()],
+            ]);
+
+            expect($validator->passes())->toBeFalse()
+                ->and($validator->errors()->first('properties.0.id'))->toContain('reserved');
+        });
+
+        it('accepts other custom block ids', function (): void {
+            $validator = $this->app['validator']->make([
+                'properties' => [
+                    ['id' => 'Keep me', 'name' => 'Field 1', 'type' => 'text'],
+                    ['id' => '0', 'name' => 'Field 2', 'type' => 'text'],
+                    ['id' => 'payment-field', 'name' => 'Field 3', 'type' => 'text'],
+                    ['id' => '__custom-block', 'name' => 'Field 4', 'type' => 'text'],
+                    ['id' => '__NUXT_DATA__-label', 'name' => 'Field 5', 'type' => 'text'],
+                ],
+            ], [
+                'properties' => ['required', 'array', new FormPropertiesRule()],
+            ]);
+
+            expect($validator->passes())->toBeTrue();
+        });
+
         it('fails when properties is not an array', function (): void {
             $rules = [
                 'properties' => ['required', 'array', new FormPropertiesRule()],

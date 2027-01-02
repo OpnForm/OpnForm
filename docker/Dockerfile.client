@@ -7,7 +7,7 @@ RUN apk add --no-cache git python3 make g++
 
 FROM javascript-base AS javascript-builder
 COPY client/package.json client/package-lock.json ./
-COPY client/scripts/patch-node-pre-gyp.mjs client/scripts/patch-v-calendar.mjs ./scripts/
+COPY client/scripts/patch-node-pre-gyp.mjs client/scripts/patch-v-calendar.mjs client/scripts/patch-nuxt-payload-id.mjs ./scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY client/ ./
